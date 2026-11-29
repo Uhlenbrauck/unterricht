@@ -139,6 +139,21 @@ Bedienung: Pause, Zeitlupe, Neu.
 
 Erklärtexte und Reaktionsgleichungen im Tool, pH-Zahlen in der Schale, Antippen von Teilchen.
 
+## Online-Diagnosetest (in Arbeit)
+
+Ziel: Diagnosetest 1 (Säuren) und 2 (Basen) als Online-Test im Repo. Entscheidungen (29.11.):
+- **Fragen der schriftlichen Tests als Grundlage**, alle Aufgaben für alle S (keine Zufallsauswahl).
+  Formate dürfen fürs Online-Bearbeiten angepasst werden.
+- **Freitexte vermeiden**, wo es geht. Stattdessen u. a. Lewis-Baukasten, Gleichungsbaukasten, Kurzantwort,
+  Zuordnen, Antippen, Auswahl mit Distraktoren aus Schülervorstellungen.
+- **Rückmeldung gesammelt am Ende**, nicht nach jeder Aufgabe.
+- **Auswertung wie in der Sicherheitsunterweisung:** Profil pro Aufgabe (Ampel), Verweise zum Wiederholen,
+  Diagnosekarte als PNG mit Name, Klasse, Datum. Auf der Karte **nur Ergebnisse**. Ein Name, keine Partnerkarte.
+- Erster Baustein: **Lewis-Baukasten** `lewis-baukasten.html` (noch nicht auf der Startseite verlinkt).
+  Zielmoleküle über Hash (`#nh3`, `#h3o`, `#h2o`, `#hcl`, `#oh`, `#nh4`, `#co2`, `#ch4`, `#h2`).
+  Geprüft wird die Struktur, nicht die Lage (Atome, Bindungen je Atom, freie Elektronenpaare, Gesamtladung).
+  Einbettung mit `?eingebettet`, Abfrage über `lewisPruefen()`. Lehrermodus `?lehrer`.
+
 ## Offen
 
 - **Diagnosetest 2 überarbeiten.**

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lewis-Baukasten</title>
+<!--
+  Lewis-Baukasten: Valenzstrichformeln auf einem Raster bauen.
+  Bedienung (Werkzeug wählen, dann tippen):
+    Atom (H, C, N, O, Cl)  leeres Feld antippen setzt das Atom, ein Atom antippen ersetzt es
+    Bindung                zwei benachbarte Atome nacheinander antippen: Einfach → Doppel → Dreifach → keine
+    Elektronenpaar         ein Atom an der gewünschten Seite antippen (oben, rechts, unten, links)
+    Ladung                 Atom antippen: keine → + → − → keine
+    Löschen                Atom oder Bindung antippen
+  Zielmolekül über Hash-Anker, z. B. #nh3, #h3o. Dann gibt es „Prüfen“ (nur ✓ oder ✗, keine Lösung).
+  Geprüft wird die Struktur, nicht die Lage: Atome, Bindungen je Atom, freie Elektronenpaare, Gesamtladung,
+  alles zusammenhängend.
+  ?eingebettet  ohne Kopf und ohne Prüfen-Knopf; die einbettende Seite ruft
+                frames[i].lewisPruefen()  → {ziel, ok, leer}  und  frames[i].lewisZustand() auf
+  ?lehrer       Lehrermodus: Ziel wählen, Struktur als Text kopieren
+-->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2; --surface: #fff; --border: #d9d6cc; --text: #1a1a18;
+    --muted: #6b6960; --accent: #2d5a3d; --accent-lt: #e8f0eb;
+    --ok: #2e7d32; --bad: #c62828; --sel: #ffe9a8;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  header { padding: 10px 16px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  header strong { font-size: 15px; font-weight: 600; }
+  .ziel { font-size: 18px; }
+  body.embedded header { display: none; }
+
+  .palette {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 0; align-items: center;
+  }
+  .sep { width: 1px; align-self: stretch; background: var(--border); margin: 4px 4px; }
+  .btn {
+    min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 22px;
+    border: 2px solid var(--border); background: var(--surface); color: var(--text);
+    font: inherit; font-size: 16px; cursor: pointer;
+  }
+  .btn.el { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 22px; font-weight: 700; padding: 0 10px; min-width: 52px; }
+  .btn[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .4; }
+
+  #stage {
+    flex: 1; min-height: 0; position: relative;
+    margin: 8px 16px 0; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    touch-action: manipulation;
+  }
+  body.embedded #stage { margin: 8px 8px 0; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .controls {
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+  }
+  .ergebnis { min-width: 44px; font-size: 26px; font-weight: 700; text-align: center; }
+  .ergebnis.ok { color: var(--ok); } .ergebnis.bad { color: var(--bad); }
+  [hidden] { display: none !important; }
+
+  #teacher {
+    position: fixed; top: 8px; right: 8px; width: 280px; z-index: 10;
+    background: var(--surface); border: 2px solid var(--accent); border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.15);
+  }
+  #teacher summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  #teacher select, #teacher textarea { width: 100%; font: inherit; margin-top: 6px; }
+  #teacher textarea { height: 80px; font-family: ui-monospace, monospace; font-size: 11px; }
+  #teacher .btn { min-height: 34px; font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <strong>Lewis-Baukasten</strong>
+  <span class="ziel" id="zielAnzeige"></span>
+</header>
+
+<div class="palette" id="palette">
+  <button class="btn el" data-tool="H">H</button>
+  <button class="btn el" data-tool="C">C</button>
+  <button class="btn el" data-tool="N">N</button>
+  <button class="btn el" data-tool="O">O</button>
+  <button class="btn el" data-tool="Cl">Cl</button>
+  <span class="sep"></span>
+  <button class="btn" data-tool="bindung">Bindung</button>
+  <button class="btn" data-tool="paar">Elektronenpaar</button>
+  <button class="btn" data-tool="ladung">Ladung</button>
+  <button class="btn" data-tool="loeschen">Löschen</button>
+</div>
+
+<div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+<div class="controls">
+  <button class="btn" id="undo">↶ Rückgängig</button>
+  <button class="btn" id="neu">↺ Neu</button>
+  <button class="btn" id="pruefen" hidden>Prüfen</button>
+  <span class="ergebnis" id="ergebnis"></span>
+</div>
+
+<script>
+'use strict';
+
+/* ── Zielmoleküle ─────────────────────────────────────────
+   Atome: Element, freie Elektronenpaare, Bindungen als [i, j, Bindungsordnung]. Ladung: Gesamtladung. */
+const ZIELE = {
+  h2:  { formel: 'H<sub>2</sub>',            atome: [['H',0],['H',0]], bindungen: [[0,1,1]], ladung: 0 },
+  hcl: { formel: 'HCl',                      atome: [['Cl',3],['H',0]], bindungen: [[0,1,1]], ladung: 0 },
+  h2o: { formel: 'H<sub>2</sub>O',           atome: [['O',2],['H',0],['H',0]], bindungen: [[0,1,1],[0,2,1]], ladung: 0 },
+  h3o: { formel: 'H<sub>3</sub>O<sup>+</sup>', atome: [['O',1],['H',0],['H',0],['H',0]], bindungen: [[0,1,1],[0,2,1],[0,3,1]], ladung: 1 },
+  oh:  { formel: 'OH<sup>−</sup>',           atome: [['O',3],['H',0]], bindungen: [[0,1,1]], ladung: -1 },
+  nh3: { formel: 'NH<sub>3</sub>',           atome: [['N',1],['H',0],['H',0],['H',0]], bindungen: [[0,1,1],[0,2,1],[0,3,1]], ladung: 0 },
+  nh4: { formel: 'NH<sub>4</sub><sup>+</sup>', atome: [['N',0],['H',0],['H',0],['H',0],['H',0]], bindungen: [[0,1,1],[0,2,1],[0,3,1],[0,4,1]], ladung: 1 },
+  co2: { formel: 'CO<sub>2</sub>',           atome: [['C',0],['O',2],['O',2]], bindungen: [[0,1,2],[0,2,2]], ladung: 0 },
+  ch4: { formel: 'CH<sub>4</sub>',           atome: [['C',0],['H',0],['H',0],['H',0],['H',0]], bindungen: [[0,1,1],[0,2,1],[0,3,1],[0,4,1]], ladung: 0 },
+};
+
+const COLS = 7, ROWS = 5;
+const SEITEN = ['o', 'r', 'u', 'l'];                       // oben, rechts, unten, links
+const RICHTUNG = { o: [0, -1], r: [1, 0], u: [0, 1], l: [-1, 0] };
+
+const $ = id => document.getElementById(id);
+const svg = $('svg');
+let S = leer();           // Zustand
+let verlauf = [];         // für Rückgängig
+let werkzeug = null;      // 'H' … | 'bindung' | 'paar' | 'ladung' | 'loeschen'
+let auswahl = null;       // Atom-ID für Bindung
+let zielKey = null;
+let geo = { s: 60, x0: 0, y0: 0 };
+
+function leer() { return { atome: [], bindungen: [], naechsteId: 1 }; }
+function merken() { verlauf.push(JSON.stringify(S)); if (verlauf.length > 100) verlauf.shift(); }
+function atomAuf(c, r) { return S.atome.find(a => a.c === c && a.r === r); }
+function atomId(id) { return S.atome.find(a => a.id === id); }
+function bindungZw(a, b) { return S.bindungen.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)); }
+
+/* ── Zeichnen ── */
+function layout() {
+  const r = $('stage').getBoundingClientRect();
+  const s = Math.min(r.width / COLS, r.height / ROWS, 110);
+  geo = { s, x0: (r.width - s * COLS) / 2, y0: (r.height - s * ROWS) / 2, w: r.width, h: r.height };
+  svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+}
+function mitte(a) { return [geo.x0 + (a.c + 0.5) * geo.s, geo.y0 + (a.r + 0.5) * geo.s]; }
+
+function zeichnen() {
+  const s = geo.s, out = [];
+  // Raster (dezent)
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+    const x = geo.x0 + (c + 0.5) * s, y = geo.y0 + (r + 0.5) * s;
+    out.push(`<circle cx="${x}" cy="${y}" r="${Math.max(2, s * 0.03)}" fill="#d9d6cc"/>`);
+  }
+  // Bindungen
+  for (const b of S.bindungen) {
+    const A = atomId(b.a), B = atomId(b.b);
+    const [x1, y1] = mitte(A), [x2, y2] = mitte(B);
+    const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+    const kurz = s * 0.27, px = -uy, py = ux;
+    const ab = [x1 + ux * kurz, y1 + uy * kurz, x2 - ux * kurz, y2 - uy * kurz];
+    const offs = b.order === 1 ? [0] : b.order === 2 ? [-1, 1] : [-1.6, 0, 1.6];
+    for (const o of offs) {
+      const k = o * s * 0.055;
+      out.push(`<line x1="${ab[0] + px * k}" y1="${ab[1] + py * k}" x2="${ab[2] + px * k}" y2="${ab[3] + py * k}" stroke="#1a1a18" stroke-width="${Math.max(2, s * 0.045)}" stroke-linecap="round"/>`);
+    }
+  }
+  // Atome
+  for (const a of S.atome) {
+    const [x, y] = mitte(a);
+    if (auswahl === a.id) out.push(`<circle cx="${x}" cy="${y}" r="${s * 0.36}" fill="var(--sel)"/>`);
+    out.push(`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Times New Roman, Liberation Serif, serif" font-weight="700" font-size="${s * (a.el.length > 1 ? 0.46 : 0.52)}" fill="#1a1a18">${a.el}</text>`);
+    for (const sd of SEITEN) if (a.lp[sd]) {
+      const [rx, ry] = RICHTUNG[sd], m = s * 0.3, l = s * 0.15, w = Math.max(2, s * 0.045);
+      const cx = x + rx * m * (a.el.length > 1 && (sd === 'l' || sd === 'r') ? 1.25 : 1), cy = y + ry * m;
+      out.push(`<line x1="${cx - ry * l}" y1="${cy - rx * l}" x2="${cx + ry * l}" y2="${cy + rx * l}" stroke="#1a1a18" stroke-width="${w}" stroke-linecap="round"/>`);
+    }
+    if (a.ladung) {
+      const cx = x + s * 0.4, cy = y - s * 0.38, rr = s * 0.11;
+      out.push(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#fff" stroke="#1a1a18" stroke-width="${Math.max(1.2, s * 0.022)}"/>`);
+      out.push(`<line x1="${cx - rr * 0.6}" y1="${cy}" x2="${cx + rr * 0.6}" y2="${cy}" stroke="#1a1a18" stroke-width="${Math.max(1.2, s * 0.025)}"/>`);
+      if (a.ladung > 0) out.push(`<line x1="${cx}" y1="${cy - rr * 0.6}" x2="${cx}" y2="${cy + rr * 0.6}" stroke="#1a1a18" stroke-width="${Math.max(1.2, s * 0.025)}"/>`);
+    }
+  }
+  svg.innerHTML = out.join('');
+  $('undo').disabled = verlauf.length === 0;
+}
+
+/* ── Bedienung ── */
+function zelleAus(ev) {
+  const r = svg.getBoundingClientRect();
+  const x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const c = Math.floor((x - geo.x0) / geo.s), rr = Math.floor((y - geo.y0) / geo.s);
+  return { x, y, c, r: rr, drin: c >= 0 && c < COLS && rr >= 0 && rr < ROWS };
+}
+function bindungNahe(x, y) {
+  let best = null, bd = geo.s * 0.16;
+  for (const b of S.bindungen) {
+    const [x1, y1] = mitte(atomId(b.a)), [x2, y2] = mitte(atomId(b.b));
+    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+    const d = Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+    if (t > 0.2 && t < 0.8 && d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+function seiteBelegt(a, sd) {
+  const [rx, ry] = RICHTUNG[sd];
+  return S.bindungen.some(b => {
+    const o = atomId(b.a === a.id ? b.b : b.a);
+    return (b.a === a.id || b.b === a.id) && o.c - a.c === rx && o.r - a.r === ry;
+  });
+}
+
+function tippen(ev) {
+  if (!werkzeug) { kurzHinweis(); return; }
+  const z = zelleAus(ev);
+  const atom = z.drin ? atomAuf(z.c, z.r) : null;
+  $('ergebnis').textContent = ''; $('ergebnis').className = 'ergebnis';
+
+  if (werkzeug === 'loeschen') {
+    const b = !atom && bindungNahe(z.x, z.y);
+    if (atom) { merken(); S.bindungen = S.bindungen.filter(x => x.a !== atom.id && x.b !== atom.id); S.atome = S.atome.filter(x => x !== atom); }
+    else if (b) { merken(); S.bindungen = S.bindungen.filter(x => x !== b); }
+    auswahl = null; zeichnen(); return;
+  }
+  if (!z.drin) return;
+
+  if (['H', 'C', 'N', 'O', 'Cl'].includes(werkzeug)) {
+    merken();
+    if (atom) atom.el = werkzeug;
+    else S.atome.push({ id: S.naechsteId++, el: werkzeug, c: z.c, r: z.r, lp: { o: 0, r: 0, u: 0, l: 0 }, ladung: 0 });
+    zeichnen(); return;
+  }
+  if (!atom) { auswahl = null; zeichnen(); return; }
+
+  if (werkzeug === 'bindung') {
+    if (auswahl === null || auswahl === atom.id) { auswahl = auswahl === atom.id ? null : atom.id; zeichnen(); return; }
+    const A = atomId(auswahl);
+    if (Math.abs(A.c - atom.c) > 1 || Math.abs(A.r - atom.r) > 1) { auswahl = atom.id; zeichnen(); return; } // nicht benachbart
+    merken();
+    const b = bindungZw(A.id, atom.id);
+    if (!b) S.bindungen.push({ a: A.id, b: atom.id, order: 1 });
+    else if (b.order < 3) b.order++;
+    else S.bindungen = S.bindungen.filter(x => x !== b);
+    auswahl = null; zeichnen(); return;
+  }
+  if (werkzeug === 'paar') {
+    const [x, y] = mitte(atom), dx = z.x - x, dy = z.y - y;
+    const sd = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'u' : 'o');
+    if (!atom.lp[sd] && seiteBelegt(atom, sd)) return;
+    merken(); atom.lp[sd] = atom.lp[sd] ? 0 : 1; zeichnen(); return;
+  }
+  if (werkzeug === 'ladung') {
+    merken(); atom.ladung = atom.ladung === 0 ? 1 : atom.ladung === 1 ? -1 : 0; zeichnen(); return;
+  }
+}
+
+let hinweisTimer = null;
+function kurzHinweis() {
+  const p = $('palette'); p.style.outline = '3px solid var(--sel)'; p.style.borderRadius = '8px';
+  clearTimeout(hinweisTimer); hinweisTimer = setTimeout(() => { p.style.outline = ''; }, 700);
+}
+
+/* ── Prüfung: Struktur unabhängig von der Lage ── */
+function signatur(atome, bindungen, ladung) {
+  // atome: [{el, lp}], bindungen: [[i,j,order]]
+  const nb = atome.map(() => []);
+  for (const [i, j, o] of bindungen) { nb[i].push(atome[j].el + o); nb[j].push(atome[i].el + o); }
+  const teile = atome.map((a, i) => `${a.el}|${a.lp}|${nb[i].sort().join(',')}`).sort();
+  return `${ladung}#${teile.join(';')}`;
+}
+function zusammenhaengend(n, bindungen) {
+  if (n === 0) return false;
+  const seen = new Set([0]), st = [0];
+  while (st.length) { const k = st.pop(); for (const [i, j] of bindungen) { const o = i === k ? j : j === k ? i : -1; if (o >= 0 && !seen.has(o)) { seen.add(o); st.push(o); } } }
+  return seen.size === n;
+}
+function aktuelleStruktur() {
+  const idx = new Map(S.atome.map((a, i) => [a.id, i]));
+  const atome = S.atome.map(a => ({ el: a.el, lp: SEITEN.reduce((s, k) => s + a.lp[k], 0) }));
+  const bindungen = S.bindungen.map(b => [idx.get(b.a), idx.get(b.b), b.order]);
+  const ladung = S.atome.reduce((s, a) => s + a.ladung, 0);
+  return { atome, bindungen, ladung };
+}
+function lewisPruefen() {
+  const z = zielKey && ZIELE[zielKey];
+  const ist = aktuelleStruktur();
+  const leer = ist.atome.length === 0;
+  if (!z) return { ziel: null, ok: null, leer };
+  const soll = signatur(z.atome.map(([el, lp]) => ({ el, lp })), z.bindungen, z.ladung);
+  const ok = !leer && zusammenhaengend(ist.atome.length, ist.bindungen) && signatur(ist.atome, ist.bindungen, ist.ladung) === soll;
+  return { ziel: zielKey, ok, leer };
+}
+function lewisZustand() { return JSON.stringify(S); }
+window.lewisPruefen = lewisPruefen;
+window.lewisZustand = lewisZustand;
+window.lewisLaden = txt => { try { S = JSON.parse(txt); verlauf = []; auswahl = null; zeichnen(); } catch (e) { /* ignorieren */ } };
+
+/* ── Rahmen ── */
+function setzeWerkzeug(t) {
+  werkzeug = werkzeug === t ? null : t; auswahl = null;
+  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === werkzeug));
+  zeichnen();
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setzeWerkzeug(b.dataset.tool)));
+svg.addEventListener('pointerdown', ev => { ev.preventDefault(); tippen(ev); });
+$('undo').addEventListener('click', () => { if (verlauf.length) { S = JSON.parse(verlauf.pop()); auswahl = null; zeichnen(); } });
+$('neu').addEventListener('click', () => { if (S.atome.length) merken(); S = leer(); auswahl = null; $('ergebnis').textContent = ''; zeichnen(); });
+$('pruefen').addEventListener('click', () => {
+  const r = lewisPruefen(), e = $('ergebnis');
+  e.textContent = r.ok ? '✓' : '✗'; e.className = 'ergebnis ' + (r.ok ? 'ok' : 'bad');
+});
+
+function zielAusHash() {
+  const k = location.hash.replace('#', '');
+  zielKey = ZIELE[k] ? k : null;
+  $('zielAnzeige').innerHTML = zielKey ? 'Baue: ' + ZIELE[zielKey].formel : '';
+  $('pruefen').hidden = !zielKey || document.body.classList.contains('embedded');
+  $('ergebnis').textContent = '';
+}
+window.addEventListener('hashchange', zielAusHash);
+
+const params = new URLSearchParams(location.search);
+if (params.has('eingebettet')) document.body.classList.add('embedded');
+if (params.has('lehrer')) {
+  const box = document.createElement('details'); box.id = 'teacher';
+  box.innerHTML = `<summary>Lehrermodus</summary>
+    <select id="tZiel"><option value="">kein Ziel</option>${Object.keys(ZIELE).map(k => `<option value="${k}">${k}</option>`).join('')}</select>
+    <button class="btn" id="tKopie">Werte kopieren</button>
+    <textarea id="tText" readonly></textarea>`;
+  document.body.appendChild(box);
+  box.querySelector('#tZiel').addEventListener('change', e => { location.hash = e.target.value; });
+  box.querySelector('#tKopie').addEventListener('click', async () => {
+    const st = aktuelleStruktur();
+    const txt = JSON.stringify({ atome: st.atome.map(a => [a.el, a.lp]), bindungen: st.bindungen, ladung: st.ladung });
+    box.querySelector('#tText').value = txt;
+    try { await navigator.clipboard.writeText(txt); } catch (e) { /* Text steht im Feld */ }
+  });
+}
+
+new ResizeObserver(() => { layout(); zeichnen(); }).observe($('stage'));
+zielAusHash();
+layout(); zeichnen();
+</script>
+</body>
+</html>
