@@ -10,7 +10,7 @@
     Atom (H, C, N, O, Cl)  leeres Feld antippen setzt das Atom, ein Atom antippen ersetzt es
     Bindung                zwei benachbarte Atome nacheinander antippen: Einfach → Doppel → Dreifach → keine
     Elektronenpaar         ein Atom an der gewünschten Seite antippen (oben, rechts, unten, links)
-    Ladung                 Atom antippen: keine → + → − → keine
+    ⊕ / ⊖                  Atom antippen setzt diese Ladung, nochmal antippen nimmt sie weg
     Löschen                Atom oder Bindung antippen
   Zielmolekül über Hash-Anker, z. B. #nh3, #h3o. Dann gibt es „Prüfen“ (nur ✓ oder ✗, keine Lösung).
   Geprüft wird die Struktur, nicht die Lage: Atome, Bindungen je Atom, freie Elektronenpaare, Gesamtladung,
@@ -67,6 +67,17 @@
   .ergebnis { min-width: 44px; font-size: 26px; font-weight: 700; text-align: center; }
   .ergebnis.ok { color: var(--ok); } .ergebnis.bad { color: var(--bad); }
   [hidden] { display: none !important; }
+  .hinweis { padding: 6px 16px 0; font-size: 15px; color: var(--muted); min-height: 26px; }
+  body.embedded .hinweis { padding: 6px 8px 0; }
+  .anleitung {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20;
+    width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto;
+    background: var(--surface); border: 2px solid var(--accent); border-radius: 12px;
+    padding: 16px 18px; font-size: 16px; line-height: 1.45; box-shadow: 0 8px 30px rgba(0,0,0,.25);
+  }
+  .anleitung ol { padding-left: 22px; }
+  .anleitung li { margin: 6px 0; }
+  .anleitung .btn { margin-top: 10px; }
 
   #teacher {
     position: fixed; top: 8px; right: 8px; width: 280px; z-index: 10;
@@ -95,8 +106,22 @@
   <span class="sep"></span>
   <button class="btn" data-tool="bindung">Bindung</button>
   <button class="btn" data-tool="paar">Elektronenpaar</button>
-  <button class="btn" data-tool="ladung">Ladung</button>
+  <button class="btn" data-tool="plus" aria-label="positive Ladung">⊕</button>
+  <button class="btn" data-tool="minus" aria-label="negative Ladung">⊖</button>
   <button class="btn" data-tool="loeschen">Löschen</button>
+  <span class="sep"></span>
+  <button class="btn" id="hilfeKnopf" aria-expanded="false">? Anleitung</button>
+</div>
+<div class="hinweis" id="hinweis"></div>
+<div class="anleitung" id="anleitung" hidden>
+  <ol>
+    <li><b>Atome setzen:</b> Wähle oben ein Element (H, C, N, O, Cl) und tippe auf einen Punkt im Raster.</li>
+    <li><b>Bindung:</b> Wähle „Bindung“ und tippe nacheinander zwei benachbarte Atome an. Tippst du dasselbe Paar noch einmal an, wird daraus eine Doppel-, dann eine Dreifachbindung, danach verschwindet sie.</li>
+    <li><b>Freies Elektronenpaar:</b> Wähle „Elektronenpaar“ und tippe ein Atom an der Seite an, an der der Strich stehen soll (oben, rechts, unten, links). Nochmal antippen entfernt ihn.</li>
+    <li><b>Ladung:</b> Wähle ⊕ oder ⊖ und tippe das Atom an, das die Ladung trägt. Nochmal antippen entfernt sie.</li>
+    <li><b>Korrigieren:</b> „Löschen“ und dann Atom oder Bindung antippen. „Rückgängig“ nimmt den letzten Schritt zurück, „Neu“ leert alles.</li>
+  </ol>
+  <button class="btn" id="hilfeZu">Schließen</button>
 </div>
 
 <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
@@ -157,6 +182,7 @@ function zeichnen() {
   const s = geo.s, out = [];
   // Raster (dezent)
   for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+    if (atomAuf(c, r)) continue;
     const x = geo.x0 + (c + 0.5) * s, y = geo.y0 + (r + 0.5) * s;
     out.push(`<circle cx="${x}" cy="${y}" r="${Math.max(2, s * 0.03)}" fill="#d9d6cc"/>`);
   }
@@ -258,8 +284,9 @@ function tippen(ev) {
     if (!atom.lp[sd] && seiteBelegt(atom, sd)) return;
     merken(); atom.lp[sd] = atom.lp[sd] ? 0 : 1; zeichnen(); return;
   }
-  if (werkzeug === 'ladung') {
-    merken(); atom.ladung = atom.ladung === 0 ? 1 : atom.ladung === 1 ? -1 : 0; zeichnen(); return;
+  if (werkzeug === 'plus' || werkzeug === 'minus') {
+    const q = werkzeug === 'plus' ? 1 : -1;
+    merken(); atom.ladung = atom.ladung === q ? 0 : q; zeichnen(); return;
   }
 }
 
@@ -305,11 +332,26 @@ window.lewisZustand = lewisZustand;
 window.lewisLaden = txt => { try { S = JSON.parse(txt); verlauf = []; auswahl = null; zeichnen(); } catch (e) { /* ignorieren */ } };
 
 /* ── Rahmen ── */
+const HINWEISE = {
+  null: 'Wähle oben ein Werkzeug.',
+  H: 'Tippe auf einen Punkt, um ein H-Atom zu setzen.', C: 'Tippe auf einen Punkt, um ein C-Atom zu setzen.',
+  N: 'Tippe auf einen Punkt, um ein N-Atom zu setzen.', O: 'Tippe auf einen Punkt, um ein O-Atom zu setzen.',
+  Cl: 'Tippe auf einen Punkt, um ein Cl-Atom zu setzen.',
+  bindung: 'Tippe nacheinander zwei benachbarte Atome an. Nochmal: Doppel-, dann Dreifachbindung.',
+  paar: 'Tippe ein Atom an der Seite an, an der das Elektronenpaar stehen soll.',
+  plus: 'Tippe das Atom an, das die positive Ladung trägt.',
+  minus: 'Tippe das Atom an, das die negative Ladung trägt.',
+  loeschen: 'Tippe ein Atom oder eine Bindung an, um sie zu entfernen.',
+};
 function setzeWerkzeug(t) {
   werkzeug = werkzeug === t ? null : t; auswahl = null;
   document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === werkzeug));
+  $('hinweis').textContent = HINWEISE[werkzeug];
   zeichnen();
 }
+function hilfe(auf) { $('anleitung').hidden = !auf; $('hilfeKnopf').setAttribute('aria-expanded', auf); }
+$('hilfeKnopf').addEventListener('click', () => hilfe($('anleitung').hidden));
+$('hilfeZu').addEventListener('click', () => hilfe(false));
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setzeWerkzeug(b.dataset.tool)));
 svg.addEventListener('pointerdown', ev => { ev.preventDefault(); tippen(ev); });
 $('undo').addEventListener('click', () => { if (verlauf.length) { S = JSON.parse(verlauf.pop()); auswahl = null; zeichnen(); } });
@@ -346,6 +388,7 @@ if (params.has('lehrer')) {
   });
 }
 
+$('hinweis').textContent = HINWEISE[null];
 new ResizeObserver(() => { layout(); zeichnen(); }).observe($('stage'));
 zielAusHash();
 layout(); zeichnen();
