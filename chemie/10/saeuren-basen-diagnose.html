@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Diagnosetest Säuren und Basen</title>
+<!--
+  Chemie 10, Säuren und Basen: Online-Diagnosetest zu den Arbeitsplänen.
+  #plan2  Diagnosetest zu Plan 2 („So schützt sich Helicobacter pylori“)
+  #plan1  folgt
+  Grundlage: schriftlicher Diagnosetest (AB 5.2), Formate fürs Online-Bearbeiten angepasst, Freitexte vermieden.
+  Rückmeldung gesammelt nach der Abgabe; Auswertung als Profil pro Aufgabe (Ampel) mit Verweisen zum Wiederholen;
+  Diagnosekarte als PNG (nur Ergebnisse). Die Lösungen stehen im Quelltext (Lösungskontrolle, siehe CLAUDE.md).
+  Lewis-Formeln über lewis-baukasten.html (eingebettet, Abfrage über lewisPruefen()).
+  Absprachen: saeuren-basen-reihe.md
+-->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2; --surface: #fff; --border: #d9d6cc; --text: #1a1a18; --muted: #6b6960;
+    --accent: #2d5a3d; --accent-lt: #e8f0eb;
+    --gruen: #2e7d32; --gelb: #e0a800; --rot: #c62828; --sel: #fff2c4;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header { background: var(--accent); color: #fff; padding: 16px 20px 14px; }
+  header .eyebrow { font-size: 13px; opacity: .8; }
+  header h1 { font-size: clamp(21px, 3vw, 28px); font-weight: 600; line-height: 1.25; }
+
+  .leiste {
+    position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 8px 20px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .leiste .punkt {
+    min-width: 44px; min-height: 44px; border-radius: 22px; border: 2px solid var(--border);
+    background: var(--surface); font: inherit; font-weight: 700; cursor: pointer; color: var(--text);
+  }
+  .leiste .punkt.aktiv { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .leiste .punkt.bearbeitet:not(.aktiv) { border-color: var(--accent); color: var(--accent); }
+  .leiste .punkt.gruen { background: var(--gruen); border-color: var(--gruen); color: #fff; }
+  .leiste .punkt.gelb { background: var(--gelb); border-color: var(--gelb); color: #1a1a18; }
+  .leiste .punkt.rot { background: var(--rot); border-color: var(--rot); color: #fff; }
+
+  main { max-width: 900px; margin: 0 auto; padding: 18px 20px 80px; }
+  .karte { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  h2 { font-size: 21px; font-weight: 600; margin-bottom: 6px; }
+  h2 .nr { color: var(--accent); }
+  .thema { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .aufgabe { font-size: 17px; margin-bottom: 4px; }
+  .teil { border-top: 1px solid var(--border); padding: 14px 0 6px; }
+  .teil:first-of-type { border-top: 0; }
+  .teil .frage { font-size: 17px; margin-bottom: 10px; }
+  .teil .frage b.bu { color: var(--accent); margin-right: 6px; }
+  .klein { font-size: 14px; color: var(--muted); }
+
+  .btn {
+    min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; font-size: 16px; cursor: pointer;
+  }
+  .btn.haupt { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .nav { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; margin-top: 8px; }
+
+  /* Auswahl */
+  .opt {
+    display: block; width: 100%; text-align: left; margin: 6px 0; min-height: 44px;
+    padding: 10px 14px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface);
+    font: inherit; font-size: 16px; cursor: pointer; color: var(--text);
+  }
+  .opt[aria-pressed=true] { border-color: var(--accent); background: var(--accent-lt); font-weight: 600; }
+  .opt.mehr::before { content: "☐ "; }
+  .opt.mehr[aria-pressed=true]::before { content: "☑ "; }
+
+  /* Reihenfolge und Gleichung: Ablage oben, Vorrat unten */
+  .ablage { display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; padding: 6px; border: 2px dashed var(--border); border-radius: 10px; margin-bottom: 8px; }
+  .ablage.liste { flex-direction: column; }
+  .vorrat { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vorrat.liste { flex-direction: column; }
+  .kachel {
+    min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 2px solid var(--accent);
+    background: var(--surface); font: inherit; font-size: 16px; cursor: pointer; text-align: left; color: var(--text);
+  }
+  .kachel.formel { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 22px; min-width: 52px; text-align: center; }
+  .kachel.gesetzt { background: var(--accent-lt); }
+  .kachel .nrk { display: inline-block; min-width: 22px; font-weight: 700; color: var(--accent); }
+  .kachel.weg { visibility: hidden; }
+  .slot { min-width: 56px; min-height: 48px; border-bottom: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; }
+
+  /* Eingaben */
+  input[type=text], select {
+    font: inherit; font-size: 17px; padding: 10px 12px; min-height: 44px; border: 2px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--text);
+  }
+  input[type=text] { width: min(360px, 100%); }
+  .luecke select { margin: 2px 2px; padding: 4px 8px; min-height: 40px; }
+  .luecke { font-size: 17px; line-height: 2.4; }
+
+  table.zu { border-collapse: collapse; width: 100%; }
+  table.zu th, table.zu td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  table.zu th { background: var(--bg); font-weight: 600; }
+  table.zu td.mitte { text-align: center; }
+  .haken {
+    width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface);
+    font-size: 24px; cursor: pointer; color: var(--accent);
+  }
+  .haken[aria-pressed=true] { border-color: var(--accent); background: var(--accent-lt); }
+  .formeltext { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 20px; }
+
+  .skala { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; }
+  .skala button { min-height: 48px; border: 3px solid transparent; border-radius: 6px; font: inherit; font-weight: 700; cursor: pointer; color: #1a1a18; padding: 0; }
+  .skala button[aria-pressed=true] { border-color: #1a1a18; box-shadow: 0 0 0 2px #fff inset; }
+
+  .lewisrahmen { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+  .lewisrahmen iframe { display: block; width: 100%; height: 520px; border: 0; }
+
+  /* Auswertung */
+  .profil { list-style: none; }
+  .profil > li { border-top: 1px solid var(--border); padding: 10px 0; }
+  .profil .kopf { display: flex; align-items: center; gap: 10px; }
+  .ampel { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+  .ampel.gruen { background: var(--gruen); } .ampel.gelb { background: var(--gelb); } .ampel.rot { background: var(--rot); }
+  .profil .prozent { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .profil details { margin: 6px 0 0 32px; }
+  .profil summary { cursor: pointer; color: var(--accent); min-height: 32px; }
+  .profil .teilerg { margin: 6px 0; font-size: 15px; }
+  .profil .teilerg .z { font-weight: 700; margin-right: 6px; }
+  .profil .teilerg .z.ok { color: var(--gruen); } .profil .teilerg .z.nein { color: var(--rot); } .profil .teilerg .z.halb { color: var(--gelb); }
+  .profil .verweis { font-size: 14px; color: var(--muted); }
+  .felder { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .felder input { flex: 1 1 200px; }
+  #kartenBild { display: block; width: 100%; max-width: 700px; border: 1px solid var(--border); border-radius: 6px; margin: 12px 0; }
+  .hinweis { padding: 10px 12px; background: var(--accent-lt); border-radius: 8px; font-size: 15px; margin: 10px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow" id="eyebrow">Chemie 10 · Säuren und Basen</div>
+  <h1 id="titel">Diagnosetest</h1>
+</header>
+
+<nav class="leiste" id="leiste" hidden></nav>
+
+<main id="main"></main>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════════════
+   Tests (Lösungen im Quelltext: Lösungskontrolle nach Abgabe)
+   Formate: reihenfolge, mehrfach, einfach, kurz, lewis, luecke, gleichung, zuordnen, matrix, skala
+   ════════════════════════════════════════════════════════════ */
+const TESTS = {
+  plan2: {
+    titel: 'Diagnosetest zu Plan 2',
+    untertitel: 'So schützt sich Helicobacter pylori',
+    aufgaben: [
+      { thema: 'Überlebensstrategie von H. pylori', verweis: 'Plan 2, Auftrag 1 und 7; Material 5, Aufgabe 4',
+        text: 'Helicobacter pylori überlebt in der Magensäure.',
+        teile: [
+          { typ: 'reihenfolge', frage: 'Bringe die Schritte der Überlebensstrategie in die richtige Reihenfolge. Tippe sie nacheinander an.',
+            karten: ['Das Bakterium bildet das Enzym Urease.',
+                     'Die Urease spaltet Harnstoff aus dem Magensaft.',
+                     'Dabei entstehen Ammoniak und Kohlenstoffdioxid.',
+                     'Ammoniak reagiert mit den Oxonium-Ionen der Magensäure.',
+                     'Um das Bakterium entsteht eine Zone, die nicht mehr sauer ist.'],
+            erkl: 'Urease → spaltet Harnstoff → Ammoniak entsteht → Ammoniak reagiert mit den Oxonium-Ionen → Schutzzone.' },
+          { typ: 'mehrfach', frage: 'Welche Stoffe benötigt das Bakterium für diese Strategie? Wähle alle passenden aus.',
+            optionen: [['Harnstoff', true], ['Urease', true], ['Natriumhydrogencarbonat (Natron)', false], ['Pepsin', false], ['Glucose', false], ['Kochsalz', false]],
+            erkl: 'Benötigt werden Harnstoff und das Enzym Urease, das das Bakterium selbst bildet.' },
+        ] },
+      { thema: 'Das Ammoniak-Molekül', verweis: 'Plan 2, Auftrag 3 (Magnetmodell)',
+        text: 'Ammoniak besteht aus Stickstoff und Wasserstoff.',
+        teile: [
+          { typ: 'kurz', frage: 'Gib die Summenformel von Ammoniak an.', platzhalter: 'z. B. H2O',
+            richtig: ['nh3', 'h3n'], formel: true, erkl: 'Die Summenformel ist NH₃.' },
+          { typ: 'lewis', frage: 'Baue die Lewis-Formel eines Ammoniak-Moleküls.', ziel: 'nh3',
+            erkl: 'Das N-Atom ist über drei Einfachbindungen mit je einem H-Atom verbunden und hat ein freies Elektronenpaar.' },
+          { typ: 'luecke', frage: 'Vervollständige die Begründung.',
+            satz: 'Stickstoff steht in der {0} Hauptgruppe und hat {1} Valenzelektronen. Um ein Elektronenoktett zu erreichen, bildet es {2} Elektronenpaarbindungen. Die übrigen {3} Valenzelektronen bilden ein freies Elektronenpaar.',
+            luecken: [[['III.', 'IV.', 'V.', 'VI.'], 'V.'], [['3', '4', '5', '8'], '5'], [['1', '2', '3', '4'], '3'], [['0', '1', '2', '3'], '2']],
+            erkl: 'Stickstoff: V. Hauptgruppe, 5 Valenzelektronen. 3 Bindungen und 1 freies Elektronenpaar ergeben das Oktett.' },
+        ] },
+      { thema: 'Base nach Brönsted', verweis: 'Plan 2, Auftrag 5',
+        text: '',
+        teile: [
+          { typ: 'einfach', frage: 'Eine Base ist nach Brönsted …',
+            optionen: [['ein Protonenakzeptor, also ein Teilchen, das ein Proton aufnehmen kann.', true],
+                       ['ein Protonendonator, also ein Teilchen, das ein Proton abgeben kann.', false],
+                       ['ein Stoff, der Hydroxid-Ionen enthält.', false],
+                       ['eine Lösung mit einem pH-Wert über 7.', false]],
+            erkl: 'Nach Brönsted ist eine Base ein Protonenakzeptor. „Enthält Hydroxid-Ionen“ ist die ältere Vorstellung, die z. B. auf Ammoniak nicht passt.' },
+        ] },
+      { thema: 'Ammoniak und Wasser', verweis: 'Plan 2, Auftrag 4 und 5',
+        text: 'Leitet man Ammoniak in Wasser ein, so entsteht eine alkalische Lösung.',
+        teile: [
+          { typ: 'kurz', frage: 'Wie nennt man diese Lösung?', platzhalter: 'Name der Lösung',
+            richtig: ['ammoniaklosung', 'ammoniakloesung', 'ammoniakwasser', 'salmiakgeist', 'wassrigeammoniaklosung', 'wassrigeammoniakloesung'],
+            erkl: 'Ammoniak-Lösung (auch Salmiakgeist oder Ammoniakwasser).' },
+          { typ: 'gleichung', frage: 'Lege die Reaktionsgleichung. Tippe die Kacheln in der richtigen Reihenfolge an.',
+            kacheln: ['NH₃', 'H₂O', 'NH₄⁺', 'OH⁻', 'H₃O⁺', 'NH₂⁻', '+', '+', '⇌'],
+            links: ['NH₃', 'H₂O'], rechts: ['NH₄⁺', 'OH⁻'], pfeile: ['⇌', '→'],
+            erkl: 'NH₃ + H₂O ⇌ NH₄⁺ + OH⁻' },
+          { typ: 'zuordnen', frage: 'Benenne die Teilchen der Reaktion.',
+            zeilen: [['NH₃', 'Ammoniak-Molekül'], ['H₂O', 'Wasser-Molekül'], ['NH₄⁺', 'Ammonium-Ion'], ['OH⁻', 'Hydroxid-Ion']],
+            auswahl: ['Ammoniak-Molekül', 'Wasser-Molekül', 'Ammonium-Ion', 'Hydroxid-Ion', 'Oxonium-Ion', 'Amid-Ion'],
+            erkl: 'NH₃ Ammoniak-Molekül, H₂O Wasser-Molekül, NH₄⁺ Ammonium-Ion, OH⁻ Hydroxid-Ion.' },
+          { typ: 'zuordnen', frage: 'Welches Teilchen gibt bei dieser Reaktion das Proton ab, welches nimmt es auf?',
+            zeilen: [['Protonendonator (gibt das Proton ab)', 'H₂O'], ['Protonenakzeptor (nimmt das Proton auf)', 'NH₃']],
+            auswahl: ['NH₃', 'H₂O', 'NH₄⁺', 'OH⁻'], formelAuswahl: true,
+            erkl: 'Das Wasser-Molekül ist der Protonendonator, das Ammoniak-Molekül der Protonenakzeptor (Base).' },
+          { typ: 'matrix', frage: 'Welche Teilchen kommen in Ammoniak (dem Gas) vor, welche in Ammoniak-Lösung? Tippe alle passenden Felder an.',
+            zeilen: ['NH₃-Moleküle', 'H₂O-Moleküle', 'NH₄⁺-Ionen', 'OH⁻-Ionen'],
+            spalten: ['Ammoniak (Gas)', 'Ammoniak-Lösung'],
+            richtig: [[true, true], [false, true], [false, true], [false, true]],
+            erkl: 'Das Gas besteht nur aus NH₃-Molekülen. Die Lösung enthält Wasser- und Ammoniak-Moleküle sowie Ammonium- und Hydroxid-Ionen.' },
+        ] },
+      { thema: 'Eigenschaften der Ammoniak-Lösung', verweis: 'Plan 2, Auftrag 6',
+        text: 'Ammoniak-Lösung färbt Universalindikator blau und leitet den elektrischen Strom, allerdings deutlich schwächer als Salzsäure gleicher Konzentration.',
+        teile: [
+          { typ: 'skala', frage: 'Tippe auf der pH-Skala den Wert an, der am besten zu Ammoniak-Lösung passt.', von: 9, bis: 12,
+            erkl: 'Ammoniak-Lösung ist alkalisch, ihr pH-Wert liegt deutlich über 7 (je nach Konzentration etwa pH 11).' },
+          { typ: 'einfach', frage: 'Welche Teilchen sind für die blaue Farbe des Indikators verantwortlich?',
+            optionen: [['Hydroxid-Ionen (OH⁻)', true], ['Ammonium-Ionen (NH₄⁺)', false], ['Oxonium-Ionen (H₃O⁺)', false], ['Ammoniak-Moleküle (NH₃)', false]],
+            erkl: 'Die Lösung enthält mehr Hydroxid-Ionen als Oxonium-Ionen, deshalb ist sie alkalisch.' },
+          { typ: 'einfach', frage: 'Warum leitet Ammoniak-Lösung den elektrischen Strom?',
+            optionen: [['Bei der Reaktion von Ammoniak mit Wasser entstehen frei bewegliche Ionen.', true],
+                       ['Ammoniak-Moleküle sind elektrisch geladen.', false],
+                       ['Die Wasser-Moleküle leiten die Elektronen weiter.', false],
+                       ['Gelöste Gase leiten immer den elektrischen Strom.', false]],
+            erkl: 'Ammonium-Ionen und Hydroxid-Ionen sind frei beweglich und transportieren die Ladung.' },
+          { typ: 'einfach', frage: 'Warum leitet sie schwächer als Salzsäure gleicher Konzentration?',
+            optionen: [['Nur ein kleiner Teil der Ammoniak-Moleküle reagiert mit Wasser, es entstehen nur wenige Ionen.', true],
+                       ['In Ammoniak-Lösung gibt es überhaupt keine Ionen.', false],
+                       ['Hydroxid-Ionen können sich in Wasser nicht bewegen.', false],
+                       ['Ammoniak-Lösung enthält weniger Wasser als Salzsäure.', false]],
+            erkl: 'In Salzsäure hat praktisch jedes HCl-Molekül reagiert, bei Ammoniak nur ein kleiner Teil. Deshalb gibt es bei gleicher Konzentration viel weniger Ionen.' },
+        ] },
+      { thema: 'Neutralisation', verweis: 'Plan 2, Auftrag 7; Material 5, Aufgabe 3',
+        text: 'Ammoniak reagiert mit Salzsäure.',
+        teile: [
+          { typ: 'gleichung', frage: 'Lege die Reaktionsgleichung für die Reaktion von Ammoniak-Molekülen mit Oxonium-Ionen.',
+            kacheln: ['NH₃', 'H₃O⁺', 'NH₄⁺', 'H₂O', 'OH⁻', 'Cl⁻', '+', '+', '→'],
+            links: ['NH₃', 'H₃O⁺'], rechts: ['NH₄⁺', 'H₂O'], pfeile: ['→', '⇌'],
+            erkl: 'NH₃ + H₃O⁺ → NH₄⁺ + H₂O (die Chlorid-Ionen reagieren nicht mit).' },
+          { typ: 'einfach', frage: 'Was versteht man unter einer Neutralisation?',
+            optionen: [['Eine Säure reagiert mit einer Base. Dabei werden die Oxonium-Ionen verbraucht, und die saure Wirkung wird aufgehoben.', true],
+                       ['Eine Lösung wird so lange verdünnt, bis sie pH 7 hat.', false],
+                       ['Eine Säure reagiert mit Wasser zu einer neutralen Lösung.', false],
+                       ['Die Säure verdampft aus der Lösung.', false]],
+            erkl: 'Bei der Neutralisation reagieren Säure und Base miteinander, ihre Wirkungen heben sich (ganz oder teilweise) auf.' },
+        ] },
+      { thema: 'Neutralisation im Modellversuch', verweis: 'Material 5, Aufgabe 3 d',
+        text: 'Im Modellversuch zu Helicobacter pylori (Material 5) färbt sich die Lösung um die Kugel mit Urease blau. Ein Mitschüler sagt: „Das kann nicht sein. Nach einer Neutralisation ist eine Lösung immer neutral.“',
+        teile: [
+          { typ: 'einfach', frage: 'Welche Stellungnahme ist richtig?',
+            optionen: [['Die Aussage stimmt nicht. Die Urease bildet mehr Ammoniak, als zur Neutralisation nötig ist. Das überschüssige Ammoniak bildet mit Wasser Hydroxid-Ionen, die Lösung wird alkalisch.', true],
+                       ['Die Aussage stimmt. Die blaue Farbe kommt vom Alginat der Kugel.', false],
+                       ['Die Aussage stimmt nicht, denn die Urease selbst ist blau.', false],
+                       ['Die Aussage stimmt. Die Lösung ist neutral, der Indikator zeigt falsch an.', false]],
+            erkl: 'Neutralisation heißt nicht automatisch pH 7. Entscheidend ist, wie viel Säure und Base reagieren. Hier ist Ammoniak im Überschuss.' },
+        ] },
+    ],
+  },
+};
+
+/* ════════════════ Hilfsfunktionen ════════════════ */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function mische(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function norm(t) {
+  return t.toLowerCase().replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080))
+    .replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]/g, '');
+}
+const UI_COL = ['#d0202a', '#e2452a', '#ef6c29', '#f59a26', '#f4c321', '#d6d12e', '#a7c63c', '#6eb447', '#3fa15f', '#2a8f7e', '#2a77a3', '#2e5fa6', '#3a4c9c', '#4a3c8f', '#523181'];
+
+let T = null, key = null, A = {}, akt = 0, abgegeben = false, ERG = null;
+
+/* ════════════════ Aufbau ════════════════ */
+function start() {
+  key = location.hash.replace('#', '');
+  if (!TESTS[key]) { auswahlSeite(); return; }
+  T = TESTS[key];
+  $('titel').textContent = T.titel;
+  $('eyebrow').textContent = 'Chemie 10 · Säuren und Basen · ' + T.untertitel;
+  A = {}; akt = 0; abgegeben = false; ERG = null;
+  // Reihenfolge der Optionen einmal mischen
+  T.aufgaben.forEach((a, i) => a.teile.forEach((t, j) => {
+    t.id = `a${i}t${j}`;
+    if (t.optionen) t.mix = mische(t.optionen.map((o, k) => k));
+    if (t.karten) t.mix = mische(t.karten.map((o, k) => k));
+    if (t.kacheln) t.mix = mische(t.kacheln.map((o, k) => k));
+  }));
+  bauen();
+}
+
+function auswahlSeite() {
+  $('leiste').hidden = true;
+  $('main').innerHTML = `<div class="karte"><h2>Welchen Diagnosetest willst du bearbeiten?</h2>
+    <p style="margin:10px 0"><a class="btn haupt" style="display:inline-flex;align-items:center;text-decoration:none" href="#plan2">Diagnosetest zu Plan 2 (Basen)</a></p>
+    <p class="klein">Der Diagnosetest zu Plan 1 (Säuren) folgt.</p></div>`;
+}
+
+function bauen() {
+  const main = $('main');
+  main.innerHTML = '';
+  T.aufgaben.forEach((a, i) => {
+    const sec = document.createElement('section');
+    sec.className = 'karte'; sec.id = 'aufgabe' + (i + 1); sec.hidden = i !== 0;
+    sec.innerHTML = `<h2><span class="nr">Aufgabe ${i + 1}</span></h2><div class="thema">${esc(a.thema)}</div>` +
+      (a.text ? `<p class="aufgabe">${esc(a.text)}</p>` : '');
+    a.teile.forEach((t, j) => {
+      const d = document.createElement('div'); d.className = 'teil';
+      const bu = a.teile.length > 1 ? `<b class="bu">${'abcdefg'[j]})</b>` : '';
+      d.innerHTML = `<div class="frage">${bu}${esc(t.frage)}</div>`;
+      const box = document.createElement('div'); d.appendChild(box);
+      RENDER[t.typ](t, box);
+      sec.appendChild(d);
+    });
+    const nav = document.createElement('div'); nav.className = 'nav';
+    nav.innerHTML = `<button class="btn" data-zurueck ${i === 0 ? 'disabled' : ''}>← Zurück</button>` +
+      (i < T.aufgaben.length - 1 ? `<button class="btn haupt" data-weiter>Weiter →</button>` : `<button class="btn haupt" data-abgabe>Test abgeben</button>`);
+    nav.querySelector('[data-zurueck]').onclick = () => zeige(i - 1);
+    if (nav.querySelector('[data-weiter]')) nav.querySelector('[data-weiter]').onclick = () => zeige(i + 1);
+    if (nav.querySelector('[data-abgabe]')) nav.querySelector('[data-abgabe]').onclick = abgabeFragen;
+    sec.appendChild(nav);
+    main.appendChild(sec);
+  });
+  const abg = document.createElement('section'); abg.className = 'karte'; abg.id = 'abgabe'; abg.hidden = true;
+  main.appendChild(abg);
+  const aus = document.createElement('section'); aus.id = 'auswertung'; aus.hidden = true;
+  main.appendChild(aus);
+  leiste();
+}
+
+function leiste() {
+  const l = $('leiste'); l.hidden = false;
+  l.innerHTML = T.aufgaben.map((a, i) => {
+    let k = 'punkt';
+    if (ERG) k += ' ' + ERG.aufgaben[i].ampel;
+    else { if (i === akt) k += ' aktiv'; if (bearbeitet(i)) k += ' bearbeitet'; }
+    return `<button class="${k}" data-i="${i}" aria-label="Aufgabe ${i + 1}">${i + 1}</button>`;
+  }).join('');
+  l.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!abgegeben) zeige(+b.dataset.i); });
+}
+
+function zeige(i) {
+  akt = i;
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'aufgabe' + (i + 1));
+  leiste(); window.scrollTo(0, 0);
+}
+
+function bearbeitet(i) {
+  return T.aufgaben[i].teile.some(t => {
+    const v = A[t.id];
+    if (t.typ === 'lewis') return lewisFrame(t) && lewisFrame(t).contentWindow.lewisPruefen && !lewisFrame(t).contentWindow.lewisPruefen().leer;
+    if (v == null) return false;
+    if (Array.isArray(v)) return v.some(x => x != null && x !== false && x !== '');
+    if (typeof v === 'object') return Object.values(v).some(x => x != null && x !== '');
+    return v !== '';
+  });
+}
+
+/* ════════════════ Formate: Darstellung ════════════════ */
+const RENDER = {
+  einfach(t, box) {
+    A[t.id] = null;
+    t.mix.forEach(k => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = t.optionen[k][0];
+      b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => { A[t.id] = k; box.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b)); leiste(); };
+      box.appendChild(b);
+    });
+  },
+  mehrfach(t, box) {
+    A[t.id] = t.optionen.map(() => false);
+    t.mix.forEach(k => {
+      const b = document.createElement('button'); b.className = 'opt mehr'; b.textContent = t.optionen[k][0];
+      b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => { A[t.id][k] = !A[t.id][k]; b.setAttribute('aria-pressed', A[t.id][k]); leiste(); };
+      box.appendChild(b);
+    });
+  },
+  kurz(t, box) {
+    A[t.id] = '';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = t.platzhalter || '';
+    inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false;
+    inp.oninput = () => { A[t.id] = inp.value; leiste(); };
+    box.appendChild(inp);
+    if (t.formel) { const p = document.createElement('div'); p.className = 'klein'; p.textContent = 'Tiefgestellte Zahlen schreibst du einfach als normale Zahl.'; box.appendChild(p); }
+  },
+  lewis(t, box) {
+    box.innerHTML = `<div class="lewisrahmen"><iframe src="lewis-baukasten.html?eingebettet#${t.ziel}" title="Lewis-Baukasten" data-lewis="${t.id}"></iframe></div>
+      <div class="klein">Bedienung: oben ein Werkzeug wählen, dann tippen. Hilfe über „? Anleitung“.</div>`;
+    box.querySelector('iframe').addEventListener('load', () => leiste());
+  },
+  luecke(t, box) {
+    A[t.id] = t.luecken.map(() => '');
+    const p = document.createElement('div'); p.className = 'luecke';
+    p.innerHTML = esc(t.satz).replace(/\{(\d)\}/g, (m, n) =>
+      `<select data-n="${n}"><option value="">…</option>${t.luecken[n][0].map(o => `<option>${esc(o)}</option>`).join('')}</select>`);
+    p.querySelectorAll('select').forEach(s => s.onchange = () => { A[t.id][+s.dataset.n] = s.value; leiste(); });
+    box.appendChild(p);
+  },
+  reihenfolge(t, box) {
+    A[t.id] = [];
+    const ab = document.createElement('div'); ab.className = 'ablage liste';
+    const vo = document.createElement('div'); vo.className = 'vorrat liste';
+    const zeichnen = () => {
+      ab.innerHTML = A[t.id].length ? '' : '<span class="klein" style="padding:8px">Hier entsteht deine Reihenfolge.</span>';
+      A[t.id].forEach((k, pos) => {
+        const b = document.createElement('button'); b.className = 'kachel gesetzt';
+        b.innerHTML = `<span class="nrk">${pos + 1}.</span> ${esc(t.karten[k])}`;
+        b.onclick = () => { A[t.id].splice(pos, 1); zeichnen(); };
+        ab.appendChild(b);
+      });
+      vo.innerHTML = '';
+      t.mix.forEach(k => {
+        if (A[t.id].includes(k)) return;
+        const b = document.createElement('button'); b.className = 'kachel'; b.textContent = t.karten[k];
+        b.onclick = () => { A[t.id].push(k); zeichnen(); };
+        vo.appendChild(b);
+      });
+      leiste();
+    };
+    box.appendChild(ab); box.appendChild(vo);
+    const h = document.createElement('div'); h.className = 'klein'; h.textContent = 'Antippen einer gesetzten Karte nimmt sie wieder heraus.'; box.appendChild(h);
+    zeichnen();
+  },
+  gleichung(t, box) {
+    A[t.id] = [];
+    const ab = document.createElement('div'); ab.className = 'ablage';
+    const vo = document.createElement('div'); vo.className = 'vorrat';
+    const zeichnen = () => {
+      ab.innerHTML = '';
+      A[t.id].forEach((k, pos) => {
+        const b = document.createElement('button'); b.className = 'kachel formel gesetzt'; b.textContent = t.kacheln[k];
+        b.onclick = () => { A[t.id].splice(pos, 1); zeichnen(); };
+        ab.appendChild(b);
+      });
+      if (!A[t.id].length) ab.innerHTML = '<span class="klein" style="padding:8px">Hier entsteht deine Gleichung.</span>';
+      vo.innerHTML = '';
+      t.mix.forEach(k => {
+        const b = document.createElement('button'); b.className = 'kachel formel' + (A[t.id].includes(k) ? ' weg' : '');
+        b.textContent = t.kacheln[k];
+        b.onclick = () => { if (!A[t.id].includes(k)) { A[t.id].push(k); zeichnen(); } };
+        vo.appendChild(b);
+      });
+      leiste();
+    };
+    box.appendChild(ab); box.appendChild(vo);
+    const h = document.createElement('div'); h.className = 'klein'; h.textContent = 'Nicht alle Kacheln werden gebraucht. Antippen einer gesetzten Kachel nimmt sie wieder heraus.'; box.appendChild(h);
+    zeichnen();
+  },
+  zuordnen(t, box) {
+    A[t.id] = t.zeilen.map(() => '');
+    const tab = document.createElement('table'); tab.className = 'zu';
+    tab.innerHTML = t.zeilen.map((z, i) => `<tr><td class="${t.formelAuswahl ? '' : 'formeltext'}">${esc(z[0])}</td><td>
+      <select data-i="${i}"><option value="">…</option>${t.auswahl.map(o => `<option>${esc(o)}</option>`).join('')}</select></td></tr>`).join('');
+    tab.querySelectorAll('select').forEach(s => s.onchange = () => { A[t.id][+s.dataset.i] = s.value; leiste(); });
+    box.appendChild(tab);
+  },
+  matrix(t, box) {
+    A[t.id] = t.zeilen.map(() => t.spalten.map(() => false));
+    const tab = document.createElement('table'); tab.className = 'zu';
+    tab.innerHTML = `<tr><th></th>${t.spalten.map(s => `<th class="mitte">${esc(s)}</th>`).join('')}</tr>` +
+      t.zeilen.map((z, i) => `<tr><td>${esc(z)}</td>${t.spalten.map((s, j) =>
+        `<td class="mitte"><button class="haken" data-i="${i}" data-j="${j}" aria-pressed="false" aria-label="${esc(z)} in ${esc(s)}"></button></td>`).join('')}</tr>`).join('');
+    tab.querySelectorAll('.haken').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i, j = +b.dataset.j; A[t.id][i][j] = !A[t.id][i][j];
+      b.setAttribute('aria-pressed', A[t.id][i][j]); b.textContent = A[t.id][i][j] ? '✓' : ''; leiste();
+    });
+    box.appendChild(tab);
+  },
+  skala(t, box) {
+    A[t.id] = null;
+    const s = document.createElement('div'); s.className = 'skala';
+    for (let p = 0; p <= 14; p++) {
+      const b = document.createElement('button'); b.textContent = p; b.style.background = UI_COL[p];
+      if (p >= 11) b.style.color = '#fff';
+      b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'pH ' + p);
+      b.onclick = () => { A[t.id] = p; s.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); leiste(); };
+      s.appendChild(b);
+    }
+    box.appendChild(s);
+    const h = document.createElement('div'); h.className = 'klein'; h.textContent = 'pH-Wert'; box.appendChild(h);
+  },
+};
+
+function lewisFrame(t) { return document.querySelector(`iframe[data-lewis="${t.id}"]`); }
+
+/* ════════════════ Formate: Bewertung (0 … 1) ════════════════ */
+const BEWERTE = {
+  einfach: t => (A[t.id] != null && t.optionen[A[t.id]][1]) ? 1 : 0,
+  mehrfach: t => {
+    let r = 0, f = 0; const n = t.optionen.filter(o => o[1]).length;
+    t.optionen.forEach((o, k) => { if (A[t.id][k]) { if (o[1]) r++; else f++; } });
+    return Math.max(0, (r - f) / n);
+  },
+  kurz: t => t.richtig.includes(norm(A[t.id] || '')) ? 1 : 0,
+  lewis: t => { const f = lewisFrame(t); try { return f.contentWindow.lewisPruefen().ok ? 1 : 0; } catch (e) { return 0; } },
+  luecke: t => t.luecken.filter((l, i) => A[t.id][i] === l[1]).length / t.luecken.length,
+  reihenfolge: t => {
+    const a = A[t.id]; if (a.length < 2) return 0;
+    let ok = 0; for (let i = 0; i < a.length - 1; i++) if (a[i + 1] === a[i] + 1) ok++;
+    return (a.length === t.karten.length ? ok : Math.min(ok, a.length - 1)) / (t.karten.length - 1);
+  },
+  gleichung: t => {
+    const z = A[t.id].map(k => t.kacheln[k]);
+    const p = z.findIndex(x => t.pfeile.includes(x));
+    if (p < 0) return 0;
+    const seite = arr => { const s = []; for (let i = 0; i < arr.length; i++) { if (i % 2 === 1) { if (arr[i] !== '+') return null; } else s.push(arr[i]); } return arr.length % 2 === 1 ? s.sort() : null; };
+    const L = seite(z.slice(0, p)), R = seite(z.slice(p + 1));
+    const gleich = (x, y) => x && x.length === y.length && x.every((v, i) => v === y[i]);
+    return (gleich(L, t.links.slice().sort()) && gleich(R, t.rechts.slice().sort())) ? 1 : 0;
+  },
+  zuordnen: t => t.zeilen.filter((z, i) => A[t.id][i] === z[1]).length / t.zeilen.length,
+  matrix: t => { let ok = 0, n = 0; t.richtig.forEach((r, i) => r.forEach((v, j) => { n++; if (A[t.id][i][j] === v) ok++; })); return ok / n; },
+  skala: t => (A[t.id] != null && A[t.id] >= t.von && A[t.id] <= t.bis) ? 1 : 0,
+};
+
+function ampel(x) { return x >= 0.8 ? 'gruen' : x >= 0.5 ? 'gelb' : 'rot'; }
+
+/* ════════════════ Abgabe und Auswertung ════════════════ */
+function abgabeFragen() {
+  const offen = T.aufgaben.map((a, i) => bearbeitet(i) ? null : i + 1).filter(x => x);
+  const s = $('abgabe');
+  s.innerHTML = `<h2>Test abgeben?</h2>
+    <p style="margin:8px 0">${offen.length ? `Noch gar nicht bearbeitet: Aufgabe ${offen.join(', ')}. ` : 'Du hast alle Aufgaben bearbeitet. '}
+    Nach der Abgabe kannst du nichts mehr ändern.</p>
+    <div class="nav"><button class="btn" id="abgZurueck">← Zurück zu den Aufgaben</button>
+    <button class="btn haupt" id="abgJa">Jetzt abgeben</button></div>`;
+  document.querySelectorAll('main > section').forEach(x => x.hidden = x.id !== 'abgabe');
+  $('abgZurueck').onclick = () => zeige(T.aufgaben.length - 1);
+  $('abgJa').onclick = auswerten;
+  window.scrollTo(0, 0);
+}
+
+function auswerten() {
+  abgegeben = true;
+  ERG = { aufgaben: T.aufgaben.map(a => {
+    const teile = a.teile.map(t => ({ wert: BEWERTE[t.typ](t), erkl: t.erkl }));
+    const wert = teile.reduce((s, x) => s + x.wert, 0) / teile.length;
+    return { thema: a.thema, verweis: a.verweis, teile, wert, ampel: ampel(wert) };
+  }) };
+  ERG.gesamt = ERG.aufgaben.reduce((s, x) => s + x.wert, 0) / ERG.aufgaben.length;
+  // Eingaben sperren
+  document.querySelectorAll('main section[id^=aufgabe] button, main section[id^=aufgabe] select, main section[id^=aufgabe] input').forEach(e => e.disabled = true);
+  const s = $('auswertung');
+  const wdh = ERG.aufgaben.filter(x => x.ampel !== 'gruen');
+  s.innerHTML = `<div class="karte"><h2>Deine Auswertung</h2>
+    <p class="klein">Grün: sicher · Gelb: teilweise · Rot: noch unsicher. Tippe auf „Erklärung“, um zu sehen, was richtig gewesen wäre.</p>
+    <ul class="profil">${ERG.aufgaben.map((x, i) => `<li><div class="kopf"><span class="ampel ${x.ampel}"></span>
+      <b>Aufgabe ${i + 1}</b> ${esc(x.thema)}<span class="prozent">${Math.round(x.wert * 100)} %</span></div>
+      <details><summary>Erklärung</summary>${x.teile.map((tt, j) => `<div class="teilerg">
+        <span class="z ${tt.wert >= 1 ? 'ok' : tt.wert > 0 ? 'halb' : 'nein'}">${x.teile.length > 1 ? 'abcdefg'[j] + ') ' : ''}${tt.wert >= 1 ? '✓' : tt.wert > 0 ? '◐' : '✗'}</span>${esc(tt.erkl)}</div>`).join('')}
+        <div class="verweis">Zum Wiederholen: ${esc(x.verweis)}</div></details></li>`).join('')}</ul>
+    ${wdh.length ? `<div class="hinweis"><b>Das wiederholst du vor dem Abschlusstest:</b><br>${wdh.map(x => '• ' + esc(x.thema) + ' (' + esc(x.verweis) + ')').join('<br>')}</div>`
+      : '<div class="hinweis">Alles grün. Du bist gut auf den Abschlusstest vorbereitet.</div>'}
+    </div>
+    <div class="karte"><h2>Diagnosekarte</h2>
+    <p>Trag deinen Namen und deine Klasse ein, erzeuge die Karte und lege sie in deinem OneNote-Heft ab.</p>
+    <div class="felder"><input type="text" id="feldName" placeholder="Vorname Nachname" autocomplete="off">
+      <input type="text" id="feldKlasse" placeholder="Klasse" autocomplete="off" style="flex:0 1 120px"></div>
+    <button class="btn haupt" id="karteKnopf">Diagnosekarte erzeugen</button>
+    <img id="kartenBild" alt="Deine Diagnosekarte" hidden>
+    <div id="karteExport" hidden><a class="btn haupt" id="ladeLink" style="display:inline-flex;align-items:center;text-decoration:none" download="Diagnosekarte.png">Bild speichern</a>
+      <div class="hinweis">Fürs OneNote-Heft: Tippe lange auf das Bild und wähle „Bild sichern“ oder „Kopieren“, dann in OneNote einfügen.</div></div>
+    </div>`;
+  document.querySelectorAll('main > section').forEach(x => x.hidden = x.id !== 'auswertung');
+  $('karteKnopf').onclick = karteBauen;
+  leiste(); window.scrollTo(0, 0);
+}
+
+function karteBauen() {
+  const name = $('feldName').value.trim(), klasse = $('feldKlasse').value.trim();
+  if (!name) { $('feldName').focus(); return; }
+  const n = ERG.aufgaben.length, W = 1000;
+  const wdh = ERG.aufgaben.filter(a => a.ampel !== 'gruen');
+  const H = 300 + n * 56 + (wdh.length ? 50 + wdh.length * 30 : 40) + 60;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), F = 'system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif';
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#2d5a3d'; x.fillRect(0, 0, W, 14);
+  x.strokeStyle = '#2d5a3d'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+  x.fillStyle = '#1a1a18'; x.font = `700 40px ${F}`; x.fillText('Diagnosekarte Säuren und Basen', 50, 82);
+  x.fillStyle = '#6b6960'; x.font = `400 22px ${F}`; x.fillText(`${T.titel} · ${T.untertitel}`, 50, 118);
+  const d = new Date(), datum = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  x.font = `400 18px ${F}`; x.fillText('Name', 50, 168); x.fillText('Klasse', 560, 168); x.fillText('Datum', 760, 168);
+  x.fillStyle = '#1a1a18'; x.font = `700 26px ${F}`;
+  x.fillText(name.slice(0, 32), 50, 200); x.fillText(klasse || '—', 560, 200); x.fillText(datum, 760, 200);
+  x.strokeStyle = '#d9d6cc'; x.lineWidth = 2; x.beginPath(); x.moveTo(50, 226); x.lineTo(W - 50, 226); x.stroke();
+  const farbe = { gruen: '#2e7d32', gelb: '#e0a800', rot: '#c62828' };
+  ERG.aufgaben.forEach((a, i) => {
+    const y = 262 + i * 56;
+    x.fillStyle = farbe[a.ampel]; x.beginPath(); x.arc(66, y, 14, 0, 2 * Math.PI); x.fill();
+    x.fillStyle = '#1a1a18'; x.font = `700 22px ${F}`; x.fillText(`Aufgabe ${i + 1}`, 96, y + 8);
+    x.font = `400 22px ${F}`; x.fillText(a.thema, 230, y + 8);
+    // Balken
+    x.fillStyle = '#eeece6'; x.fillRect(700, y - 10, 200, 20);
+    x.fillStyle = farbe[a.ampel]; x.fillRect(700, y - 10, 200 * a.wert, 20);
+    x.fillStyle = '#6b6960'; x.font = `400 18px ${F}`; x.textAlign = 'right'; x.fillText(Math.round(a.wert * 100) + ' %', W - 50, y + 6); x.textAlign = 'left';
+  });
+  let y0 = 262 + n * 56 + 10;
+  x.strokeStyle = '#d9d6cc'; x.lineWidth = 2; x.beginPath(); x.moveTo(50, y0 - 18); x.lineTo(W - 50, y0 - 18); x.stroke();
+  x.fillStyle = '#1a1a18'; x.font = `700 20px ${F}`;
+  x.fillText(wdh.length ? 'Das wiederholst du vor dem Abschlusstest:' : 'Alles grün: gut vorbereitet auf den Abschlusstest.', 50, y0 + 12);
+  x.font = `400 18px ${F}`;
+  wdh.forEach((a, i) => x.fillText(`• ${a.thema}: ${a.verweis}`, 60, y0 + 46 + i * 30));
+  x.fillStyle = '#6b6960'; x.font = `400 16px ${F}`;
+  x.fillText('Selbstdiagnose zur Vorbereitung auf den Abschlusstest, keine Note. Grün: sicher · Gelb: teilweise · Rot: noch unsicher.', 50, H - 30);
+  const url = c.toDataURL('image/png');
+  const img = $('kartenBild'); img.src = url; img.hidden = false;
+  const a = $('ladeLink'); a.href = url; a.download = 'Diagnosekarte_' + key + '_' + name.replace(/[^\wÄÖÜäöüß]+/g, '_') + '.png';
+  $('karteExport').hidden = false;
+  img.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+window.addEventListener('hashchange', () => { if (!abgegeben || confirm('Neuen Test starten? Deine Auswertung geht verloren.')) start(); });
+start();
+</script>
+</body>
+</html>

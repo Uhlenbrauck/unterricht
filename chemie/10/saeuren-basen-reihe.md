@@ -153,6 +153,12 @@ Ziel: Diagnosetest 1 (Säuren) und 2 (Basen) als Online-Test im Repo. Entscheidu
   Zielmoleküle über Hash (`#nh3`, `#h3o`, `#h2o`, `#hcl`, `#oh`, `#nh4`, `#co2`, `#ch4`, `#h2`).
   Geprüft wird die Struktur, nicht die Lage (Atome, Bindungen je Atom, freie Elektronenpaare, Gesamtladung).
   Einbettung mit `?eingebettet`, Abfrage über `lewisPruefen()`. Lehrermodus `?lehrer`.
+- **Plan 2 online:** `saeuren-basen-diagnose.html#plan2` (auf der Startseite verlinkt). Sieben Aufgaben nach AB 5.2,
+  Formate: Reihenfolge, Mehrfach-/Einfachauswahl, Kurzantwort (Synonymliste), Lewis-Baukasten, Lückensatz,
+  Gleichungsbaukasten (Reihenfolge der Edukte/Produkte egal, → oder ⇌), Zuordnen, Matrix, pH-Skala (pH 9–12 richtig).
+  Navigation über die Leiste, Abgabe sperrt die Eingaben. Ampel: ab 80 % grün, ab 50 % gelb.
+  Auswertung mit Erklärung pro Teilaufgabe und Verweis zum Wiederholen. Karte: Profil + Wiederholungsliste.
+- **Plan 1** folgt im selben Gerüst (`#plan1`); Kriterien aus der Musterlösung zu Diagnosetest 1.
 
 ## Offen
 
