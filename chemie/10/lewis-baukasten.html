@@ -172,6 +172,7 @@ function bindungZw(a, b) { return S.bindungen.find(x => (x.a === a && x.b === b)
 /* ── Zeichnen ── */
 function layout() {
   const r = $('stage').getBoundingClientRect();
+  if (!(r.width > 0 && r.height > 0)) return; // verborgen: letzte Darstellung behalten
   const s = Math.min(r.width / COLS, r.height / ROWS, 110);
   geo = { s, x0: (r.width - s * COLS) / 2, y0: (r.height - s * ROWS) / 2, w: r.width, h: r.height };
   svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);

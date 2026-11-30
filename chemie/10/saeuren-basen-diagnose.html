@@ -134,6 +134,32 @@
   #kartenBild { display: block; width: 100%; max-width: 700px; border: 1px solid var(--border); border-radius: 6px; margin: 12px 0; }
   .hinweis { padding: 10px 12px; background: var(--accent-lt); border-radius: 8px; font-size: 15px; margin: 10px 0; }
   [hidden] { display: none !important; }
+
+  /* Export: Fragen und Antworten */
+  #export .exp-kopf { border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-bottom: 12px; }
+  #export .exp-kopf h2 { margin: 0; }
+  #export .exp-meta { color: var(--muted); font-size: 15px; }
+  .exp-aufgabe { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 10px 0; background: var(--surface); }
+  .exp-aufgabe h3 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .exp-aufgabe h3 .prozent { margin-left: auto; font-weight: 400; color: var(--muted); }
+  .exp-teil { border-top: 1px solid var(--border); padding: 8px 0 4px; margin-top: 6px; }
+  .exp-teil .f { font-weight: 600; }
+  .exp-teil .an { margin: 4px 0 2px 14px; }
+  .exp-teil .an ul, .exp-teil .an ol { padding-left: 20px; }
+  .exp-teil .er { margin: 4px 0 0 14px; font-size: 14px; color: var(--muted); }
+  .exp-teil .z { font-weight: 700; }
+  .exp-teil .z.ok { color: var(--gruen); } .exp-teil .z.halb { color: var(--gelb); } .exp-teil .z.nein { color: var(--rot); }
+  .exp-teil table { border-collapse: collapse; font-size: 15px; }
+  .exp-teil td, .exp-teil th { border: 1px solid var(--border); padding: 3px 8px; }
+  .exp-lewis svg { width: 200px; max-height: 200px; height: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  .exp-nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  @media print {
+    body { background: #fff; }
+    header, .leiste, .exp-nav { display: none !important; }
+    main { max-width: none; padding: 0; }
+    .exp-aufgabe { break-inside: avoid; }
+    .ampel { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -220,7 +246,7 @@ const TESTS = {
             erkl: 'Das Gas besteht nur aus NH₃-Molekülen. Die Lösung enthält Wasser- und Ammoniak-Moleküle sowie Ammonium- und Hydroxid-Ionen.' },
         ] },
       { thema: 'Eigenschaften der Ammoniak-Lösung', verweis: 'Plan 2, Auftrag 6',
-        text: 'Ammoniak-Lösung färbt Universalindikator blau und leitet den elektrischen Strom, allerdings deutlich schwächer als Salzsäure gleicher Konzentration.',
+        text: 'Ammoniak-Lösung färbt Universalindikator blau und leitet den elektrischen Strom.',
         teile: [
           { typ: 'skala', frage: 'Tippe auf der pH-Skala den Wert an, der am besten zu Ammoniak-Lösung passt.', von: 9, bis: 12,
             erkl: 'Ammoniak-Lösung ist alkalisch, ihr pH-Wert liegt deutlich über 7 (je nach Konzentration etwa pH 11).' },
@@ -233,12 +259,6 @@ const TESTS = {
                        ['Die Wasser-Moleküle leiten die Elektronen weiter.', false],
                        ['Gelöste Gase leiten immer den elektrischen Strom.', false]],
             erkl: 'Ammonium-Ionen und Hydroxid-Ionen sind frei beweglich und transportieren die Ladung.' },
-          { typ: 'einfach', frage: 'Warum leitet sie schwächer als Salzsäure gleicher Konzentration?',
-            optionen: [['Nur ein kleiner Teil der Ammoniak-Moleküle reagiert mit Wasser, es entstehen nur wenige Ionen.', true],
-                       ['In Ammoniak-Lösung gibt es überhaupt keine Ionen.', false],
-                       ['Hydroxid-Ionen können sich in Wasser nicht bewegen.', false],
-                       ['Ammoniak-Lösung enthält weniger Wasser als Salzsäure.', false]],
-            erkl: 'In Salzsäure hat praktisch jedes HCl-Molekül reagiert, bei Ammoniak nur ein kleiner Teil. Deshalb gibt es bei gleicher Konzentration viel weniger Ionen.' },
         ] },
       { thema: 'Neutralisation', verweis: 'Plan 2, Auftrag 7; Material 5, Aufgabe 3',
         text: 'Ammoniak reagiert mit Salzsäure.',
@@ -335,6 +355,8 @@ function bauen() {
   main.appendChild(abg);
   const aus = document.createElement('section'); aus.id = 'auswertung'; aus.hidden = true;
   main.appendChild(aus);
+  const ex = document.createElement('section'); ex.id = 'export'; ex.hidden = true;
+  main.appendChild(ex);
   leiste();
 }
 
@@ -567,13 +589,15 @@ function auswerten() {
     <p>Trag deinen Namen und deine Klasse ein, erzeuge die Karte und lege sie in deinem OneNote-Heft ab.</p>
     <div class="felder"><input type="text" id="feldName" placeholder="Vorname Nachname" autocomplete="off">
       <input type="text" id="feldKlasse" placeholder="Klasse" autocomplete="off" style="flex:0 1 120px"></div>
-    <button class="btn haupt" id="karteKnopf">Diagnosekarte erzeugen</button>
+    <div class="nav" style="justify-content:flex-start"><button class="btn haupt" id="karteKnopf">Diagnosekarte erzeugen</button>
+      <button class="btn" id="exportKnopf">Fragen und Antworten als PDF</button></div>
     <img id="kartenBild" alt="Deine Diagnosekarte" hidden>
     <div id="karteExport" hidden><a class="btn haupt" id="ladeLink" style="display:inline-flex;align-items:center;text-decoration:none" download="Diagnosekarte.png">Bild speichern</a>
       <div class="hinweis">Fürs OneNote-Heft: Tippe lange auf das Bild und wähle „Bild sichern“ oder „Kopieren“, dann in OneNote einfügen.</div></div>
     </div>`;
   document.querySelectorAll('main > section').forEach(x => x.hidden = x.id !== 'auswertung');
   $('karteKnopf').onclick = karteBauen;
+  $('exportKnopf').onclick = exportZeigen;
   leiste(); window.scrollTo(0, 0);
 }
 
@@ -619,6 +643,76 @@ function karteBauen() {
   const a = $('ladeLink'); a.href = url; a.download = 'Diagnosekarte_' + key + '_' + name.replace(/[^\wÄÖÜäöüß]+/g, '_') + '.png';
   $('karteExport').hidden = false;
   img.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ════════════════ Export: Fragen und Antworten ════════════════ */
+function zeichen(w) { return w >= 1 ? ['ok', '✓ richtig'] : w > 0 ? ['halb', '± teilweise'] : ['nein', '✗ falsch']; }
+function leer(x) { return '<i>keine Antwort</i>'; }
+function antwortHTML(t) {
+  const v = A[t.id];
+  switch (t.typ) {
+    case 'einfach': case 'mehrfach':
+      return '<ul style="list-style:none;padding-left:0">' + t.mix.map(k => {
+        const an = t.typ === 'einfach' ? v === k : v[k];
+        return `<li>${an ? '☒' : '☐'} ${esc(t.optionen[k][0])}</li>`;
+      }).join('') + '</ul>';
+    case 'kurz': return v && v.trim() ? esc(v) : leer();
+    case 'lewis': {
+      const f = lewisFrame(t);
+      try {
+        const sv = f.contentDocument.querySelector('svg').outerHTML.replace(/var\(--sel\)/g, '#fff2c4')
+          .replace(/<circle[^>]*fill="#d9d6cc"[^>]*>(<\/circle>)?/g, '').replace(/ id="svg"/, '');
+        return f.contentWindow.lewisPruefen().leer ? leer() : `<div class="exp-lewis">${sv}</div>`;
+      } catch (e) { return leer(); }
+    }
+    case 'luecke': {
+      let i = 0;
+      return esc(t.satz).replace(/\{(\d)\}/g, (m, n) => `<b>[${esc(v[+n] || '…')}]</b>`);
+    }
+    case 'reihenfolge':
+      return v.length ? '<ol>' + v.map(k => `<li>${esc(t.karten[k])}</li>`).join('') + '</ol>' : leer();
+    case 'gleichung':
+      return (v.length ? `<span class="formeltext">${v.map(k => esc(t.kacheln[k])).join(' ')}</span>` : leer()) +
+        `<div class="klein">Kacheln: ${t.mix.map(k => esc(t.kacheln[k])).join('  ')}</div>`;
+    case 'zuordnen':
+      return '<table>' + t.zeilen.map((z, i) => `<tr><td>${esc(z[0])}</td><td>${v[i] ? esc(v[i]) : '–'}</td></tr>`).join('') + '</table>';
+    case 'matrix':
+      return `<table><tr><th></th>${t.spalten.map(x => `<th>${esc(x)}</th>`).join('')}</tr>` +
+        t.zeilen.map((z, i) => `<tr><td>${esc(z)}</td>${t.spalten.map((x, j) => `<td style="text-align:center">${v[i][j] ? '✓' : ''}</td>`).join('')}</tr>`).join('') + '</table>';
+    case 'skala': return v == null ? leer() : 'pH ' + v;
+  }
+  return '';
+}
+function exportZeigen() {
+  const name = $('feldName').value.trim(), klasse = $('feldKlasse').value.trim();
+  if (!name) { $('feldName').focus(); $('feldName').placeholder = 'Bitte zuerst deinen Namen eintragen'; return; }
+  const d = new Date(), datum = d.toLocaleDateString('de-DE');
+  const ex = $('export');
+  ex.innerHTML = `<div class="exp-nav"><button class="btn" id="expZurueck">← Zurück zur Auswertung</button>
+      <button class="btn haupt" id="expDruck">Als PDF sichern / drucken</button></div>
+    <div class="hinweis exp-nav">Auf dem iPad: „Als PDF sichern / drucken“ antippen, im Druckfenster oben auf das Teilen-Symbol tippen und OneNote wählen.</div>
+    <div class="exp-kopf"><h2>${esc(T.titel)}: Fragen und Antworten</h2>
+      <div class="exp-meta">${esc(T.untertitel)} · ${esc(name)}${klasse ? ' · ' + esc(klasse) : ''} · ${datum}</div></div>` +
+    T.aufgaben.map((a, i) => {
+      const e = ERG.aufgaben[i];
+      return `<div class="exp-aufgabe"><h3><span class="ampel ${e.ampel}"></span>Aufgabe ${i + 1}: ${esc(a.thema)}<span class="prozent">${Math.round(e.wert * 100)} %</span></h3>
+        ${a.text ? `<p>${esc(a.text)}</p>` : ''}
+        ${a.teile.map((t, j) => {
+          const [k, z] = zeichen(e.teile[j].wert);
+          return `<div class="exp-teil"><div class="f">${a.teile.length > 1 ? 'abcdefg'[j] + ') ' : ''}${esc(t.frage)}</div>
+            <div class="an">${antwortHTML(t)}</div>
+            <div class="er"><span class="z ${k}">${z}:</span> ${esc(t.erkl)}</div></div>`;
+        }).join('')}
+        <div class="er" style="margin-top:6px">Zum Wiederholen: ${esc(a.verweis)}</div></div>`;
+    }).join('');
+  document.querySelectorAll('main > section').forEach(x => x.hidden = x.id !== 'export');
+  ex.querySelectorAll('.exp-lewis svg').forEach(sv => { // auf die Formel zuschneiden
+    try { const b = sv.getBBox(), r = Math.max(b.width, b.height) * 0.15 + 10;
+      if (b.width > 0) sv.setAttribute('viewBox', `${b.x - r} ${b.y - r} ${b.width + 2 * r} ${b.height + 2 * r}`); } catch (e) {}
+  });
+  $('expZurueck').onclick = () => { document.querySelectorAll('main > section').forEach(x => x.hidden = x.id !== 'auswertung'); window.scrollTo(0, 0); };
+  $('expDruck').onclick = () => window.print();
+  window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', () => { if (!abgegeben || confirm('Neuen Test starten? Deine Auswertung geht verloren.')) start(); });
