@@ -19,7 +19,9 @@ Gesucht ist die Anzahl der Booster. Welcher Buchstabe ist also unbekannt?
 aufgabe: b)
 art: Hilfekarte 1
 
-Das Gegenereignis zu „mindestens eine seltene Karte“ ist „keine seltene Karte“.
+Das Gegenereignis zu „mindestens eine seltene Karte“ ist „keine seltene Karte“. Deshalb gilt:
+
+$$P(X\ge 1)=1-P(X=0)$$
 
 Keine seltene Karte heißt: Jeder einzelne der $n$ Booster ist ohne seltene Karte. Mit welcher Wahrscheinlichkeit passiert das bei **einem** Booster, mit welcher bei $n$ Boostern?
 

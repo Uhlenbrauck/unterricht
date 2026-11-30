@@ -19,7 +19,9 @@ Gesucht ist der Anteil der Booster mit seltener Karte. Welcher Buchstabe ist als
 aufgabe: b)
 art: Hilfekarte 1
 
-Das Gegenereignis zu „mindestens eine seltene Karte“ ist „keine seltene Karte“.
+Das Gegenereignis zu „mindestens eine seltene Karte“ ist „keine seltene Karte“. Deshalb gilt:
+
+$$P(X\ge 1)=1-P(X=0)$$
 
 Ein einzelner Booster ist mit der Wahrscheinlichkeit $1-p$ ohne seltene Karte. Mit welcher Wahrscheinlichkeit sind **alle 5** Booster ohne seltene Karte?
 
