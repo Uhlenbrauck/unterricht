@@ -15,6 +15,9 @@ Absprachen zur Reihe und zum Tool `binomialverteilung.html`.
 | 7 | **AB 38/39** | Kumulierte Binomialverteilung, Übungen | – |
 | 8 | **AB 40/41** | Erwartungswert und Standardabweichung am MC-Test, Faustregel „etwa zwei Drittel“ (keine σ-Regeln im GK) | – |
 | 9 | **AB 42A–C, 43** (Doppelstunde) | Parameter bestimmen als Gruppenpuzzle (Fernbus): A k gesucht, B n gesucht, C p gesucht; Stammgruppe: Übersicht und Ansätze zuordnen | – |
+| 10 | **AB 44A/B** (Einzelstunde) | „Mindestens einmal“ als Partnerpuzzle (Lehrerkarten der Stufe): A n gesucht, B p gesucht, Gegenereignis und `solve`; Rollentausch Qualitätskontrolle | – |
+| 11 | Doppelstunde | Klausurtraining: hilfsmittelfrei (Format Teil A), vernetzte Teil-B-Aufgabe mit CAS | – |
+| 12 | Einzelstunde am Klausurtag | Fragen, Kurz-Quiz „Was ist gesucht?“, CAS-Check | – |
 
 ## Links
 
@@ -35,7 +38,16 @@ Absprachen zur Reihe und zum Tool `binomialverteilung.html`.
 - Dokumentation in Klausuren: die beiden kritischen Werte links und rechts vom Sprung.
 - Expertengruppen nach Leistungsstand vorgegeben: A (k) am einfachsten, C (p) am schwierigsten.
 - Hilfekarten mit QR-Code: `hilfen/mgk-param-a.md`, `-b.md`, `-c.md` (je drei gestufte Karten).
-  Die „mindestens einmal“-Fälle (solve) folgen in einer Einzelstunde, falls Zeit bleibt.
+
+## Mindestens einmal (AB 44)
+
+- Kontext: Lehrerkarten, die die Stufe bestellt hat (48 normale, 48 seltene Karten, in jedem zweiten Booster eine seltene).
+- Partner A: $n$ gesucht ($p = 0{,}5$, 99 %). Partner B: $p$ gesucht ($n = 5$, 99 %, Werbeaussage beurteilen).
+- Ansatz $P_p^n(X\ge 1)\ge q$, Gegenereignis $1-(1-p)^n$, Lösen mit `solve`, so runden, dass die Bedingung erfüllt ist,
+  kritische Werte dokumentieren. Bei $p$ ggf. `| 0≤p≤1` (bei geradem Exponenten liefert `solve` sonst eine zweite Grenze über 1).
+- Didaktische Reduktion: kein Logarithmieren von Hand, `solve` übernimmt das.
+- Sprinteraufgabe: „mindestens zwei“ (wieder Wertetabelle) und eine bestimmte Lehrerkarte ($p = 1/96$, Modellannahme: alle seltenen Karten gleich häufig).
+- Hilfekarten mit QR-Code: `hilfen/mgk-mind-a.md`, `-b.md` (je drei gestufte Karten).
 
 ## Tool: getroffene Entscheidungen
 
