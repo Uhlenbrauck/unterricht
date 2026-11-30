@@ -158,6 +158,13 @@ Ziel: Diagnosetest 1 (Säuren) und 2 (Basen) als Online-Test im Repo. Entscheidu
   Gleichungsbaukasten (Reihenfolge der Edukte/Produkte egal, → oder ⇌), Zuordnen, Matrix, pH-Skala (pH 9–12 richtig).
   Navigation über die Leiste, Abgabe sperrt die Eingaben. Ampel: ab 80 % grün, ab 50 % gelb.
   Auswertung mit Erklärung pro Teilaufgabe und Verweis zum Wiederholen. Karte: Profil + Wiederholungsliste.
+- **Export „Fragen und Antworten als PDF“** (30.11.): nach der Abgabe, Name ist Pflicht. Druckansicht mit allen
+  Aufgaben, bei Auswahlaufgaben alle Optionen mit Markierung, eigener Antwort (Lewis-Formel als Bild),
+  richtig/teilweise/falsch, Erklärung und Verweis. Auf dem iPad über Drucken → Teilen → OneNote.
+- **Starke/schwache Basen nicht im Test** (30.11.): Die frühere Teilaufgabe „Warum leitet Ammoniak-Lösung schwächer
+  als Salzsäure gleicher Konzentration?“ ist online (5d) und im Word-Test AB 5.2 (5c) gestrichen.
+  Im KLP SI (IF 9 „Saure und alkalische Lösungen“) kommen starke und schwache Säuren/Basen nicht vor,
+  das ist Stoff der Q1.
 - **Plan 1** folgt im selben Gerüst (`#plan1`); Kriterien aus der Musterlösung zu Diagnosetest 1.
 
 ## Offen
