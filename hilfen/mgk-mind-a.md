@@ -6,7 +6,7 @@ thema: Mindestens einmal – n gesucht
 ---
 
 # mgk-mind-a-1
-aufgabe: A
+aufgabe: a)
 art: Hilfekarte 1
 
 Gegeben ist die Wahrscheinlichkeit $p$, dass ein Booster eine seltene Karte enthält.
@@ -16,16 +16,16 @@ Gesucht ist die Anzahl der Booster. Welcher Buchstabe ist also unbekannt?
 „Mindestens eine seltene Karte“ heißt: $X \ge \ldots$
 
 # mgk-mind-a-2
-aufgabe: A
-art: Hilfekarte 2
+aufgabe: b)
+art: Hilfekarte 1
 
 Das Gegenereignis zu „mindestens eine seltene Karte“ ist „keine seltene Karte“.
 
 Keine seltene Karte heißt: Jeder einzelne der $n$ Booster ist ohne seltene Karte. Mit welcher Wahrscheinlichkeit passiert das bei **einem** Booster, mit welcher bei $n$ Boostern?
 
 # mgk-mind-a-3
-aufgabe: A
-art: Hilfekarte 3
+aufgabe: c)
+art: Hilfekarte 1
 
 Eingabe im Calculator:
 

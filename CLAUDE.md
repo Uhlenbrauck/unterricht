@@ -110,6 +110,8 @@ Aufbau des Repos: siehe `README.md`.
   nicht als Bild.
 - Hilfen geben Denkanstöße, Leitfragen oder Wortspeicher, keine fertigen Antworten
   (außer auf Karten der Art `Lösung`).
+- Auf dem QR-Code soll möglichst die **Aufgabe** stehen, zu der die Karte gehört (`aufgabe: a)`, `1c` …),
+  nicht nur die Gruppe. Gehört zu jeder Teilaufgabe nur eine Karte, ist das jeweils `Hilfekarte 1`.
 - Nach dem Erzeugen die QR-Codes als PNG an Kai schicken.
 - Bisherige Hilfekarten liegen auf OneDrive und bleiben dort. Umgestellt wird erst,
   wenn das jeweilige AB ohnehin überarbeitet wird.
