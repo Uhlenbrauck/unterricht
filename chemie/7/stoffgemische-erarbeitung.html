@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stoffgemische im Teilchenmodell – Erarbeitung</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #f7f6f2;
+    --surface: #ffffff;
+    --border:  #d9d6cc;
+    --text:    #1a1a18;
+    --muted:   #6b6960;
+    --accent:  #2d5a3d;
+    --accent-lt: #e8f0eb;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 18px 20px 16px;
+  }
+
+  header .eyebrow { font-size: 13px; opacity: .8; }
+  header h1 { font-size: clamp(22px, 3.2vw, 30px); font-weight: 600; line-height: 1.25; }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 20px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: 22px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 16px;
+  }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 16px 20px 60px; }
+
+  section { margin-bottom: 40px; scroll-margin-top: 70px; }
+
+  /* Breit: Aufgaben links, Tool rechts und mitlaufend. Schmal: Tool oben, Aufgaben darunter. */
+  .work {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.55fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .tasks { grid-column: 1; grid-row: 1; }
+  .tool  { grid-column: 2; grid-row: 1; position: sticky; top: 70px; }
+
+  @media (max-width: 960px) {
+    .work { display: flex; flex-direction: column; gap: 14px; }
+    .tool { position: static; width: 100%; }
+    .tasks { width: 100%; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  h2 .nr { color: var(--accent); }
+
+  .intro { margin-bottom: 12px; }
+
+  ol.items { list-style: none; counter-reset: item; }
+  ol.items > li {
+    counter-increment: item;
+    position: relative;
+    padding: 10px 0 10px 34px;
+    border-top: 1px solid var(--border);
+  }
+  ol.items > li::before {
+    content: counter(item, lower-alpha) ")";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: var(--accent-lt);
+    color: var(--accent);
+    vertical-align: 3px;
+  }
+
+  details.tip { margin-top: 6px; }
+  details.tip summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  details.tip summary::-webkit-details-marker { display: none; }
+  details.tip summary::after { content: " ▾"; margin-left: 4px; }
+  details.tip[open] summary::after { content: " ▴"; }
+  details.tip p {
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: var(--accent-lt);
+    border-radius: 8px;
+    font-size: 15px;
+  }
+
+  .op { font-weight: 700; }
+
+  .note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--accent-lt);
+    border-radius: 8px;
+    font-size: 15px;
+  }
+
+  .frame {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  iframe { display: block; width: 100%; border: 0; height: clamp(460px, calc(100vh - 120px), 760px); }
+
+  .open {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .solo { max-width: 860px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Chemie 7 · Reinstoffe und Stoffgemische</div>
+  <h1>Stoffgemische im Teilchenmodell</h1>
+</header>
+
+<nav aria-label="Aufgaben">
+  <a href="#aufgabe1">Aufgabe 1</a>
+  <a href="#aufgabe2">Aufgabe 2</a>
+  <a href="#aufgabe3">Aufgabe 3</a>
+  <a href="#aufgabe4">Aufgabe 4</a>
+  <a href="#aufgabe5">Aufgabe 5</a>
+  <a href="#aufgabe6">Aufgabe 6</a>
+</nav>
+
+<main>
+
+  <section id="aufgabe1">
+    <div class="work">
+      <div class="tool">
+        <div class="frame">
+          <iframe src="stoffgemische.html?eingebettet#reinstoff" title="Reinstoff im Teilchenmodell" loading="lazy"></iframe>
+        </div>
+        <a class="open" href="stoffgemische.html#reinstoff" target="_blank">Animation in eigenem Fenster öffnen</a>
+      </div>
+
+      <div class="tasks card">
+        <h2><span class="nr">Aufgabe 1</span> | Reinstoff</h2>
+        <p class="intro">Im Becherglas ist destilliertes Wasser. Die Lupe zeigt einen Ausschnitt auf der Teilchenebene. Mit „Zeitlupe“ kannst du die Teilchen besser verfolgen.</p>
+        <ol class="items">
+          <li><span class="op">Beschreibe</span>, wie die Teilchen in destilliertem Wasser angeordnet sind und wie sie sich bewegen.
+            <details class="tip"><summary>Tipp</summary><p>Achte auf drei Dinge: Wie viele verschiedene Teilchenarten siehst du? Wie dicht liegen die Teilchen? Bleiben sie an ihrem Platz?</p></details>
+          </li>
+          <li><span class="op">Nenne</span>, woran man einen Reinstoff auf der Teilchenebene erkennt.
+            <details class="tip"><summary>Tipp</summary><p>Ein Reinstoff besteht nur aus einem einzigen Stoff. Was bedeutet das für die Teilchen, die du in der Lupe siehst?</p></details>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="aufgabe2">
+    <div class="work">
+      <div class="tool">
+        <div class="frame">
+          <iframe src="stoffgemische.html?eingebettet#loesung" title="Lösung im Teilchenmodell" loading="lazy"></iframe>
+        </div>
+        <a class="open" href="stoffgemische.html#loesung" target="_blank">Animation in eigenem Fenster öffnen</a>
+      </div>
+
+      <div class="tasks card">
+        <h2><span class="nr">Aufgabe 2</span> | Lösung</h2>
+        <p class="intro">Tippe auf „Zucker hineingeben“ und beobachte das Becherglas und die Lupe mindestens eine Minute lang. Mit „Neu starten“ beginnt alles von vorn.</p>
+        <ol class="items">
+          <li><span class="op">Beschreibe</span>, was mit den Zuckerteilchen passiert.
+            <details class="tip"><summary>Tipp</summary><p>Beschreibe in der richtigen Reihenfolge: Wie liegen die Zuckerteilchen am Anfang? Was passiert am Rand des Zuckerkristalls? Wo sind die Zuckerteilchen am Ende?</p></details>
+          </li>
+          <li><span class="op">Vergleiche</span> mit deiner Zeichnung vom Anfang der Stunde.
+            <details class="tip"><summary>Tipp</summary><p>Prüfe deine Zeichnung Punkt für Punkt: Hast du Zuckerteilchen eingezeichnet? Wo liegen sie? Was ist zwischen den Teilchen?</p></details>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="aufgabe3">
+    <div class="work">
+      <div class="tool">
+        <div class="frame">
+          <iframe src="stoffgemische.html?eingebettet#suspension" title="Suspension im Teilchenmodell" loading="lazy"></iframe>
+        </div>
+        <a class="open" href="stoffgemische.html#suspension" target="_blank">Animation in eigenem Fenster öffnen</a>
+      </div>
+
+      <div class="tasks card">
+        <h2><span class="nr">Aufgabe 3</span> | Suspension</h2>
+        <p class="intro">Im Becherglas liegt Kreide auf dem Boden. Tippe auf „Umschwenken“ und beobachte eine Weile.</p>
+        <ol class="items">
+          <li><span class="op">Beschreibe</span>, wie die Kreideteilchen im Wasser verteilt sind.
+            <details class="tip"><summary>Tipp</summary><p>Liegen die Kreideteilchen einzeln zwischen den Wasserteilchen oder anders? Wie sind sie untereinander angeordnet?</p></details>
+          </li>
+          <li><span class="op">Vergleiche</span> die Suspension mit dem Zuckerwasser aus Aufgabe 2.
+            <details class="tip"><summary>Tipp</summary><p>Schau dir in beiden Fällen an, ob die Teilchen des gemischten Stoffes einzeln oder zusammen vorkommen.</p></details>
+          </li>
+          <li><span class="op">Beschreibe</span>, was nach einiger Zeit im Becherglas und in der Lupe passiert.
+            <details class="tip"><summary>Tipp</summary><p>Warte etwa eine Minute. Achte im Becherglas auf den Boden und in der Lupe darauf, in welche Richtung sich die Kreide bewegt.</p></details>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="aufgabe4">
+    <div class="work">
+      <div class="tool">
+        <div class="frame">
+          <iframe src="stoffgemische.html?eingebettet#emulsion" title="Emulsion im Teilchenmodell" loading="lazy"></iframe>
+        </div>
+        <a class="open" href="stoffgemische.html#emulsion" target="_blank">Animation in eigenem Fenster öffnen</a>
+      </div>
+
+      <div class="tasks card">
+        <h2><span class="nr">Aufgabe 4</span> | Emulsion</h2>
+        <p class="intro">Auf dem Wasser schwimmt eine Schicht Öl. Tippe auf „Schütteln“ und beobachte eine Weile.</p>
+        <ol class="items">
+          <li><span class="op">Beschreibe</span>, wie die Ölteilchen im Wasser verteilt sind.
+            <details class="tip"><summary>Tipp</summary><p>Vergleiche die Öltröpfchen im Becherglas mit dem, was du in der Lupe siehst. Woraus besteht ein Tröpfchen?</p></details>
+          </li>
+          <li><span class="op">Vergleiche</span> die Emulsion mit der Suspension aus Aufgabe 3. Nenne eine Gemeinsamkeit und einen Unterschied.
+            <details class="tip"><summary>Tipp</summary><p>Gemeinsamkeit: Wie liegen die Teilchen des gemischten Stoffes zusammen? Unterschied: Wie sind die Teilchen innerhalb eines Kreidekorns und innerhalb eines Öltröpfchens angeordnet? In welche Richtung bewegen sie sich?</p></details>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="aufgabe5">
+    <div class="work">
+      <div class="tool">
+        <div class="frame">
+          <iframe src="stoffgemische.html#suspension" title="Alle Teile der Animation" loading="lazy"></iframe>
+        </div>
+        <a class="open" href="stoffgemische.html#suspension" target="_blank">Animation in eigenem Fenster öffnen</a>
+      </div>
+
+      <div class="tasks card">
+        <h2><span class="nr">Aufgabe 5</span> | Die Frage vom Anfang</h2>
+        <p class="intro">In Zuckerwasser und in Kreide mit Wasser ist jeweils ein Stoff mit Wasser gemischt. Hier kannst du zwischen den Teilen der Animation wechseln.</p>
+        <ol class="items">
+          <li><span class="op">Erkläre</span> mit dem Teilchenmodell, warum man bei der Kreide die beiden Stoffe unterscheiden kann, beim Zucker aber nicht.
+            <details class="tip"><summary>Tipp</summary><p>Ein einzelnes Teilchen ist viel zu klein, um es zu sehen, auch mit dem Mikroskop. Was kann man also sehen, wenn man trübes Kreidewasser betrachtet?</p></details>
+          </li>
+          <li><span class="op">Ordne</span> Lösung, Suspension und Emulsion den homogenen oder heterogenen Gemischen <span class="op">zu</span> und formuliere für jede Art einen Satz, wie sie auf der Teilchenebene aussieht.
+            <details class="tip"><summary>Tipp</summary><p>Beginne so: „In einem homogenen Gemisch sind die Teilchen …“ und „In einem heterogenen Gemisch …“.</p></details>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="aufgabe6">
+    <div class="card solo">
+      <h2><span class="nr">Aufgabe 6</span> | Milch <span class="badge">Sprinteraufgabe</span></h2>
+      <p class="intro">Milch sieht mit bloßem Auge einheitlich aus. Unter dem Mikroskop erkennt man viele kleine Fetttröpfchen im Wasser.</p>
+      <ol class="items">
+        <li><span class="op">Erläutere</span> mit dem Teilchenmodell, warum Milch mit bloßem Auge homogen aussieht und unter dem Mikroskop heterogen. Fertige dazu eine Skizze an.
+          <details class="tip"><summary>Tipp</summary><p>Denk an die Emulsion aus Aufgabe 4. Wie groß müssen die Tröpfchen in der Milch sein, wenn man sie nur mit dem Mikroskop sieht?</p></details>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+</body>
+</html>
