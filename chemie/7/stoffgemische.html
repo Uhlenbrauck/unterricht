@@ -94,6 +94,16 @@
     color: #fff;
   }
 
+  .seg {
+    display: inline-flex;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .seg .btn { border: none; border-radius: 0; }
+
   .btn.action { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .btn.action:disabled { border-color: var(--border); color: #aaa; }
 
@@ -145,6 +155,10 @@
 </div>
 
 <div class="controls">
+  <div class="seg" id="lupeSwitch" role="group" aria-label="Ort der Lupe" hidden>
+    <button class="btn" id="lupeB" aria-pressed="true">Grenzschicht</button>
+    <button class="btn" id="lupeM" aria-pressed="false">im Wasser</button>
+  </div>
   <button class="btn action" id="action" hidden>Aktion</button>
   <button class="btn" id="reset" hidden>Neu starten</button>
   <button class="btn" id="pause" aria-pressed="false">Pause</button>
@@ -162,6 +176,8 @@ const CFG = {
   dissolveEvery: 1.6,  // Lösung: Sekunden, bis sich das nächste Zuckerteilchen löst
   settleTime:    70,   // Suspension: Sekunden, bis sich die Kreide abgesetzt hat
   riseTime:      40,   // Emulsion: Sekunden, bis das Öl wieder oben ist
+  shell:         4,
+  oilDensity:    1.4,  // Ölteilchen pro Platz (Stäbchen sind schmaler als Dreiecke)    // Lösung: Wasserteilchen in der Hülle um ein Zuckerteilchen
   slowFactor:    0.25, // Tempo in Zeitlupe
 };
 
@@ -181,7 +197,7 @@ const COLORS = {
   label:     '#4a4a46',
 };
 
-const NAMES = { water: 'Wasser', sugar: 'Zucker', chalk: 'Kreide', oil: 'Öl' };
+const NAMES = { water: 'Wasserteilchen', sugar: 'Zuckerteilchen', chalk: 'Kreideteilchen', oil: 'Ölteilchen' };
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp01 = t => Math.min(1, Math.max(0, t));
@@ -239,6 +255,9 @@ class Sim {
     this.time = 0;
     this.fade = 1;
     this.dissolveTimer = 0;
+    this.wrapY = true;
+    this.layer = false;      // Emulsion an der Grenzschicht: Öl oben, Wasser unten
+    this.floor = Infinity;   // Suspension an der Grenzschicht: Körner bleiben liegen
   }
 
   sites() {
@@ -251,9 +270,11 @@ class Sim {
     return out;
   }
 
+  siteArea() { return L * L / this.sites().length; }
+
   particle(kind, x, y, mode) {
     return { kind, x, y, vx: 0, vy: 0, a: rand(0, TAU), va: rand(-1, 1), mode, ox: 0, oy: 0, cl: null,
-             ph: rand(0, TAU), f: rand(0.7, 1.3) };
+             host: null, ph: rand(0, TAU), f: rand(0.7, 1.3) };
   }
 
   kick(p) {
@@ -262,13 +283,13 @@ class Sim {
     p.vy = Math.sin(ang) * CFG.waterSpeed;
   }
 
-  // Wasser auf die freien Plätze verteilen
-  fillWater(blocked = null) {
+  // Wasser (oder Öl) auf die freien Plätze verteilen
+  fill(kind, blocked = null, share = 1) {
     const free = this.sites().filter(st => !blocked || !blocked(st.x, st.y));
-    const n = Math.round(free.length * (blocked ? CFG.waterFill : 1));
+    const n = Math.round(free.length * share);
     free.sort(() => Math.random() - 0.5);
     for (const st of free.slice(0, n)) {
-      const p = this.particle('water', st.x + rand(-5, 5), st.y + rand(-5, 5), 'liquid');
+      const p = this.particle(kind, st.x + rand(-5, 5), st.y + rand(-5, 5), 'liquid');
       this.kick(p);
       this.parts.push(p);
     }
@@ -279,12 +300,15 @@ class Sim {
     this.clusters = [];
     this.time = 0;
     this.fade = 0;
+    this.wrapY = true;
+    this.layer = false;
+    this.floor = Infinity;
   }
 
   // Reinstoff: nur Wasser
   setupPure() {
     this.reset();
-    this.fillWater();
+    this.fill('water');
   }
 
   // Lösung: Zuckerkristall unten links im Ausschnitt
@@ -292,7 +316,7 @@ class Sim {
     this.reset();
     const s = CFG.size, d = s * 0.98;
     const homes = [];
-    const rows = [[0, 4], [0.5, 3], [1, 3], [1.5, 2]];
+    const rows = [[0, 3], [0.5, 3], [1, 2]];
     rows.forEach(([shift, n], r) => {
       for (let i = 0; i < n; i++) homes.push({ x: 70 + (i + shift) * d, y: 360 - r * d * 0.87 });
     });
@@ -302,71 +326,163 @@ class Sim {
       p.hx = h.x; p.hy = h.y;
       this.parts.push(p);
     }
-    this.fillWater((x, y) => homes.some(h => Math.hypot(h.x - x, h.y - y) < s * 1.05));
+    this.fill('water', (x, y) => homes.some(h => Math.hypot(h.x - x, h.y - y) < s * 1.05), CFG.waterFill);
     this.dissolveTimer = CFG.dissolveEvery * 0.6;
   }
 
   crystalLeft() { return this.parts.filter(p => p.mode === 'crystal').length; }
 
-  // Suspension (Kreide, sinkt) und Emulsion (Öl, steigt): Teilchenverbände
-  setupClusters(kind) {
+  // Ein Teilchenverband: Kreidekorn (Quadrate, geordnet) oder Öltröpfchen (Stäbchen, ungeordnet)
+  makeCluster(kind, i, cx, cy, vy) {
+    const s = CFG.size, offs = [];
+    if (kind === 'chalk') {
+      const w = 3 + (i % 2), h = 3;
+      for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+        if ((r === 0 || r === h - 1) && (c === 0 || c === w - 1) && Math.random() < 0.5) continue;
+        offs.push({ x: (c - (w - 1) / 2) * s * 0.8, y: (r - (h - 1) / 2) * s * 0.8 });
+      }
+    } else {
+      offs.push({ x: 0, y: 0 });
+      const ring = i % 3 === 0 ? [6, 11] : [6];
+      ring.forEach((m, k) => {
+        for (let j = 0; j < m; j++) {
+          const ang = j * TAU / m + k * 0.3;
+          offs.push({ x: Math.cos(ang) * s * 0.88 * (k + 1), y: Math.sin(ang) * s * 0.88 * (k + 1) });
+        }
+      });
+    }
+    const still = this.floor < Infinity;
+    const cl = { cx, cy, vx: still ? 0 : rand(-4, 4), vy, a: still ? rand(-0.08, 0.08) : rand(-0.3, 0.3),
+                 va: still ? 0 : rand(-0.05, 0.05), members: [], resting: false };
+    for (const o of offs) {
+      const p = this.particle(kind, 0, 0, 'cluster');
+      p.ox = o.x; p.oy = o.y;
+      p.a = kind === 'chalk' ? 0 : rand(0, TAU);
+      p.cl = cl;
+      cl.members.push(p);
+      this.parts.push(p);
+    }
+    this.clusters.push(cl);
+    return cl;
+  }
+
+  // Im Wasser: Verbände ziehen nach dem Schütteln nacheinander durch die Lupe
+  setupPassing(kind) {
     this.reset();
-    const s = CFG.size;
-    const sinking = kind === 'chalk';
-    const span = 2.6 * L;                                     // Weg, den alle Verbände zusammen zurücklegen
+    const s = CFG.size, sinking = kind === 'chalk';
+    const span = 2.6 * L;
     const speed = span / (sinking ? CFG.settleTime : CFG.riseTime);
     const n = 7;
     for (let i = 0; i < n; i++) {
-      const offs = [];
-      if (sinking) {
-        // Kreidekorn: dicht gepackte Quadrate, unregelmäßiger Umriss
-        const w = 3 + (i % 2), h = 3;
-        for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
-          if ((r === 0 || r === h - 1) && (c === 0 || c === w - 1) && Math.random() < 0.5) continue;
-          offs.push({ x: (c - (w - 1) / 2) * s * 0.8, y: (r - (h - 1) / 2) * s * 0.8 });
-        }
-      } else {
-        // Öltröpfchen: rund, Teilchen ungeordnet
-        offs.push({ x: 0, y: 0 });
-        const ring = i % 3 === 0 ? [6, 11] : [6];
-        ring.forEach((m, k) => {
-          for (let j = 0; j < m; j++) {
-            const ang = j * TAU / m + k * 0.3;
-            offs.push({ x: Math.cos(ang) * s * 0.88 * (k + 1), y: Math.sin(ang) * s * 0.88 * (k + 1) });
-          }
-        });
-      }
-      // Startpositionen gestaffelt, damit die Verbände nacheinander durch die Lupe ziehen
-      const frac = (i + rand(0.1, 0.9)) / n;
+      const frac = (i + rand(0.35, 0.65)) / n;
       const cy = sinking ? L - frac * span + L * 0.1 : frac * span - L * 0.1;
-      const cx = 80 + ((i * 0.618) % 1) * (L - 160);
-      const cl = { cx, cy, vx: rand(-4, 4), vy: sinking ? speed : -speed, a: rand(-0.3, 0.3), va: rand(-0.05, 0.05), members: [] };
-      for (const o of offs) {
-        const p = this.particle(kind, 0, 0, 'cluster');
-        p.ox = o.x; p.oy = o.y;
-        p.a = kind === 'chalk' ? 0 : rand(0, TAU);
-        p.cl = cl;
-        cl.members.push(p);
-        this.parts.push(p);
-      }
-      this.clusters.push(cl);
+      const cx = (i % 2 ? 0.28 : 0.72) * L + rand(-25, 25);
+      this.makeCluster(kind, i, cx, cy, sinking ? speed : -speed);
     }
     this.placeClusters(0);
     const cps = this.parts.filter(p => p.mode === 'cluster');
-    this.fillWater((x, y) => cps.some(p => Math.hypot(p.x - x, p.y - y) < s * 1.05));
+    this.fill('water', (x, y) => cps.some(p => Math.hypot(p.x - x, p.y - y) < s * 1.05), CFG.waterFill);
+  }
+
+  // Grenzschicht Kreide/Wasser. shaken = false: Bodensatz liegt schon; true: Körner sinken und häufen sich an
+  setupSediment(shaken) {
+    this.reset();
+    const s = CFG.size;
+    this.floor = L + 2.2 * s;
+    if (!shaken) {
+      for (let i = 0; i < 40; i++) {
+        const cl = this.makeCluster('chalk', i, rand(-30, L + 30), -3 * s, 0);
+        this.dropToRest(cl);
+        if (Math.min(...cl.members.map(p => this.memberPos(cl, p)[1])) < L * 0.5) break;
+      }
+    } else {
+      const span = 2.2 * L, speed = span / CFG.settleTime, n = 11;
+      for (let i = 0; i < n; i++) {
+        const frac = (i + rand(0.1, 0.9)) / n;
+        this.makeCluster('chalk', i, [0.2, 0.55, 0.85, 0.4, 0.7, 0.1][i % 6] * L + rand(-20, 20), -2 * s - frac * span, speed);
+      }
+    }
+    this.placeClusters(0);
+    const cps = this.parts.filter(p => p.mode === 'cluster' && p.cl.resting);
+    this.fill('water', (x, y) => cps.some(p => Math.hypot(p.x - x, p.y - y) < s * 1.05), CFG.waterFill);
+  }
+
+  memberPos(cl, p) {
+    const ca = Math.cos(cl.a), sa = Math.sin(cl.a);
+    return [cl.cx + p.ox * ca - p.oy * sa, cl.cy + p.ox * sa + p.oy * ca];
+  }
+
+  // Berührt das Korn den Boden oder ein liegendes Korn?
+  touches(cl) {
+    const lim = CFG.size * 0.8;
+    for (const p of cl.members) {
+      const [x, y] = this.memberPos(cl, p);
+      if (y > this.floor) return true;
+      for (const o of this.clusters) {
+        if (o === cl || !o.resting) continue;
+        for (const q of o.members) {
+          const [qx, qy] = this.memberPos(o, q);
+          if (Math.abs(qx - x) < lim && Math.abs(qy - y) < lim) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  dropToRest(cl) {
+    while (!this.touches(cl) && cl.cy < this.floor) cl.cy += 4;
+    cl.cy -= 4;
+    cl.resting = true;
+    cl.vx = cl.vy = cl.va = 0;
+  }
+
+  // Grenzschicht Öl/Wasser. shaken = false: Ölschicht oben; true: dünne Schicht, Tröpfchen steigen auf
+  setupLayer(shaken) {
+    this.reset();
+    const s = CFG.size;
+    this.wrapY = false;
+    this.layer = true;
+    const total = this.sites().filter(st => st.y < L * 0.5).length;
+    if (!shaken) {
+      this.fill('oil', (x, y) => y >= L * 0.5);
+      this.fill('oil', (x, y) => y >= L * 0.5, CFG.oilDensity - 1);
+      this.fill('water', (x, y) => y < L * 0.5);
+    } else {
+      const keep = Math.round(total * 0.12 * CFG.oilDensity);
+      const top = this.sites().filter(st => st.y < L * 0.5).slice(0, keep);
+      for (const st of top) { const p = this.particle('oil', st.x, st.y, 'liquid'); this.kick(p); this.parts.push(p); }
+      const span = 2.4 * L, speed = span / CFG.riseTime;
+      let sum = keep, i = 0;
+      const drops = [];
+      while (sum < total * CFG.oilDensity * 0.95 && i < 30) {
+        const cl = this.makeCluster('oil', i, 0, 0, -speed);
+        drops.push(cl); sum += cl.members.length; i++;
+      }
+      drops.forEach((cl, k) => {
+        const frac = (k + rand(0.1, 0.9)) / drops.length;
+        cl.cx = 70 + ((k * 0.618) % 1) * (L - 140);
+        cl.cy = L + 2 * s + frac * span;
+      });
+      this.placeClusters(0);
+      this.fill('water', (x, y) => y < keep * this.siteArea() / (L * CFG.oilDensity) + s * 0.5);
+    }
+  }
+
+  // Lage der Grenzfläche aus der Menge an flüssigem Öl
+  interfaceY() {
+    const n = this.parts.filter(p => p.kind === 'oil' && p.mode === 'liquid').length;
+    return n * this.siteArea() / (L * CFG.oilDensity);
   }
 
   placeClusters(t) {
     for (const cl of this.clusters) {
-      const ca = Math.cos(cl.a), sa = Math.sin(cl.a);
       for (const p of cl.members) {
-        let ox = p.ox, oy = p.oy;
+        let [x, y] = this.memberPos(cl, p);
         if (p.kind === 'oil') {            // flüssig: Teilchen wackeln im Tröpfchen
-          ox += 3 * Math.sin(1.7 * p.f * t + p.ph);
-          oy += 3 * Math.sin(1.3 * p.f * t + p.ph * 2);
+          x += 3 * Math.sin(1.7 * p.f * t + p.ph);
+          y += 3 * Math.sin(1.3 * p.f * t + p.ph * 2);
         }
-        p.x = cl.cx + ox * ca - oy * sa;
-        p.y = cl.cy + ox * sa + oy * ca;
+        p.x = x; p.y = y;
       }
     }
   }
@@ -374,18 +490,36 @@ class Sim {
   fixed(p) { return p.mode === 'crystal' || p.mode === 'cluster'; }
   inside(p) { return p.x > -10 && p.x < L + 10 && p.y > -10 && p.y < L + 10; }
 
+  wrapDelta(ax, ay, bx, by) {
+    let dx = bx - ax, dy = by - ay;
+    dx -= L * Math.round(dx / L);
+    if (this.wrapY) dy -= L * Math.round(dy / L);
+    return [dx, dy];
+  }
+
+  // Ein gelöstes Zuckerteilchen wird von Wasserteilchen umhüllt
+  attachShell(sugar) {
+    const free = this.parts.filter(p => p.kind === 'water' && !p.host);
+    free.sort((a, b) => Math.hypot(...this.wrapDelta(sugar.x, sugar.y, a.x, a.y)) - Math.hypot(...this.wrapDelta(sugar.x, sugar.y, b.x, b.y)));
+    const shell = free.slice(0, CFG.shell);
+    // feste Plätze rundherum, damit die Hülle geschlossen aussieht
+    const ang = w => Math.atan2(...this.wrapDelta(sugar.x, sugar.y, w.x, w.y).reverse());
+    shell.sort((a, b) => ang(a) - ang(b));
+    const off = shell.length ? ang(shell[0]) : 0;
+    shell.forEach((w, k) => { w.host = sugar; w.slot = off + k * TAU / shell.length; });
+    sugar.spin = rand(-0.4, 0.4);
+  }
+
   step(dt) {
     this.time += dt;
     const s = CFG.size, D = s * 1.05, v0 = CFG.waterSpeed;
-    const parts = this.parts;
 
     // Lösung: ab und zu löst sich ein Teilchen am Rand des Kristalls
     if (this.crystalLeft() > 0) {
       this.dissolveTimer -= dt;
       if (this.dissolveTimer <= 0) {
         this.dissolveTimer = CFG.dissolveEvery * rand(0.6, 1.4);
-        const cr = parts.filter(p => p.mode === 'crystal');
-        // Teilchen mit den wenigsten Nachbarn im Kristall, bevorzugt oben rechts
+        const cr = this.parts.filter(p => p.mode === 'crystal');
         let best = null, bs = Infinity;
         for (const p of cr) {
           const nb = cr.filter(q => q !== p && Math.hypot(q.hx - p.hx, q.hy - p.hy) < s * 1.1).length;
@@ -396,28 +530,75 @@ class Sim {
         this.kick(best);
         best.vx = Math.abs(best.vx) * 0.5 + v0 * 0.5;
         best.vy = -Math.abs(best.vy) * 0.5 - v0 * 0.5;
+        this.attachShell(best);
       }
     }
 
     // Teilchenverbände bewegen sich als Ganzes
+    const iy = this.layer ? this.interfaceY() : 0;
+    // Verbände weichen einander seitlich aus, statt sich zu überlappen
+    for (const a of this.clusters) for (const b of this.clusters) {
+      if (a === b || a.resting || b.resting) continue;
+      const dx = a.cx - b.cx, dy = a.cy - b.cy, R = 3.4 * s;
+      if (Math.abs(dy) < R && Math.abs(dx) < R) a.cx += Math.sign(dx || 1) * 60 * dt;
+    }
     for (const cl of this.clusters) {
+      if (cl.resting) continue;
       cl.cy += cl.vy * dt;
       cl.cx += cl.vx * dt;
       if (cl.cx < 70 || cl.cx > L - 70) cl.vx = -cl.vx;
       cl.a += cl.va * dt;
+      if (this.floor < Infinity && this.touches(cl)) {
+        cl.cy -= cl.vy * dt;
+        cl.resting = true;
+        // verdrängtes Wasser verschwindet aus dem Ausschnitt
+        this.placeClusters(this.time);
+        this.parts = this.parts.filter(w => w.kind !== 'water' ||
+          !cl.members.some(p => Math.hypot(p.x - w.x, p.y - w.y) < s * 0.9));
+      }
+      // Tröpfchen erreicht die Ölschicht: Ölteilchen werden Teil der Schicht
+      if (this.layer && cl.cy - 1.2 * s < iy + s * 0.3) {
+        cl.dead = true;
+        let n = 0;
+        for (const p of cl.members) { p.mode = 'liquid'; p.cl = null; this.kick(p); p.vy = -Math.abs(p.vy); n++; }
+        const waters = this.parts.filter(w => w.kind === 'water');
+        waters.sort((a, b) => a.y - b.y);
+        const drop = new Set(waters.slice(0, Math.round(n / CFG.oilDensity)));
+        this.parts = this.parts.filter(w => !drop.has(w));
+      }
     }
+    this.clusters = this.clusters.filter(cl => !cl.dead && (cl.vy > 0 ? cl.cy < L + 3 * s : cl.cy > -3 * s || cl.resting));
     this.placeClusters(this.time);
-    this.clusters = this.clusters.filter(cl => (cl.vy > 0 ? cl.cy < L + 3 * s : cl.cy > -3 * s));
+    const parts = this.parts = this.parts.filter(p => p.mode !== 'cluster' || this.clusters.includes(p.cl));
 
     // freie Teilchen
     for (const p of parts) {
       if (this.fixed(p)) continue;
       const turn = rand(-1, 1) * 2.5 * Math.sqrt(dt);
       const c = Math.cos(turn), sn = Math.sin(turn);
-      const vx = p.vx * c - p.vy * sn, vy = p.vx * sn + p.vy * c;
-      const sp = Math.hypot(vx, vy) || 1;
-      const f = 1 + (v0 / sp - 1) * Math.min(1, 3 * dt);
-      p.vx = vx * f; p.vy = vy * f;
+      let vx = p.vx * c - p.vy * sn, vy = p.vx * sn + p.vy * c;
+      const target = p.kind === 'sugar' ? v0 * 0.5 : v0;
+      if (p.host && p.host.mode === 'liquid') {
+        // Hüllwasser: bleibt am Zuckerteilchen und bewegt sich mit ihm
+        const h = p.host;
+        p.slot += (h.spin || 0) * dt;
+        const [dx, dy] = this.wrapDelta(h.x, h.y, p.x, p.y);
+        const tx = Math.cos(p.slot) * D, ty = Math.sin(p.slot) * D;
+        const k = Math.min(1, 8 * dt);
+        p.x += (tx - dx) * k;
+        p.y += (ty - dy) * k;
+        vx += (h.vx - vx) * Math.min(1, 4 * dt) + rand(-1, 1) * v0 * 0.3;
+        vy += (h.vy - vy) * Math.min(1, 4 * dt) + rand(-1, 1) * v0 * 0.3;
+      } else {
+        const sp = Math.hypot(vx, vy) || 1;
+        const f = 1 + (target / sp - 1) * Math.min(1, 3 * dt);
+        vx *= f; vy *= f;
+      }
+      if (this.layer) {
+        if (p.kind === 'oil' && p.y > iy) vy -= 900 * dt;
+        if (p.kind === 'water' && p.y < iy) vy += 900 * dt;
+      }
+      p.vx = vx; p.vy = vy;
       p.va += rand(-1, 1) * 4 * dt;
       p.va = Math.max(-1.5, Math.min(1.5, p.va));
       p.x += p.vx * dt;
@@ -433,8 +614,9 @@ class Sim {
         const b = parts[j], bFix = this.fixed(b);
         if (aFix && bFix) continue;
         if (bFix && !this.inside(b)) continue;
-        let dx = b.x - a.x, dy = b.y - a.y;
-        if (!aFix && !bFix) { dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); }
+        let dx, dy;
+        if (!aFix && !bFix) [dx, dy] = this.wrapDelta(a.x, a.y, b.x, b.y);
+        else { dx = b.x - a.x; dy = b.y - a.y; }
         const d2 = dx * dx + dy * dy;
         if (d2 >= D * D || d2 === 0) continue;
         const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = D - d;
@@ -454,13 +636,14 @@ class Sim {
       }
     }
 
-    // periodischer Rand für freie Teilchen; Verbände, die den Ausschnitt verlassen haben, entfernen
+    // Rand des Ausschnitts: periodisch, an der Grenzschicht Öl/Wasser oben und unten Wände
     for (const p of parts) {
       if (this.fixed(p)) continue;
       p.x = ((p.x % L) + L) % L;
-      p.y = ((p.y % L) + L) % L;
+      if (this.wrapY) p.y = ((p.y % L) + L) % L;
+      else if (p.y < 4) { p.y = 4; p.vy = Math.abs(p.vy); }
+      else if (p.y > L - 4) { p.y = L - 4; p.vy = -Math.abs(p.vy); }
     }
-    this.parts = parts.filter(p => p.mode !== 'cluster' || this.clusters.includes(p.cl));
   }
 
   draw(c, cx, cy, r) {
@@ -482,8 +665,10 @@ class Sim {
       if (!this.fixed(p)) {
         if (p.x < s) xs.push(p.x + L);
         if (p.x > L - s) xs.push(p.x - L);
-        if (p.y < s) ys.push(p.y + L);
-        if (p.y > L - s) ys.push(p.y - L);
+        if (this.wrapY) {
+          if (p.y < s) ys.push(p.y + L);
+          if (p.y > L - s) ys.push(p.y - L);
+        }
       }
       const a = p.cl ? p.a + p.cl.a : p.a;
       for (const x of xs) for (const y of ys) drawShape(c, p.kind, x, y, a, s);
@@ -694,14 +879,21 @@ const PARTS = {
   },
 
   suspension: {
-    action: 'Umschwenken',
+    action: 'Schütteln',
     legend: ['water', 'chalk'],
-    focus: { x: 95, y: 170 },
-    sim: new Sim(),
+    lupeChoice: true,
+    lupe: 'grenze',          // 'grenze': Grenzschicht Bodensatz/Wasser, 'mitte': im Wasser
+    simB: new Sim(),
+    simM: new Sim(),
+    get sim() { return this.lupe === 'grenze' ? this.simB : this.simM; },
+    get focus() { return this.lupe === 'grenze' ? { x: 100, y: BEAKER.h - Math.max(3, this.sediment) } : { x: 95, y: 170 }; },
     shaken: false,
     dots: [],
     sediment: 16,
-    reset() { this.shaken = false; this.dots = []; this.sediment = 16; this.sim.setupPure(); },
+    reset() {
+      this.shaken = false; this.dots = []; this.sediment = 16; this.lupe = 'grenze';
+      this.simB.setupSediment(false); this.simM.setupPure();
+    },
     act() {
       this.shaken = true;
       this.sediment = 0;
@@ -711,7 +903,9 @@ const PARTS = {
       }
       // Weg bis zum Boden durch die Zeit bis zum Absetzen
       for (const d of this.dots) d.v = (276 - d.y) / (CFG.settleTime * d.f) + 0.6;
-      this.sim.setupClusters('chalk');
+      this.simB.setupSediment(true);
+      this.simM.setupPassing('chalk');
+      this.lupe = 'mitte';
     },
     actionDisabled() { return false; },
     step(dt) {
@@ -722,7 +916,8 @@ const PARTS = {
         if (d.y >= 276) { d.y = 276; d.v = 0; this.sediment = Math.min(16, this.sediment + 16 / 160); }
       }
       this.dots = this.dots.filter(d => d.v !== 0);
-      this.sim.step(dt);
+      this.simB.step(dt);
+      this.simM.step(dt);
     },
     inner(c) {
       const frac = this.dots.length / 160;
@@ -746,11 +941,18 @@ const PARTS = {
   emulsion: {
     action: 'Schütteln',
     legend: ['water', 'oil'],
-    focus: { x: 95, y: 180 },
-    sim: new Sim(),
+    lupeChoice: true,
+    lupe: 'grenze',
+    simB: new Sim(),
+    simM: new Sim(),
+    get sim() { return this.lupe === 'grenze' ? this.simB : this.simM; },
+    get focus() { return this.lupe === 'grenze' ? { x: 100, y: BEAKER.top + this.layer } : { x: 95, y: 180 }; },
     layer: 34,
     drops: [],
-    reset() { this.layer = 34; this.drops = []; this.sim.setupPure(); },
+    reset() {
+      this.layer = 34; this.drops = []; this.lupe = 'grenze';
+      this.simB.setupLayer(false); this.simM.setupPure();
+    },
     act() {
       this.layer = 3;
       this.drops = [];
@@ -763,7 +965,9 @@ const PARTS = {
         vol += Math.PI * r * r;
         this.drops.push(d);
       }
-      this.sim.setupClusters('oil');
+      this.simB.setupLayer(true);
+      this.simM.setupPassing('oil');
+      this.lupe = 'mitte';
     },
     actionDisabled() { return false; },
     step(dt) {
@@ -773,7 +977,8 @@ const PARTS = {
         if (d.y - d.r <= BEAKER.top + this.layer) { d.done = true; this.layer = Math.min(34, this.layer + Math.PI * d.r * d.r / BEAKER.w); }
       }
       this.drops = this.drops.filter(d => !d.done);
-      this.sim.step(dt);
+      this.simB.step(dt);
+      this.simM.step(dt);
     },
     inner(c) {
       waterBody(c, BEAKER.top);
@@ -849,6 +1054,9 @@ const ui = {
   reset:  document.getElementById('reset'),
   pause:  document.getElementById('pause'),
   slow:   document.getElementById('slow'),
+  lupeSwitch: document.getElementById('lupeSwitch'),
+  lupeB:  document.getElementById('lupeB'),
+  lupeM:  document.getElementById('lupeM'),
 };
 
 let paused = false;
@@ -863,6 +1071,11 @@ function syncButtons() {
   const P = PARTS[current];
   ui.action.hidden = !P.action;
   ui.reset.hidden = !P.action;
+  ui.lupeSwitch.hidden = !P.lupeChoice;
+  if (P.lupeChoice) {
+    ui.lupeB.setAttribute('aria-pressed', P.lupe === 'grenze');
+    ui.lupeM.setAttribute('aria-pressed', P.lupe === 'mitte');
+  }
   if (P.action) {
     ui.action.textContent = P.action;
     ui.action.disabled = P.actionDisabled();
@@ -879,6 +1092,8 @@ function showPart(name) {
 ui.tabs.forEach(t => t.addEventListener('click', () => showPart(t.dataset.part)));
 ui.action.addEventListener('click', () => { PARTS[current].act(); syncButtons(); });
 ui.reset.addEventListener('click', () => { PARTS[current].reset(); syncButtons(); });
+ui.lupeB.addEventListener('click', () => { PARTS[current].lupe = 'grenze'; PARTS[current].sim.fade = 0; syncButtons(); });
+ui.lupeM.addEventListener('click', () => { PARTS[current].lupe = 'mitte'; PARTS[current].sim.fade = 0; syncButtons(); });
 
 ui.pause.addEventListener('click', () => {
   paused = !paused;
@@ -914,7 +1129,9 @@ function frame(now) {
     const dt = real * (slow ? CFG.slowFactor : 1);
     for (let i = 0; i < 3; i++) P.step(dt / 3);
   }
-  P.sim.fade = Math.min(1, P.sim.fade + real / 0.3);
+  for (const n of ORDER) for (const sim of [PARTS[n].sim, PARTS[n].simB, PARTS[n].simM]) {
+    if (sim) sim.fade = Math.min(1, sim.fade + real / 0.3);
+  }
   ctx.clearRect(0, 0, W, H);
   draw(ctx);
   requestAnimationFrame(frame);
@@ -928,6 +1145,7 @@ const TEACHER_FIELDS = [
   ['waterSpeed',    'Tempo der Teilchen',                 10, 200, 5],
   ['waterFill',     'Dichte der Wasserteilchen',          0.6, 1, 0.02],
   ['dissolveEvery', 'Lösung: Sekunden pro Zuckerteilchen', 0.3, 6, 0.1],
+  ['shell',         'Lösung: Wasserteilchen in der Hülle', 0, 6, 1],
   ['settleTime',    'Suspension: Sekunden bis abgesetzt', 10, 240, 5],
   ['riseTime',      'Emulsion: Sekunden bis entmischt',   10, 240, 5],
   ['slowFactor',    'Tempo in Zeitlupe',                  0.05, 0.75, 0.05],
