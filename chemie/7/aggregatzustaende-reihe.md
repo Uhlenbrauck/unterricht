@@ -118,6 +118,70 @@ Kernaufgabe ist 3d: Sie stellt die Verbindung zwischen AB 05 (Enthalpie) und AB 
 (Anziehungskräfte überwinden) her, die sonst nirgends ausdrücklich steht.
 Der Erwartungshorizont steht bewusst nicht im Repo, weil es öffentlich ist.
 
+## Sachanalyse: Enthalpie bei Aggregatzustandsänderungen
+
+Hintergrund für die Lehrkraft zu AB 04, AB 05 und AB 07. Enthält keine Aufgabenlösungen.
+
+### Was Enthalpie fachlich ist
+
+- **Innere Energie U**: gesamte Energie einer Stoffportion. Für die Aggregatzustände zählen die
+  **Bewegungsenergie** der Teilchen (Verschiebung, Drehung, Schwingung) und die **Lageenergie** der
+  Teilchen zueinander (wie weit sie gegen ihre Anziehung auseinandergebracht sind; bei Wasser vor allem
+  Wasserstoffbrücken).
+- **Enthalpie** H = U + p·V. Bei konstantem Druck (offenes Becherglas) ist die zugeführte Wärme gleich ΔH.
+  Messbar sind nur Änderungen.
+- **Temperatur** ist ein Maß für die mittlere Bewegungsenergie (Verschiebungsbewegung). Lageenergie geht
+  nicht in die Temperatur ein.
+- Steigt die Temperatur, geht die Energie vor allem in Bewegungsenergie. **Am Haltepunkt** bleibt die mittlere
+  Bewegungsenergie gleich, die Energie geht in Lageenergie; beim Verdampfen kommt etwas Volumenarbeit hinzu.
+- Solange zwei Phasen nebeneinander vorliegen und der Druck fest ist, ist die Temperatur festgelegt
+  (Gibbs'sche Phasenregel). Sieden: Der Dampfdruck erreicht den äußeren Druck.
+
+### Zahlen für Wasser
+
+| Abschnitt | Energie pro Gramm | Verhältnis |
+|---|---|---|
+| Eis erwärmen, −20 → 0 °C (c ≈ 2,1 J/(g·K)) | ≈ 42 J | |
+| Schmelzen (ΔH ≈ 6,0 kJ/mol) | 334 J | ≈ 0,8 × Wasser 0 → 100 °C |
+| Wasser erwärmen, 0 → 100 °C (c ≈ 4,18 J/(g·K)) | 418 J | 1 |
+| Verdampfen bei 100 °C (ΔH ≈ 40,7 kJ/mol) | 2257 J | ≈ 5,4 × Wasser 0 → 100 °C |
+
+- Verdampfen kostet fast siebenmal so viel wie Schmelzen. Passt zum Teilchenmodell: Beim Schmelzen werden die
+  Anziehungskräfte nur teilweise überwunden (flüssiges Wasser ist noch weitgehend über Wasserstoffbrücken
+  vernetzt), beim Verdampfen vollständig.
+- Volumenarbeit beim Verdampfen: p·ΔV ≈ R·T ≈ 3,1 kJ/mol, etwa 8 % der Verdampfungsenthalpie; der Rest ist
+  Lageenergie. Beim Schmelzen vernachlässigbar.
+- Eis erwärmt sich etwa doppelt so schnell wie Wasser (halbe Wärmekapazität). In der Animation läuft dieser
+  Abschnitt bewusst langsamer.
+
+### Wie die Schulmodelle das abbilden
+
+- **Energiewürfel (AB 05):** Rot = thermische Energie entspricht grob der Bewegungsenergie (Temperatur),
+  blau = Enthalpie entspricht vor allem der Lageenergie der Teilchen zueinander.
+  - Fachlich steigt die Enthalpie in **allen** Abschnitten, auch beim Erwärmen (ΔH = m·c·ΔT). Die Trennung
+    „rot = Temperatur, blau = Enthalpie“ ist eine Modellentscheidung, für Klasse 7 aber tragfähig.
+  - „Enthalpie (chemische Energie)“: Schmelzen und Verdampfen sind physikalische Vorgänge, die Bindungen im
+    Molekül bleiben erhalten. Formulierung, die später nicht umgelernt werden muss: „Energie, die im Stoff
+    steckt, weil die Teilchen gegen ihre Anziehung auseinandergebracht wurden“ (wie die Lageenergie eines
+    hochgehobenen Balls).
+  - Würfelmengen: real Schmelzen : Verdampfen ≈ 1 : 7 (auf AB 05 nach Erinnerung 2 : 6 Würfel, noch prüfen).
+- **Teilchenmodell (AB 06) und Animation:** „Die Energie wird gebraucht, um die Anziehungskräfte zu überwinden“
+  ist fachlich richtig. Bewusste Reduktion: Gasteilchen sind bei 100 °C schneller dargestellt als
+  Flüssigkeitsteilchen; physikalisch ist die mittlere Geschwindigkeit bei gleicher Temperatur gleich
+  (Wassermoleküle bei 100 °C: quadratisch gemittelt etwa 720 m/s), im Dampf fliegen sie nur frei.
+
+### Erklärungen für Schülerfragen
+
+- **Wo bleibt die Energie am Haltepunkt?** Sie bringt die Teilchen gegen ihre Anziehung auseinander und steckt
+  danach im Stoff. Beim Erstarren und Kondensieren wird sie wieder frei.
+- **Ist Dampf heißer als kochendes Wasser?** Beide 100 °C, aber Dampf enthält viel mehr Energie: Er kondensiert
+  auf der Haut und gibt 2257 J/g zusätzlich ab, deshalb verbrüht er schlimmer.
+- **Kühlt Eis besser als Wasser von 0 °C?** Ja, Schmelzen nimmt 334 J/g auf (Kühlakkus).
+- **Verdunsten unter 100 °C:** Die schnellsten Teilchen an der Oberfläche entweichen auch unterhalb der
+  Siedetemperatur; die übrigen werden im Mittel langsamer (Verdunstungskälte).
+- **Frostschutzberegnung im Obstbau:** Erstarrendes Wasser gibt die Schmelzenthalpie ab, die Blüte bleibt
+  bei etwa 0 °C.
+
 ## Offen
 
 - AB 06 und das neue AB nach der Überarbeitung durch Kai durchsehen: Passen Infotext, Tabelle
