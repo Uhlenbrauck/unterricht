@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stoffgemische im Teilchenmodell</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #f7f6f2;
+    --surface: #ffffff;
+    --border:  #d9d6cc;
+    --text:    #1a1a18;
+    --muted:   #6b6960;
+    --accent:  #2d5a3d;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    padding: 10px 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  header strong { font-size: 15px; font-weight: 600; }
+
+  /* Eingebettet in die Erarbeitungsseite (?eingebettet): ohne Titel und Reiter */
+  body.embedded header { display: none; }
+
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .tabs .btn { border: none; border-radius: 0; }
+
+  #stage { flex: 1; position: relative; min-height: 0; }
+
+  #scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .controls {
+    padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+
+  [hidden] { display: none !important; }
+
+  .btn {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 22px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .btn:disabled { cursor: default; color: #aaa; }
+
+  .btn[aria-pressed=true], .btn[aria-selected=true] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn.action { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .btn.action:disabled { border-color: var(--border); color: #aaa; }
+
+  /* ── Lehrermodus ── */
+  #teacher {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    width: 290px;
+    max-height: calc(100% - 16px);
+    overflow: auto;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.15);
+    z-index: 10;
+  }
+
+  #teacher summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+
+  #teacher label {
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    gap: 2px 8px;
+    margin-top: 8px;
+  }
+
+  #teacher label input { grid-column: 1 / 3; width: 100%; }
+  #teacher output { text-align: right; font-variant-numeric: tabular-nums; }
+  #teacher .btn { margin-top: 10px; min-height: 34px; font-size: 13px; padding: 0 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <strong>Stoffgemische im Teilchenmodell</strong>
+  <div class="tabs" role="tablist" aria-label="Teil auswählen">
+    <button class="btn" role="tab" data-part="reinstoff" aria-selected="true">Reinstoff</button>
+    <button class="btn" role="tab" data-part="loesung" aria-selected="false">Lösung</button>
+    <button class="btn" role="tab" data-part="suspension" aria-selected="false">Suspension</button>
+    <button class="btn" role="tab" data-part="emulsion" aria-selected="false">Emulsion</button>
+  </div>
+</header>
+
+<div id="stage">
+  <canvas id="scene" aria-label="Becherglas und vergrößerter Ausschnitt mit Teilchen"></canvas>
+</div>
+
+<div class="controls">
+  <button class="btn action" id="action" hidden>Aktion</button>
+  <button class="btn" id="reset" hidden>Neu starten</button>
+  <button class="btn" id="pause" aria-pressed="false">Pause</button>
+  <button class="btn" id="slow" aria-pressed="false">Zeitlupe</button>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   Einstellungen (im Lehrermodus über ?lehrer veränderbar)
+   ════════════════════════════════════════════════════════════════ */
+const CFG = {
+  size:          44,   // Größe eines Teilchens (Lupe hat Radius 200)
+  waterSpeed:    55,   // Tempo der Teilchen in Flüssigkeiten
+  waterFill:     0.95, // Anteil der Plätze, die mit Wasserteilchen belegt sind
+  dissolveEvery: 1.6,  // Lösung: Sekunden, bis sich das nächste Zuckerteilchen löst
+  settleTime:    70,   // Suspension: Sekunden, bis sich die Kreide abgesetzt hat
+  riseTime:      40,   // Emulsion: Sekunden, bis das Öl wieder oben ist
+  slowFactor:    0.25, // Tempo in Zeitlupe
+};
+
+const COLORS = {
+  water:     ['#5b5ef4', '#2b2d9e'],
+  sugar:     ['#f39a2b', '#9c5a08'],
+  chalk:     ['#9b59b6', '#5b2a70'],
+  oil:       ['#f2c62f', '#94740a'],
+  lupeBg:    '#ffffff',
+  ink:       '#1a1a18',
+  glass:     '#3a3a38',
+  glassFill: 'rgba(235,245,250,0.35)',
+  liquid:    '#cfeaf5',
+  liquidTop: '#89c9e0',
+  oilMacro:  '#f6dc6a',
+  oilEdge:   '#c9a51c',
+  label:     '#4a4a46',
+};
+
+const NAMES = { water: 'Wasser', sugar: 'Zucker', chalk: 'Kreide', oil: 'Öl' };
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp01 = t => Math.min(1, Math.max(0, t));
+const TAU = Math.PI * 2;
+const L = 410;               // Kantenlänge des Lupenausschnitts (Lupenkreis: Radius 200)
+
+/* ════════════════════════════════════════════════════════════════
+   Teilchenformen
+   ════════════════════════════════════════════════════════════════ */
+function polygon(c, x, y, a, r, n, off) {
+  c.beginPath();
+  for (let i = 0; i < n; i++) {
+    const ang = a + off + i * TAU / n;
+    const px = x + r * Math.cos(ang), py = y + r * Math.sin(ang);
+    i ? c.lineTo(px, py) : c.moveTo(px, py);
+  }
+  c.closePath();
+}
+
+function drawShape(c, kind, x, y, a, s) {
+  const [fill, edge] = COLORS[kind];
+  c.fillStyle = fill;
+  c.strokeStyle = edge;
+  if (kind === 'water') polygon(c, x, y, a, s / Math.sqrt(3), 3, -Math.PI / 2);   // gleichseitiges Dreieck
+  else if (kind === 'sugar') polygon(c, x, y, a, s * 0.5, 6, 0);                   // Sechseck
+  else if (kind === 'chalk') polygon(c, x, y, a, s * 0.55, 4, Math.PI / 4);         // Quadrat
+  else {                                                                           // Stäbchen
+    const l = s * 0.5, w = s * 0.19;
+    c.save();
+    c.translate(x, y);
+    c.rotate(a);
+    c.beginPath();
+    c.moveTo(-l + w, -w);
+    c.lineTo(l - w, -w);
+    c.arc(l - w, 0, w, -Math.PI / 2, Math.PI / 2);
+    c.lineTo(-l + w, w);
+    c.arc(-l + w, 0, w, Math.PI / 2, Math.PI * 1.5);
+    c.closePath();
+    c.restore();
+  }
+  c.fill();
+  c.stroke();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Teilchensimulation im Lupenausschnitt (L × L, periodisch)
+   Flüssige Teilchen bewegen sich frei. Teilchen in einem Kristall
+   oder in einem Teilchenverband (Korn, Tröpfchen) sitzen an festen
+   Plätzen; ein Verband bewegt sich als Ganzes.
+   ════════════════════════════════════════════════════════════════ */
+class Sim {
+  constructor() {
+    this.parts = [];
+    this.clusters = [];
+    this.time = 0;
+    this.fade = 1;
+    this.dissolveTimer = 0;
+  }
+
+  sites() {
+    const s = CFG.size, dx = 1.5 * s, dy = 1.25 * s;
+    const cols = Math.round(L / dx), rows = Math.round(L / dy / 2) * 2;
+    const ex = L / cols, ey = L / rows, out = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      out.push({ x: (c + 0.5 + (r % 2 ? 0.5 : 0)) * ex, y: (r + 0.5) * ey });
+    }
+    return out;
+  }
+
+  particle(kind, x, y, mode) {
+    return { kind, x, y, vx: 0, vy: 0, a: rand(0, TAU), va: rand(-1, 1), mode, ox: 0, oy: 0, cl: null,
+             ph: rand(0, TAU), f: rand(0.7, 1.3) };
+  }
+
+  kick(p) {
+    const ang = rand(0, TAU);
+    p.vx = Math.cos(ang) * CFG.waterSpeed;
+    p.vy = Math.sin(ang) * CFG.waterSpeed;
+  }
+
+  // Wasser auf die freien Plätze verteilen
+  fillWater(blocked = null) {
+    const free = this.sites().filter(st => !blocked || !blocked(st.x, st.y));
+    const n = Math.round(free.length * (blocked ? CFG.waterFill : 1));
+    free.sort(() => Math.random() - 0.5);
+    for (const st of free.slice(0, n)) {
+      const p = this.particle('water', st.x + rand(-5, 5), st.y + rand(-5, 5), 'liquid');
+      this.kick(p);
+      this.parts.push(p);
+    }
+  }
+
+  reset() {
+    this.parts = [];
+    this.clusters = [];
+    this.time = 0;
+    this.fade = 0;
+  }
+
+  // Reinstoff: nur Wasser
+  setupPure() {
+    this.reset();
+    this.fillWater();
+  }
+
+  // Lösung: Zuckerkristall unten links im Ausschnitt
+  setupCrystal() {
+    this.reset();
+    const s = CFG.size, d = s * 0.98;
+    const homes = [];
+    const rows = [[0, 4], [0.5, 3], [1, 3], [1.5, 2]];
+    rows.forEach(([shift, n], r) => {
+      for (let i = 0; i < n; i++) homes.push({ x: 70 + (i + shift) * d, y: 360 - r * d * 0.87 });
+    });
+    for (const h of homes) {
+      const p = this.particle('sugar', h.x, h.y, 'crystal');
+      p.a = 0;
+      p.hx = h.x; p.hy = h.y;
+      this.parts.push(p);
+    }
+    this.fillWater((x, y) => homes.some(h => Math.hypot(h.x - x, h.y - y) < s * 1.05));
+    this.dissolveTimer = CFG.dissolveEvery * 0.6;
+  }
+
+  crystalLeft() { return this.parts.filter(p => p.mode === 'crystal').length; }
+
+  // Suspension (Kreide, sinkt) und Emulsion (Öl, steigt): Teilchenverbände
+  setupClusters(kind) {
+    this.reset();
+    const s = CFG.size;
+    const sinking = kind === 'chalk';
+    const span = 2.6 * L;                                     // Weg, den alle Verbände zusammen zurücklegen
+    const speed = span / (sinking ? CFG.settleTime : CFG.riseTime);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const offs = [];
+      if (sinking) {
+        // Kreidekorn: dicht gepackte Quadrate, unregelmäßiger Umriss
+        const w = 3 + (i % 2), h = 3;
+        for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+          if ((r === 0 || r === h - 1) && (c === 0 || c === w - 1) && Math.random() < 0.5) continue;
+          offs.push({ x: (c - (w - 1) / 2) * s * 0.8, y: (r - (h - 1) / 2) * s * 0.8 });
+        }
+      } else {
+        // Öltröpfchen: rund, Teilchen ungeordnet
+        offs.push({ x: 0, y: 0 });
+        const ring = i % 3 === 0 ? [6, 11] : [6];
+        ring.forEach((m, k) => {
+          for (let j = 0; j < m; j++) {
+            const ang = j * TAU / m + k * 0.3;
+            offs.push({ x: Math.cos(ang) * s * 0.88 * (k + 1), y: Math.sin(ang) * s * 0.88 * (k + 1) });
+          }
+        });
+      }
+      // Startpositionen gestaffelt, damit die Verbände nacheinander durch die Lupe ziehen
+      const frac = (i + rand(0.1, 0.9)) / n;
+      const cy = sinking ? L - frac * span + L * 0.1 : frac * span - L * 0.1;
+      const cx = 80 + ((i * 0.618) % 1) * (L - 160);
+      const cl = { cx, cy, vx: rand(-4, 4), vy: sinking ? speed : -speed, a: rand(-0.3, 0.3), va: rand(-0.05, 0.05), members: [] };
+      for (const o of offs) {
+        const p = this.particle(kind, 0, 0, 'cluster');
+        p.ox = o.x; p.oy = o.y;
+        p.a = kind === 'chalk' ? 0 : rand(0, TAU);
+        p.cl = cl;
+        cl.members.push(p);
+        this.parts.push(p);
+      }
+      this.clusters.push(cl);
+    }
+    this.placeClusters(0);
+    const cps = this.parts.filter(p => p.mode === 'cluster');
+    this.fillWater((x, y) => cps.some(p => Math.hypot(p.x - x, p.y - y) < s * 1.05));
+  }
+
+  placeClusters(t) {
+    for (const cl of this.clusters) {
+      const ca = Math.cos(cl.a), sa = Math.sin(cl.a);
+      for (const p of cl.members) {
+        let ox = p.ox, oy = p.oy;
+        if (p.kind === 'oil') {            // flüssig: Teilchen wackeln im Tröpfchen
+          ox += 3 * Math.sin(1.7 * p.f * t + p.ph);
+          oy += 3 * Math.sin(1.3 * p.f * t + p.ph * 2);
+        }
+        p.x = cl.cx + ox * ca - oy * sa;
+        p.y = cl.cy + ox * sa + oy * ca;
+      }
+    }
+  }
+
+  fixed(p) { return p.mode === 'crystal' || p.mode === 'cluster'; }
+  inside(p) { return p.x > -10 && p.x < L + 10 && p.y > -10 && p.y < L + 10; }
+
+  step(dt) {
+    this.time += dt;
+    const s = CFG.size, D = s * 1.05, v0 = CFG.waterSpeed;
+    const parts = this.parts;
+
+    // Lösung: ab und zu löst sich ein Teilchen am Rand des Kristalls
+    if (this.crystalLeft() > 0) {
+      this.dissolveTimer -= dt;
+      if (this.dissolveTimer <= 0) {
+        this.dissolveTimer = CFG.dissolveEvery * rand(0.6, 1.4);
+        const cr = parts.filter(p => p.mode === 'crystal');
+        // Teilchen mit den wenigsten Nachbarn im Kristall, bevorzugt oben rechts
+        let best = null, bs = Infinity;
+        for (const p of cr) {
+          const nb = cr.filter(q => q !== p && Math.hypot(q.hx - p.hx, q.hy - p.hy) < s * 1.1).length;
+          const score = nb * 100 - p.hx * 0.3 + p.hy * 0.3 + rand(0, 40);
+          if (score < bs) { bs = score; best = p; }
+        }
+        best.mode = 'liquid';
+        this.kick(best);
+        best.vx = Math.abs(best.vx) * 0.5 + v0 * 0.5;
+        best.vy = -Math.abs(best.vy) * 0.5 - v0 * 0.5;
+      }
+    }
+
+    // Teilchenverbände bewegen sich als Ganzes
+    for (const cl of this.clusters) {
+      cl.cy += cl.vy * dt;
+      cl.cx += cl.vx * dt;
+      if (cl.cx < 70 || cl.cx > L - 70) cl.vx = -cl.vx;
+      cl.a += cl.va * dt;
+    }
+    this.placeClusters(this.time);
+    this.clusters = this.clusters.filter(cl => (cl.vy > 0 ? cl.cy < L + 3 * s : cl.cy > -3 * s));
+
+    // freie Teilchen
+    for (const p of parts) {
+      if (this.fixed(p)) continue;
+      const turn = rand(-1, 1) * 2.5 * Math.sqrt(dt);
+      const c = Math.cos(turn), sn = Math.sin(turn);
+      const vx = p.vx * c - p.vy * sn, vy = p.vx * sn + p.vy * c;
+      const sp = Math.hypot(vx, vy) || 1;
+      const f = 1 + (v0 / sp - 1) * Math.min(1, 3 * dt);
+      p.vx = vx * f; p.vy = vy * f;
+      p.va += rand(-1, 1) * 4 * dt;
+      p.va = Math.max(-1.5, Math.min(1.5, p.va));
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.a += p.va * dt;
+    }
+
+    // Zusammenstöße (Teilchen als Scheiben)
+    for (let i = 0; i < parts.length; i++) {
+      const a = parts[i], aFix = this.fixed(a);
+      if (aFix && !this.inside(a)) continue;
+      for (let j = i + 1; j < parts.length; j++) {
+        const b = parts[j], bFix = this.fixed(b);
+        if (aFix && bFix) continue;
+        if (bFix && !this.inside(b)) continue;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        if (!aFix && !bFix) { dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); }
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= D * D || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = D - d;
+        const wa = aFix ? 0 : (bFix ? 1 : 0.5), wb = bFix ? 0 : (aFix ? 1 : 0.5);
+        a.x -= nx * ov * wa; a.y -= ny * ov * wa;
+        b.x += nx * ov * wb; b.y += ny * ov * wb;
+        if (!aFix && !bFix) {
+          const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rv < 0) { a.vx += rv * nx; a.vy += rv * ny; b.vx -= rv * nx; b.vy -= rv * ny; }
+        } else if (aFix) {
+          const vn = b.vx * nx + b.vy * ny;
+          if (vn < 0) { b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; }
+        } else {
+          const vn = a.vx * nx + a.vy * ny;
+          if (vn > 0) { a.vx -= 2 * vn * nx; a.vy -= 2 * vn * ny; }
+        }
+      }
+    }
+
+    // periodischer Rand für freie Teilchen; Verbände, die den Ausschnitt verlassen haben, entfernen
+    for (const p of parts) {
+      if (this.fixed(p)) continue;
+      p.x = ((p.x % L) + L) % L;
+      p.y = ((p.y % L) + L) % L;
+    }
+    this.parts = parts.filter(p => p.mode !== 'cluster' || this.clusters.includes(p.cl));
+  }
+
+  draw(c, cx, cy, r) {
+    c.save();
+    c.translate(cx, cy);
+    c.beginPath();
+    c.arc(0, 0, r, 0, TAU);
+    c.fillStyle = COLORS.lupeBg;
+    c.fill();
+    c.clip();
+    c.scale(r / 200, r / 200);
+    c.translate(-L / 2, -L / 2);
+    c.globalAlpha = this.fade;
+    c.lineWidth = 2.2;
+    c.lineJoin = 'round';
+    const s = CFG.size;
+    for (const p of this.parts) {
+      const xs = [p.x], ys = [p.y];
+      if (!this.fixed(p)) {
+        if (p.x < s) xs.push(p.x + L);
+        if (p.x > L - s) xs.push(p.x - L);
+        if (p.y < s) ys.push(p.y + L);
+        if (p.y > L - s) ys.push(p.y - L);
+      }
+      const a = p.cl ? p.a + p.cl.a : p.a;
+      for (const x of xs) for (const y of ys) drawShape(c, p.kind, x, y, a, s);
+    }
+    c.restore();
+    c.beginPath();
+    c.arc(cx, cy, r, 0, TAU);
+    c.strokeStyle = COLORS.ink;
+    c.lineWidth = 3;
+    c.stroke();
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Stoffebene: Becherglas (lokale Koordinaten 200 × 280, y nach unten)
+   ════════════════════════════════════════════════════════════════ */
+const BEAKER = { w: 200, h: 280, top: 70 };
+
+function beakerPath(c) {
+  const { w, h } = BEAKER, r = 16;
+  c.beginPath();
+  c.moveTo(-9, -5);                  // Rand links leicht nach außen gewölbt
+  c.quadraticCurveTo(0, -2, 0, 10);
+  c.lineTo(0, h - r);
+  c.quadraticCurveTo(0, h, r, h);
+  c.lineTo(w - r, h);
+  c.quadraticCurveTo(w, h, w, h - r);
+  c.lineTo(w, 10);
+  c.quadraticCurveTo(w, -2, w + 9, -5);
+}
+
+function innerClip(c) {
+  const { w, h } = BEAKER, r = 16;
+  c.beginPath();
+  c.moveTo(1.5, -300);
+  c.lineTo(1.5, h - r);
+  c.quadraticCurveTo(1.5, h - 1.5, r, h - 1.5);
+  c.lineTo(w - r, h - 1.5);
+  c.quadraticCurveTo(w - 1.5, h - 1.5, w - 1.5, h - r);
+  c.lineTo(w - 1.5, -300);
+  c.closePath();
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+// Inhalt des Glases zeichnet die Funktion inner(c) (bereits auf das Glas beschnitten)
+function drawBeaker(c, B, inner, outside) {
+  c.save();
+  c.translate(B.x, B.y);
+  c.scale(B.k, B.k);
+  beakerPath(c);
+  c.closePath();
+  c.fillStyle = COLORS.glassFill;
+  c.fill();
+  c.save();
+  innerClip(c);
+  c.clip();
+  inner(c);
+  c.restore();
+  // Skala
+  c.strokeStyle = '#9a9a94';
+  c.lineWidth = 1.5;
+  for (let i = 0; i < 8; i++) {
+    const ty = 60 + i * 26;
+    c.beginPath();
+    c.moveTo(BEAKER.w - 14, ty); c.lineTo(BEAKER.w - (i % 2 ? 22 : 30), ty);
+    c.stroke();
+  }
+  beakerPath(c);
+  c.strokeStyle = COLORS.glass;
+  c.lineWidth = 4;
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  c.stroke();
+  if (outside) outside(c);
+  c.restore();
+}
+
+function waterBody(c, top, color = COLORS.liquid) {
+  c.fillStyle = color;
+  c.fillRect(0, top, BEAKER.w, BEAKER.h - top);
+  c.strokeStyle = COLORS.liquidTop;
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(0, top); c.lineTo(BEAKER.w, top);
+  c.stroke();
+}
+
+function drawCrystal(c, x, y, size) {
+  if (size <= 0.5) return;
+  c.save();
+  c.translate(x, y);
+  c.rotate(0.08);
+  roundRect(c, -size / 2, -size / 2, size, size, Math.min(3, size / 4));
+  c.fillStyle = '#ffffff';
+  c.fill();
+  c.strokeStyle = '#8a8a84';
+  c.lineWidth = 1.6;
+  c.stroke();
+  c.restore();
+}
+
+// Verbindungslinien vom Fokuspunkt P an die Lupe (Tangenten) und kleiner Kreis
+function drawConnector(c, P, lupe) {
+  const dx = P.x - lupe.x, dy = P.y - lupe.y;
+  const d = Math.hypot(dx, dy);
+  c.strokeStyle = COLORS.ink;
+  c.lineWidth = 2;
+  if (d > lupe.r) {
+    const base = Math.atan2(dy, dx), beta = Math.acos(lupe.r / d);
+    for (const sgn of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(P.x, P.y);
+      c.lineTo(lupe.x + lupe.r * Math.cos(base + sgn * beta), lupe.y + lupe.r * Math.sin(base + sgn * beta));
+      c.stroke();
+    }
+  }
+  c.beginPath();
+  c.arc(P.x, P.y, 7, 0, TAU);
+  c.fillStyle = '#ffffff';
+  c.fill();
+  c.stroke();
+}
+
+function drawLabel(c, text, x, y, size = 17) {
+  c.font = `600 ${size}px system-ui, -apple-system, sans-serif`;
+  c.fillStyle = COLORS.label;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(text, x, y);
+}
+
+// Legende: Form und Stoffname nebeneinander, mittig unter der Lupe
+function drawLegend(c, kinds, x, y) {
+  c.font = '500 16px system-ui, -apple-system, sans-serif';
+  const gap = 26, icon = 28;
+  const widths = kinds.map(k => icon + 8 + c.measureText(NAMES[k]).width);
+  let cur = x - (widths.reduce((a, b) => a + b, 0) + gap * (kinds.length - 1)) / 2;
+  kinds.forEach((k, i) => {
+    c.lineWidth = 1.6;
+    c.lineJoin = 'round';
+    drawShape(c, k, cur + icon / 2, y, 0, 26);
+    c.fillStyle = COLORS.label;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(NAMES[k], cur + icon + 8, y + 1);
+    cur += widths[i] + gap;
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Die vier Teile
+   ════════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+
+const PARTS = {
+  reinstoff: {
+    action: null,
+    legend: ['water'],
+    focus: { x: 95, y: 175 },
+    sim: new Sim(),
+    reset() { this.sim.setupPure(); },
+    step(dt) { this.sim.step(dt); },
+    inner(c) { waterBody(c, BEAKER.top); },
+  },
+
+  loesung: {
+    action: 'Zucker hineingeben',
+    legend: ['water', 'sugar'],
+    focus: { x: 112, y: 255 },
+    sim: new Sim(),
+    added: false,
+    fall: 0,                 // Zeit seit dem Hineingeben (Fallen des Zuckerwürfels)
+    total: 1,
+    reset() { this.added = false; this.fall = 0; this.sim.setupPure(); },
+    act() {
+      if (this.added) return;
+      this.added = true;
+      this.fall = 0;
+    },
+    actionDisabled() { return this.added; },
+    step(dt) {
+      if (this.added) {
+        const before = this.fall;
+        this.fall += dt;
+        if (before < 1.1 && this.fall >= 1.1) { this.sim.setupCrystal(); this.total = this.sim.crystalLeft(); }
+      }
+      this.sim.step(dt);
+    },
+    inner(c) {
+      waterBody(c, BEAKER.top);
+      if (!this.added) return;
+      const t = Math.min(1, this.fall / 1.1);
+      const y = -40 + (262 - -40) * t * t;
+      const left = this.fall < 1.1 ? 1 : this.sim.crystalLeft() / this.total;
+      drawCrystal(c, 100, y + (1 - Math.sqrt(left)) * 13, 26 * Math.sqrt(left));
+    },
+  },
+
+  suspension: {
+    action: 'Umschwenken',
+    legend: ['water', 'chalk'],
+    focus: { x: 95, y: 170 },
+    sim: new Sim(),
+    shaken: false,
+    dots: [],
+    sediment: 16,
+    reset() { this.shaken = false; this.dots = []; this.sediment = 16; this.sim.setupPure(); },
+    act() {
+      this.shaken = true;
+      this.sediment = 0;
+      this.dots = [];
+      for (let i = 0; i < 160; i++) {
+        this.dots.push({ x: rand(6, 194), y: rand(BEAKER.top + 4, 276), r: rand(0.8, 2.2), v: 0, f: rand(0.35, 1) });
+      }
+      // Weg bis zum Boden durch die Zeit bis zum Absetzen
+      for (const d of this.dots) d.v = (276 - d.y) / (CFG.settleTime * d.f) + 0.6;
+      this.sim.setupClusters('chalk');
+    },
+    actionDisabled() { return false; },
+    step(dt) {
+      for (const d of this.dots) {
+        if (d.v === 0) continue;
+        d.y += d.v * dt;
+        d.x += rand(-1, 1) * 6 * dt;
+        if (d.y >= 276) { d.y = 276; d.v = 0; this.sediment = Math.min(16, this.sediment + 16 / 160); }
+      }
+      this.dots = this.dots.filter(d => d.v !== 0);
+      this.sim.step(dt);
+    },
+    inner(c) {
+      const frac = this.dots.length / 160;
+      waterBody(c, BEAKER.top);
+      if (frac > 0) {
+        c.fillStyle = `rgba(250,250,248,${0.75 * Math.sqrt(frac)})`;
+        c.fillRect(0, BEAKER.top + 1.5, BEAKER.w, BEAKER.h);
+      }
+      c.fillStyle = '#fbfbf8';
+      for (const d of this.dots) { c.beginPath(); c.arc(d.x, d.y, d.r, 0, TAU); c.fill(); }
+      if (this.sediment > 0.3) {
+        c.fillStyle = '#e9e7df';
+        c.fillRect(0, BEAKER.h - this.sediment, BEAKER.w, this.sediment);
+        c.strokeStyle = '#c9c8c0';
+        c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(0, BEAKER.h - this.sediment); c.lineTo(BEAKER.w, BEAKER.h - this.sediment); c.stroke();
+      }
+    },
+  },
+
+  emulsion: {
+    action: 'Schütteln',
+    legend: ['water', 'oil'],
+    focus: { x: 95, y: 180 },
+    sim: new Sim(),
+    layer: 34,
+    drops: [],
+    reset() { this.layer = 34; this.drops = []; this.sim.setupPure(); },
+    act() {
+      this.layer = 3;
+      this.drops = [];
+      // Tröpfchen mit insgesamt etwa so viel Öl wie in der Schicht
+      let vol = 0;
+      while (vol < 31 * BEAKER.w * 0.9) {
+        const r = rand(2.5, 7);
+        const d = { x: rand(8, 192), y: rand(BEAKER.top + 10, 274), r };
+        d.v = (d.y - BEAKER.top) / (CFG.riseTime * rand(0.3, 1)) * (0.7 + r / 10);
+        vol += Math.PI * r * r;
+        this.drops.push(d);
+      }
+      this.sim.setupClusters('oil');
+    },
+    actionDisabled() { return false; },
+    step(dt) {
+      for (const d of this.drops) {
+        d.y -= d.v * dt;
+        d.x += rand(-1, 1) * 8 * dt;
+        if (d.y - d.r <= BEAKER.top + this.layer) { d.done = true; this.layer = Math.min(34, this.layer + Math.PI * d.r * d.r / BEAKER.w); }
+      }
+      this.drops = this.drops.filter(d => !d.done);
+      this.sim.step(dt);
+    },
+    inner(c) {
+      waterBody(c, BEAKER.top);
+      c.fillStyle = COLORS.oilMacro;
+      c.fillRect(0, BEAKER.top, BEAKER.w, this.layer);
+      c.strokeStyle = COLORS.oilEdge;
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, BEAKER.top + this.layer); c.lineTo(BEAKER.w, BEAKER.top + this.layer); c.stroke();
+      c.beginPath(); c.moveTo(0, BEAKER.top); c.lineTo(BEAKER.w, BEAKER.top); c.stroke();
+      c.lineWidth = 1.2;
+      for (const d of this.drops) {
+        c.beginPath(); c.arc(d.x, d.y, d.r, 0, TAU);
+        c.fillStyle = COLORS.oilMacro; c.fill();
+        c.strokeStyle = COLORS.oilEdge; c.stroke();
+      }
+    },
+  },
+};
+
+const ORDER = ['reinstoff', 'loesung', 'suspension', 'emulsion'];
+let current = 'reinstoff';
+
+/* ════════════════════════════════════════════════════════════════
+   Anordnung: quer Becherglas links und Lupe rechts, hochkant
+   Becherglas oben und Lupe darunter
+   ════════════════════════════════════════════════════════════════ */
+let layout = null;
+
+function computeLayout() {
+  // Becherglas: lokal x −12…212, y −50…285 (Platz für den fallenden Zuckerwürfel)
+  const bx0 = -12, bw = 224, by0 = -50, bh = 335;
+  const labelH = 32, legendH = 40, pad = 10;
+  if (W >= H * 1.05) {
+    const R = Math.max(40, Math.min((H - labelH - legendH - 2 * pad) / 2, W * 0.27));
+    const lupe = { x: W * 0.68, y: labelH + pad + R, r: R };
+    const k = Math.min((H - labelH - 2 * pad) / bh, (W * 0.34) / bw);
+    const bx = W * 0.25 - (bx0 + bw / 2) * k;
+    const by = labelH + pad + (H - labelH - 2 * pad - bh * k) / 2 - by0 * k;
+    return { lupe, beaker: { x: bx, y: by, k },
+      labels: { bx: W * 0.25, by: 20, lx: lupe.x, ly: 20 },
+      legend: { x: lupe.x, y: lupe.y + R + legendH / 2 + 2 } };
+  }
+  // Hochformat
+  const avail = H - 2 * labelH - legendH - 3 * pad;
+  const R = Math.max(40, Math.min(W * 0.42, avail * 0.36));
+  const k = Math.min((avail - 2 * R) / bh, (W * 0.5) / bw);
+  const bTop = labelH + pad;
+  const beaker = { x: W / 2 - (bx0 + bw / 2) * k, y: bTop - by0 * k, k };
+  const lTop = bTop + bh * k + labelH + pad;
+  const lupe = { x: W / 2, y: lTop + R, r: R };
+  return { lupe, beaker,
+    labels: { bx: W / 2, by: 18, lx: Math.max(70, W / 2 - R * 0.8), ly: lTop - labelH / 2 },
+    legend: { x: W / 2, y: lupe.y + R + legendH / 2 + 2 } };
+}
+
+function draw(c) {
+  const P = PARTS[current], Lo = layout;
+  drawLabel(c, 'Stoffebene', Lo.labels.bx, Lo.labels.by);
+  drawLabel(c, 'Teilchenebene', Lo.labels.lx, Lo.labels.ly);
+  drawBeaker(c, Lo.beaker, cc => P.inner(cc));
+  const fp = { x: Lo.beaker.x + P.focus.x * Lo.beaker.k, y: Lo.beaker.y + P.focus.y * Lo.beaker.k };
+  drawConnector(c, fp, Lo.lupe);
+  P.sim.draw(c, Lo.lupe.x, Lo.lupe.y, Lo.lupe.r);
+  drawLegend(c, P.legend, Lo.legend.x, Lo.legend.y);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Bedienung
+   ════════════════════════════════════════════════════════════════ */
+const ui = {
+  tabs:   [...document.querySelectorAll('[role=tab]')],
+  action: document.getElementById('action'),
+  reset:  document.getElementById('reset'),
+  pause:  document.getElementById('pause'),
+  slow:   document.getElementById('slow'),
+};
+
+let paused = false;
+let slow = false;
+
+function partFromHash() {
+  const h = location.hash.slice(1);
+  return ORDER.includes(h) ? h : 'reinstoff';
+}
+
+function syncButtons() {
+  const P = PARTS[current];
+  ui.action.hidden = !P.action;
+  ui.reset.hidden = !P.action;
+  if (P.action) {
+    ui.action.textContent = P.action;
+    ui.action.disabled = P.actionDisabled();
+  }
+}
+
+function showPart(name) {
+  current = name;
+  ui.tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.part === name));
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  syncButtons();
+}
+
+ui.tabs.forEach(t => t.addEventListener('click', () => showPart(t.dataset.part)));
+ui.action.addEventListener('click', () => { PARTS[current].act(); syncButtons(); });
+ui.reset.addEventListener('click', () => { PARTS[current].reset(); syncButtons(); });
+
+ui.pause.addEventListener('click', () => {
+  paused = !paused;
+  ui.pause.setAttribute('aria-pressed', paused);
+  ui.pause.textContent = paused ? 'Weiter' : 'Pause';
+});
+
+ui.slow.addEventListener('click', () => {
+  slow = !slow;
+  ui.slow.setAttribute('aria-pressed', slow);
+});
+
+window.addEventListener('hashchange', () => showPart(partFromHash()));
+window.addEventListener('resize', resize);
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  layout = computeLayout();
+}
+
+let last = performance.now();
+function frame(now) {
+  // Der erste Zeitstempel kann vor dem Start liegen: Zeitspanne nie negativ
+  const real = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  const P = PARTS[current];
+  if (!paused) {
+    const dt = real * (slow ? CFG.slowFactor : 1);
+    for (let i = 0; i < 3; i++) P.step(dt / 3);
+  }
+  P.sim.fade = Math.min(1, P.sim.fade + real / 0.3);
+  ctx.clearRect(0, 0, W, H);
+  draw(ctx);
+  requestAnimationFrame(frame);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Lehrermodus: Feineinstellung
+   ════════════════════════════════════════════════════════════════ */
+const TEACHER_FIELDS = [
+  ['size',          'Teilchengröße',                      30, 70, 1],
+  ['waterSpeed',    'Tempo der Teilchen',                 10, 200, 5],
+  ['waterFill',     'Dichte der Wasserteilchen',          0.6, 1, 0.02],
+  ['dissolveEvery', 'Lösung: Sekunden pro Zuckerteilchen', 0.3, 6, 0.1],
+  ['settleTime',    'Suspension: Sekunden bis abgesetzt', 10, 240, 5],
+  ['riseTime',      'Emulsion: Sekunden bis entmischt',   10, 240, 5],
+  ['slowFactor',    'Tempo in Zeitlupe',                  0.05, 0.75, 0.05],
+];
+
+function setupTeacher() {
+  const box = document.createElement('details');
+  box.id = 'teacher';
+  box.open = true;
+  box.innerHTML = '<summary>Lehrermodus – Feineinstellung</summary>';
+  for (const [key, label, min, max, st] of TEACHER_FIELDS) {
+    const l = document.createElement('label');
+    l.innerHTML = `<span>${label}</span><output>${CFG[key]}</output>` +
+      `<input type="range" min="${min}" max="${max}" step="${st}" value="${CFG[key]}">`;
+    const input = l.querySelector('input'), out = l.querySelector('output');
+    input.addEventListener('input', () => {
+      CFG[key] = Number(input.value);
+      out.textContent = input.value;
+      if (key === 'size' || key === 'waterFill') { ORDER.forEach(n => PARTS[n].reset()); syncButtons(); }
+    });
+    box.appendChild(l);
+  }
+  const copy = document.createElement('button');
+  copy.className = 'btn';
+  copy.textContent = 'Werte kopieren';
+  copy.addEventListener('click', async () => {
+    const text = JSON.stringify(CFG, null, 2);
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Kopiert ✓'; }
+    catch { prompt('Werte zum Kopieren:', text); }
+    setTimeout(() => (copy.textContent = 'Werte kopieren'), 1500);
+  });
+  box.appendChild(copy);
+  document.body.appendChild(box);
+}
+
+const params = new URLSearchParams(location.search);
+if (params.has('lehrer')) setupTeacher();
+if (params.has('eingebettet')) document.body.classList.add('embedded');
+
+ORDER.forEach(n => PARTS[n].reset());
+showPart(partFromHash());
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
