@@ -27,7 +27,7 @@ Säuren und Basen an (`saeuren-basen-reihe.md`).
 
 | Schritt | Sprungziel | Stand |
 |---|---|---|
-| Start, Zehnerpotenzen | `#schritt0` | gebaut |
+| Start, Zehnerpotenzen, Fall und Vermutung | `#schritt0` | gebaut |
 | 1 Teilchen wiegen (u, Molekül/Formeleinheit, Teilchenwaage) | `#schritt1` | gebaut |
 | 2 Mol (N = n · N_A, Diagramm, Umstell-Trainer) | `#schritt2` | gebaut |
 | 3 Molare Masse (m = n · M, Herleitung M = N_A · m(Teilchen), Rechenschema) | `#schritt3` | gebaut |
@@ -65,3 +65,23 @@ Säuren und Basen an (`saeuren-basen-reihe.md`).
 - N_A als Größe mit Einheit mol⁻¹; n (Stoffmenge, mol) und N (Teilchenzahl, ohne Einheit) streng getrennt.
 - Salze: „Formeleinheit“ statt „Molekül“. Didaktische Reduktion: Elektronenmasse bei Ionen vernachlässigt.
 - Atommassen gerundet wie im Schul-PSE (Mg 24,3; Cl 35,5; Ca 40,1; S 32,1; Ni 58,7).
+
+## Seitenaufbau nach dem Vorbild von lncu.de (6.12., mit Kai abgestimmt)
+
+Kontext als Rahmen (wie bei lncu: Fall am Anfang, Rückbezug in jedem Schritt, Fachabschnitte sachlich).
+Bausteine pro Schritt, Reihenfolge:
+
+1. **Kopf:** Pfad, Titel, **Leitfrage** zur Tablette, **Fall** als Sprechblase (Figur „Mira“, eigene Zeichnung).
+2. Fachabschnitte mit Hilfen und „Kurz geprüft“ wie bisher. **Merksätze eingeklappt** („erst öffnen, wenn du …“),
+   wo sie eine Aufgabe zusammenfassen (Teilchenwaage, 2.3). Info-Kästen und Formeln bleiben offen bzw. erscheinen nach dem Prüfen.
+3. **Zurück zur Tablette:** Rechnung zum eigenen Wirkstoff mit ✓/✗ (S0 Vermutung, S1 Teilchenmasse in u und g,
+   S2 Teilchenzahl in der Tablette, S3 Stoffmenge in mmol und Vergleich mit S2), dazu der Portfolio-Auftrag.
+4. **Danach kann ich …** (Selbsteinschätzung vor dem Checkpoint), dann **Checkpoint**.
+5. **Weitergedacht** für Schnelle (S0 Beipackzettel, S1 Wassertropfen, S2 Mol Sandkörner auf Deutschland ≈ 1,7 km,
+   S3 Stoffmenge pro Gramm aller Wirkstoffe).
+6. **Wie es weitergeht** (Überleitung), Navigation.
+7. **Die Idee dahinter** nur mit `?lehrer`: Reiter Ziele, Ablauf, Stolperstellen.
+
+Die Vermutung aus dem Start („Welcher Wirkstoff schafft pro Gramm am meisten Säure?“) wird in Schritt 5–7 rechnerisch
+und mit der Titration geprüft (E3/E4). Archiv-Material von lncu dazu: Antazida-AB (archiv.lncu.de/inhalt/207.html),
+Laugenbrezel-Titration (archiv.lncu.de/inhalt/342.html), nur als Anregung, Texte eigen.
