@@ -567,15 +567,16 @@ function bauSchritt0() {
       <li>Vor dem Malpunkt steht eine Zahl zwischen 1 und 10 (hier 3,27).</li>
       <li>Die Hochzahl sagt, um wie viele Stellen das Komma verschoben ist. Negativ: Die Zahl ist kleiner als 1.</li>
       <li>Beim Multiplizieren werden die Zahlen vorn multipliziert und die Hochzahlen <b>addiert</b>: (2 · 10<sup>3</sup>) · (3 · 10<sup>5</sup>) = 6 · 10<sup>8</sup>.</li>
-      <li>TI-Nspire-App: Zehnerpotenzen gibst du mit der Taste <b>EE</b> ein. Sie liegt auf der TI-Nspire-Tastatur rechts neben dem Plus. Für 3,27 · 10<sup>−22</sup> tippst du <b>3.27 EE (−) 22</b>: Das Komma ist ein Punkt, und das Minus der Hochzahl kommt von der Taste <b>(−)</b> unten neben dem Punkt, nicht vom normalen Minus. Der Rechner zeigt das Ergebnis dann als 3.27E-22. Tippe nicht „· 10 ^ −22“, sonst kommen bei Divisionen leicht Klammerfehler zustande.</li>
+      <li>TI-Nspire-App: Für 3,27 · 10<sup>−22</sup> tippst du <b>3.27 × 10<sup>□</sup></b> und ins Kästchen <b>(−) 22</b>. Das Komma ist ein Punkt, und das Minus der Hochzahl kommt von der Taste <b>(−)</b> unten neben dem Punkt. Der Rechner zeigt das Ergebnis als 3.27E-22.</li>
+      <li><b>Achtung beim Teilen:</b> Teilst du durch eine Zehnerpotenz-Zahl, nimm die <b>Bruch-Vorlage</b> oder setze den Nenner in <b>Klammern</b>: 5 ÷ (1.66 × 10<sup>−24</sup>). Ohne Klammern teilt der Rechner nur durch 1,66 und multipliziert danach mit 10<sup>−24</sup>. Sicherer ist die Taste <b>EE</b> (rechts neben dem Plus): 1.66 EE (−) 24 gilt als eine Zahl.</li>
     </ul>`);
 
   zurueck(`<p><b>Stelle eine Vermutung auf:</b> Welcher Wirkstoff schafft pro Gramm am meisten Magensäure, Calciumcarbonat, Magnesiumhydroxid oder Natriumhydrogencarbonat? <b>Begründe</b> deine Vermutung in ein bis zwei Sätzen.</p>
     <div class="portfolio"><b>Für dein Portfolio:</b> Notiere deine Vermutung. Am Ende des Lernpfads prüfst du sie mit einer Rechnung und einem eigenen Versuch.</div>`);
   danachKannIch(['Ich kann die Leitfrage und meinen Wirkstoff nennen.', 'Ich kann sehr große und sehr kleine Zahlen in Zehnerpotenz-Schreibweise schreiben.',
-    'Ich kann Zehnerpotenzen multiplizieren und mit der Taste EE in den TI-Nspire eingeben.']);
+    'Ich kann Zehnerpotenzen multiplizieren und richtig in den TI-Nspire eingeben, auch beim Teilen.']);
   checkpoint('zehner', 'Zehnerpotenzen', erzeugeZehner,
-    'Lies den Kasten „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am TI-Nspire, ob du die Zehnerpotenz mit der Taste EE eingibst.', 0);
+    'Lies den Kasten „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am TI-Nspire, ob du beim Teilen die Bruch-Vorlage oder Klammern nutzt.', 0);
   weitergedacht(`<p><b>Recherchiere</b> im Internet die Beipackzettel von zwei Mitteln gegen Sodbrennen. <b>Notiere</b> jeweils den Wirkstoff und seine Masse pro Tablette. <b>Vergleiche</b> mit den Wirkstoffen in diesem Lernpfad.</p>`);
   weiterNav(0);
 }
@@ -600,7 +601,7 @@ function erzeugeZehner() {
   const am = wahlZufall([12, 16, 23, 40.1, 58.7]);
   const soll = am * 1.66e-24;
   a.push({ html: `Berechne mit dem Taschenrechner: <span class="f">${komma(am)} · 1,66 · 10<sup>−24</sup></span><div class="zeile">≈ ${zpFeld('z_d')}</div><p class="klein">Runde auf drei Ziffern.</p>`,
-    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste EE ein: 1.66 EE (−) 24. Das Minus kommt von der Taste (−).' }; } });
+    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste 10<sup>□</sup> oder EE ein. Das Minus der Hochzahl kommt von der Taste (−).' }; } });
   return a;
 }
 
@@ -747,9 +748,9 @@ function weitergedacht(html) {
 
 /* Texte für „Die Idee dahinter“ (nur ?lehrer) */
 const IDEE = [
-  { 'Ziele': `<ul class="text"><li>Kontext und Leitfrage kennen, eigene Vermutung notieren (wird am Ende experimentell und rechnerisch geprüft, E3/E4).</li><li>Zehnerpotenzen sicher lesen, schreiben, multiplizieren; Eingabe am TI-Nspire mit EE.</li></ul>`,
+  { 'Ziele': `<ul class="text"><li>Kontext und Leitfrage kennen, eigene Vermutung notieren (wird am Ende experimentell und rechnerisch geprüft, E3/E4).</li><li>Zehnerpotenzen sicher lesen, schreiben, multiplizieren; Eingabe am TI-Nspire mit 10<sup>□</sup> oder EE.</li></ul>`,
     'Ablauf': `<p>Einstieg im Plenum über den Fall (Mira), dann Wirkstoff-Zuteilung an die Zweiergruppen. Zehnerpotenzen als Vorkurs, Checkpoint allein. Weitergedacht: Beipackzettel recherchieren.</p>`,
-    'Stolperstellen': `<ul class="text"><li>Hochzahl beim Kommaverschieben falsch gezählt (besonders bei negativen Hochzahlen).</li><li>Mantisse nicht zwischen 1 und 10 (z. B. 12 · 10<sup>22</sup>), wird im Checkpoint als „teilweise“ gewertet.</li><li>Eingabe „· 10 ^ −22“ statt EE führt bei Divisionen zu Klammerfehlern.</li></ul>` },
+    'Stolperstellen': `<ul class="text"><li>Hochzahl beim Kommaverschieben falsch gezählt (besonders bei negativen Hochzahlen).</li><li>Mantisse nicht zwischen 1 und 10 (z. B. 12 · 10<sup>22</sup>), wird im Checkpoint als „teilweise“ gewertet.</li><li>Eingabe mit 10<sup>□</sup> ohne Klammern führt bei Divisionen zu falschen Ergebnissen.</li></ul>` },
   { 'Ziele': `<ul class="text"><li>Atomare Masseneinheit u kennen, Teilchenmassen als Summe der Atommassen berechnen.</li><li>Molekül und Formeleinheit unterscheiden (Salze bilden keine Moleküle).</li><li>Teilchenmasse des eigenen Wirkstoffs in u und g angeben.</li></ul>`,
     'Ablauf': `<p>Informationstext, Teilchenwaage zum Ausprobieren, Merksatz erst danach öffnen. Zurück zur Tablette: Teilchenmasse des Wirkstoffs.</p>`,
     'Stolperstellen': `<ul class="text"><li>Index gilt nur für das Atom bzw. die Klammer davor (Mg(OH)<sub>2</sub>).</li><li>„CaCO<sub>3</sub>-Molekül“: Salze als Moleküle bezeichnet.</li><li>Atommassen werden als ganze Zahlen erwartet; Mittelwert über Isotope ist didaktisch reduziert erwähnt.</li></ul>` },
