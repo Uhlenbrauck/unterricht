@@ -567,7 +567,7 @@ function bauSchritt0() {
       <li>Vor dem Malpunkt steht eine Zahl zwischen 1 und 10 (hier 3,27).</li>
       <li>Die Hochzahl sagt, um wie viele Stellen das Komma verschoben ist. Negativ: Die Zahl ist kleiner als 1.</li>
       <li>Beim Multiplizieren werden die Zahlen vorn multipliziert und die Hochzahlen <b>addiert</b>: (2 · 10<sup>3</sup>) · (3 · 10<sup>5</sup>) = 6 · 10<sup>8</sup>.</li>
-      <li>TI-Nspire: Zehnerpotenzen gibst du mit der Taste <b>EE</b> ein. Für 3,27 · 10<sup>−22</sup> tippst du 3,27 EE (−) 22. Der Rechner zeigt das Ergebnis dann als 3.27E-22. Tippe nicht „· 10 ^ −22“, sonst kommen bei Divisionen leicht Klammerfehler zustande.</li>
+      <li>TI-Nspire-App: Zehnerpotenzen gibst du mit der Taste <b>EE</b> ein. Sie liegt auf der TI-Nspire-Tastatur rechts neben dem Plus. Für 3,27 · 10<sup>−22</sup> tippst du <b>3.27 EE (−) 22</b>: Das Komma ist ein Punkt, und das Minus der Hochzahl kommt von der Taste <b>(−)</b> unten neben dem Punkt, nicht vom normalen Minus. Der Rechner zeigt das Ergebnis dann als 3.27E-22. Tippe nicht „· 10 ^ −22“, sonst kommen bei Divisionen leicht Klammerfehler zustande.</li>
     </ul>`);
 
   zurueck(`<p><b>Stelle eine Vermutung auf:</b> Welcher Wirkstoff schafft pro Gramm am meisten Magensäure, Calciumcarbonat, Magnesiumhydroxid oder Natriumhydrogencarbonat? <b>Begründe</b> deine Vermutung in ein bis zwei Sätzen.</p>
@@ -600,7 +600,7 @@ function erzeugeZehner() {
   const am = wahlZufall([12, 16, 23, 40.1, 58.7]);
   const soll = am * 1.66e-24;
   a.push({ html: `Berechne mit dem Taschenrechner: <span class="f">${komma(am)} · 1,66 · 10<sup>−24</sup></span><div class="zeile">≈ ${zpFeld('z_d')}</div><p class="klein">Runde auf drei Ziffern.</p>`,
-    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste EE ein: 1,66 EE (−) 24.' }; } });
+    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste EE ein: 1.66 EE (−) 24. Das Minus kommt von der Taste (−).' }; } });
   return a;
 }
 
