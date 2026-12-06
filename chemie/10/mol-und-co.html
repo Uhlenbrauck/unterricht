@@ -8,7 +8,7 @@
   Chemie 10, Säuren und Basen: Lernpfad „Mol & Co“ (Stoffmenge, molare Masse, Konzentration, Titration).
   Kontext: Antazida gegen Sodbrennen. Texte neu geschrieben; Ideen und Reihenfolge nach dem Lernzirkel
   „Mol & Co“ (Krause/Kienast), fachlich überarbeitet (siehe mol-und-co-reihe.md).
-  Sprungziele: #schritt0 … #schritt3 (gebaut), #schritt4 … #schritt7 folgen, #formeln (Formelkarte).
+  Sprungziele: #schritt0 … #schritt3 (gebaut; Schritt 2 und 3 nach didaktischer Recherche überarbeitet), #schritt4 … #schritt7 folgen, #formeln (Formelkarte).
   Jeder Schritt endet mit einem Checkpoint (allein lösen). Ampel ab 80 % grün, ab 50 % gelb.
   Gelb oder Grün schaltet den nächsten Schritt frei. Bei Rot: Hilfe und neue Zahlen.
   Fortschritt in localStorage (nur auf dem Gerät). Lösungen im Quelltext (Lösungskontrolle, siehe CLAUDE.md).
@@ -58,6 +58,15 @@
   .portfolio b:first-child { color: #3a3cc0; }
   .merke { border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 12px 0; background: #fff; }
   .merke .titel { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .hilfen { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; border: 2px dashed var(--accent); color: var(--accent); font-weight: 600; list-style: none; width: fit-content; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "＋ "; margin-right: 4px; }
+  details[open] > summary::before { content: "− "; }
+  .hilfetext { padding: 10px 14px; margin-top: 6px; border-left: 4px solid var(--accent); background: var(--accent-lt); border-radius: 6px; }
+  details.mathe > summary { border-color: #5b5ef4; color: #3a3cc0; }
+  .zwischen { border-top: 2px dotted var(--border); margin-top: 12px; padding-top: 10px; }
+  .zwischen .zf-titel { font-weight: 700; color: var(--accent); font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
   [hidden] { display: none !important; }
 
   .f { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 1.18em; white-space: nowrap; }
@@ -517,11 +526,11 @@ function bauSchritt0() {
       <li>Vor dem Malpunkt steht eine Zahl zwischen 1 und 10 (hier 3,27).</li>
       <li>Die Hochzahl sagt, um wie viele Stellen das Komma verschoben ist. Negativ: Die Zahl ist kleiner als 1.</li>
       <li>Beim Multiplizieren werden die Zahlen vorn multipliziert und die Hochzahlen <b>addiert</b>: (2 · 10<sup>3</sup>) · (3 · 10<sup>5</sup>) = 6 · 10<sup>8</sup>.</li>
-      <li>Taschenrechner: Taste <b>×10<sup>x</sup></b> oder <b>EE</b> bzw. <b>EXP</b>. Für 3,27 · 10<sup>−22</sup> tippst du 3,27 ×10<sup>x</sup> (−) 22.</li>
+      <li>TI-Nspire: Zehnerpotenzen gibst du mit der Taste <b>EE</b> ein. Für 3,27 · 10<sup>−22</sup> tippst du 3,27 EE (−) 22. Der Rechner zeigt das Ergebnis dann als 3.27E-22. Tippe nicht „· 10 ^ −22“, sonst kommen bei Divisionen leicht Klammerfehler zustande.</li>
     </ul>`);
 
   checkpoint('zehner', 'Zehnerpotenzen', erzeugeZehner,
-    'Lies den Kasten „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am Taschenrechner, ob du die Zehnerpotenz mit der Taste ×10<sup>x</sup> eingibst.', 0);
+    'Lies den Kasten „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am TI-Nspire, ob du die Zehnerpotenz mit der Taste EE eingibst.', 0);
   weiterNav(0);
 }
 function erzeugeZehner() {
@@ -545,7 +554,7 @@ function erzeugeZehner() {
   const am = wahlZufall([12, 16, 23, 40.1, 58.7]);
   const soll = am * 1.66e-24;
   a.push({ html: `Berechne mit dem Taschenrechner: <span class="f">${komma(am)} · 1,66 · 10<sup>−24</sup></span><div class="zeile">≈ ${zpFeld('z_d')}</div><p class="klein">Runde auf drei Ziffern.</p>`,
-    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste ×10<sup>x</sup> ein, nicht mit „· 10 ^“.' }; } });
+    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste EE ein: 1,66 EE (−) 24.' }; } });
   return a;
 }
 
@@ -565,6 +574,7 @@ function bauSchritt1() {
     <p class="fz f"><i>m</i>(CO<sub>2</sub>-Molekül) = 1 · 12,0 u + 2 · 16,0 u = 44,0 u</p>
     <p>Das klappt auch bei Salzen. Salze bestehen aber <b>nicht aus Molekülen</b>, sondern aus Ionen in einem Gitter (Klasse 9). Bei ihnen rechnest du die Masse einer <b>Formeleinheit</b>: der kleinsten Einheit, die die Verhältnisformel angibt. Bei Calciumcarbonat CaCO<sub>3</sub> ist das ein Ca<sup>2+</sup>-Ion und ein CO<sub>3</sub><sup>2−</sup>-Ion.</p>
     <p class="fz f"><i>m</i>(CaCO<sub>3</sub>) = 40,1 u + 12,0 u + 3 · 16,0 u = 100,1 u</p>
+    <!-- TODO: Verweis auf die Einheit zur Elektronegativität (Kai liefert die Stelle nach) -->
     <div class="merke"><div class="titel">Merke</div>Teilchenmasse = Summe der Atommassen. Bei Molekülverbindungen ist das Teilchen ein Molekül, bei Salzen eine Formeleinheit.</div>
     <p class="klein">Didaktische Reduktion: Die Masse der Elektronen, die bei der Ionenbildung abgegeben oder aufgenommen werden, ist so klein, dass sie hier keine Rolle spielt.</p>`);
 
@@ -619,67 +629,115 @@ function erzeugeTeilchen() {
   return a;
 }
 
+/* ════════════════ Hilfen (aufklappbar) ════════════════ */
+function hilfen(einfach, beispiel) {
+  return `<div class="hilfen keindruck">` +
+    (einfach ? `<details><summary>Hier nochmal einfach erklärt</summary><div class="hilfetext">${einfach}</div></details>` : '') +
+    (beispiel ? `<details><summary>Beispiel Schritt für Schritt</summary><div class="hilfetext">${beispiel}</div></details>` : '') + `</div>`;
+}
+/* Zwischenfrage: kleine Aufgabe mit sofortigem ✓/✗ (ohne Lösung) */
+function zwischenfrage(root, html, pruefe, tipp) {
+  const d = document.createElement('div'); d.className = 'zwischen';
+  d.innerHTML = `<div class="zf-titel">Kurz geprüft</div>${html}<div class="nav"><button class="btn haupt">Prüfen</button></div><div class="rm"></div>`;
+  root.appendChild(d); auswahlAktiv(d);
+  d.querySelector('.btn.haupt').onclick = () => {
+    const ok = pruefe(d);
+    d.querySelector('.rm').innerHTML = ok ? '<span class="zeichen ok">✓ Richtig</span>' : `<span class="zeichen nein">✗ Noch nicht</span>${tipp ? `<div class="tipp">${tipp}</div>` : ''}`;
+  };
+  return d;
+}
+
 /* ════════════════ Schritt 2: Mol ════════════════ */
 function bauSchritt2() {
   karte(`<h2>Schritt 2: Die Abzähleinheit Mol</h2>
-    <p>In einem Gramm Nickel stecken etwa 1,03 · 10<sup>22</sup> Nickel-Atome, also rund zehn Trilliarden. Niemand kann so viele Teilchen einzeln zählen. Man zählt sie deshalb in Paketen, so wie im Alltag:</p>
-    <table class="tab"><tr><th>Abzähleinheit</th><th>enthält</th><th>Beispiel</th></tr>
-      <tr><td class="l">1 Paar</td><td>2 Stück</td><td class="l">ein Paar Schuhe</td></tr>
-      <tr><td class="l">1 Dutzend</td><td>12 Stück</td><td class="l">ein Dutzend Eier</td></tr>
-      <tr><td class="l">1 Mol</td><td>6,02 · 10<sup>23</sup> Stück</td><td class="l">ein Mol Nickel-Atome</td></tr></table>
-    <p>Ein Paar oder ein Dutzend Atome wäre für das Labor viel zu wenig: Ein Dutzend Nickel-Atome hat die Masse 12 · 58,7 u · 1,66 · 10<sup>−24</sup> g/u ≈ 1,17 · 10<sup>−21</sup> g. Ein <b>Mol</b> Nickel-Atome dagegen hat die Masse von etwa 58,7 g, eine Portion, die man gut abwiegen kann.</p>
-    <div class="merke"><div class="titel">Stoffmenge und Teilchenzahl</div>
-      Die <b>Teilchenzahl <span class="f"><i>N</i></span></b> gibt an, wie viele Teilchen in einer Stoffportion stecken. Sie hat keine Einheit.<br>
-      Die <b>Stoffmenge <span class="f"><i>n</i></span></b> gibt an, wie viele Mol Teilchen es sind. Ihre Einheit ist <b>mol</b>.<br>
-      Ein Mol <b>enthält</b> 6,02 · 10<sup>23</sup> Teilchen. Diese Zahl pro Mol heißt <b>Avogadro-Konstante</b>:
-      <p class="fz f"><i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> <span class="bruch"><span>1</span><span>mol</span></span> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup></p></div>
-    <p class="klein">Seit 2019 ist das Mol über diesen Zahlenwert festgelegt (genau 6,022 140 76 · 10<sup>23</sup> Teilchen). Wir rechnen mit 6,02 · 10<sup>23</sup>.</p>`);
+    <p>Für die Leitfrage musst du wissen, <b>wie viele</b> Teilchen Wirkstoff in einer Tablette stecken. Teilchen kann man nicht einzeln zählen. In fünf kleinen Abschnitten lernst du, wie man sie trotzdem zählt.</p>`);
 
-  const d = karte(`<h3>Wie hängen <span class="f"><i>N</i></span> und <span class="f"><i>n</i></span> zusammen?</h3>
-    <p>Ergänze die Tabelle. Die Punkte erscheinen dann im Diagramm.</p>
+  /* 2.1 Zählen durch Wiegen */
+  const a1 = karte(`<h3>2.1 Zählen durch Wiegen</h3>
+    <p>Wie viele Büroklammern sind in einer vollen Packung? Statt zu zählen, kannst du wiegen: Alle Büroklammern sind gleich schwer. Wiegst du eine Büroklammer und die ganze Packung, erhältst du die Anzahl <span class="f"><i>N</i></span> durch Teilen:</p>
+    <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Packung)</span><span><i>m</i>(eine Klammer)</span></span></p>
+    <p class="klein">Probiert es aus: Wiegt eine Handvoll Büroklammern oder Schrauben und einzelne Stücke, berechnet die Anzahl und zählt zur Kontrolle nach. Wiegt besser 10 Stück und teilt durch 10, das ist genauer.</p>
+    ${hilfen('Stell dir vor, eine Klammer wiegt 0,5 g und die Packung 50 g. Wie oft passen 0,5 g in 50 g? 100-mal. Also sind 100 Klammern in der Packung. Teilen beantwortet die Frage „Wie oft passt das eine ins andere?“.',
+      '<b>Aufgabe:</b> Ein Zuckerwürfel wiegt 2,5 g, die Packung Zucker 500 g.<br><b>Rechnung:</b> <span class="f"><i>N</i> = 500 g : 2,5 g = 200</span>. Die Einheit g kürzt sich, die Anzahl hat keine Einheit.<br><b>Antwort:</b> In der Packung sind 200 Zuckerwürfel.')}`);
+  const reis = wahlZufall([[0.025, 50], [0.02, 40], [0.025, 75]]);
+  zwischenfrage(a1, `<p>Ein Reiskorn wiegt ${komma(reis[0], 3)} g. Wie viele Körner sind in ${reis[1]} g Reis?</p><div class="zeile"><span class="f"><i>N</i> =</span> <input type="text" inputmode="decimal" id="zf21"></div>`,
+    () => nahe(zahl($('zf21').value), reis[1] / reis[0], 0.005), 'Teile die Masse aller Körner durch die Masse eines Korns.');
+
+  /* 2.2 Auf Atome übertragen */
+  const a2 = karte(`<h3>2.2 Atome zählen durch Wiegen</h3>
+    <p>Mit Atomen geht es genauso. Die Masse eines Atoms kennst du aus Schritt 1: Atommasse in u mal 1,66 · 10<sup>−24</sup> g/u.</p>
+    <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Portion)</span><span><i>m</i>(Teilchen)</span></span></p>
+    ${hilfen('Es ist dieselbe Rechnung wie bei den Büroklammern. Nur ist ein Atom so leicht, dass schon in einem Gramm unvorstellbar viele davon stecken.',
+      '<b>Aufgabe:</b> Wie viele Atome sind in 1 g Kohlenstoff?<br><b>Masse eines Atoms:</b> <span class="f"><i>m</i>(C-Atom) = 12,0 u · 1,66 · 10<sup>−24</sup> g/u ≈ 1,99 · 10<sup>−23</sup> g</span><br><b>Anzahl:</b> <span class="f"><i>N</i> = 1 g : (1,99 · 10<sup>−23</sup> g) ≈ 5,02 · 10<sup>22</sup></span><br><b>Antwort:</b> In 1 g Kohlenstoff sind etwa 5 · 10<sup>22</sup> Atome, also fünfzig Trilliarden.')}`);
+  const e22 = wahlZufall(['S', 'Na', 'Mg', 'Ca']), m22 = wahlZufall([1, 2, 5]);
+  zwischenfrage(a2, `<p>Wie viele Atome sind in ${m22} g ${ELEMENTNAME[e22]} (Atommasse ${komma(AM[e22], 1)} u)?</p><div class="zeile"><span class="f"><i>N</i> ≈</span> ${zpFeld('zf22')}</div>`,
+    () => nahe(zpWert('zf22').wert, m22 / (AM[e22] * U), 0.015), 'Berechne zuerst die Masse eines Atoms in g. Teile dann die Masse der Portion durch diese Masse.');
+
+  /* 2.3 Bündeln: das Mol */
+  const a3 = karte(`<h3>2.3 Bündeln: das Mol</h3>
+    <p>Mit so großen Zahlen rechnet niemand gern. Im Alltag bündelt man deshalb: Ein <b>Paar</b> enthält 2 Stück, ein <b>Dutzend</b> enthält 12 Stück. Für Teilchen braucht man ein viel größeres Bündel, das <b>Mol</b>:</p>
+    <div class="merke"><div class="titel">Das Mol</div>Ein Mol enthält 6,02 · 10<sup>23</sup> Teilchen.</div>
+    <p>Warum gerade diese Zahl? Rechne nach, wie viele Atome in <b>12 g</b> Kohlenstoff stecken (Atommasse 12,0 u):</p>`);
+  zwischenfrage(a3, `<div class="zeile"><span class="f"><i>N</i> ≈</span> ${zpFeld('zf23')}</div>`,
+    () => nahe(zpWert('zf23').wert, 12 / (12 * U), 0.015), 'Wie in 2.2: <i>N</i> = 12 g : (12,0 · 1,66 · 10<sup>−24</sup> g).');
+  const a3b = document.createElement('div'); a3.appendChild(a3b);
+  a3b.innerHTML = `<p>Es kommt (gerundet) genau ein Mol heraus. Das gilt für jedes Element: <b>Ein Mol Atome hat so viele Gramm, wie die Atommasse in u angibt.</b> 12 g Kohlenstoff, 16 g Sauerstoff-Atome, 23 g Natrium enthalten jeweils ein Mol Atome. Genau dafür wurde die Zahl so gewählt.</p>
+    <p class="klein">Seit 2019 ist das Mol über die Zahl 6,022 140 76 · 10<sup>23</sup> festgelegt. Wir rechnen mit 6,02 · 10<sup>23</sup>.</p>
+    ${hilfen('Ein Mol ist wie ein riesiger Eierkarton, in den immer 6,02 · 10<sup>23</sup> Teilchen passen. Der Karton ist so gewählt, dass ein voller Karton Kohlenstoff-Atome 12 g wiegt, ein voller Karton Natrium-Atome 23 g, und so weiter.', '')}`;
+
+  /* 2.4 Stoffmenge und Sprachregeln */
+  const a4 = karte(`<h3>2.4 Die Stoffmenge</h3>
+    <p>Wie viele Mol Teilchen eine Stoffportion enthält, gibt die <b>Stoffmenge <span class="f"><i>n</i></span></b> an. Ihre Einheit ist <b>mol</b>. Drei Größen solltest du jetzt sauber auseinanderhalten:</p>
+    <table class="tab"><tr><th>Größe</th><th>Zeichen</th><th>Einheit</th><th>Beispiel für Wasser</th></tr>
+      <tr><td class="l">Teilchenzahl</td><td><span class="f"><i>N</i></span></td><td>keine</td><td class="l">1,204 · 10<sup>24</sup> Wasser-Moleküle</td></tr>
+      <tr><td class="l">Stoffmenge</td><td><span class="f"><i>n</i></span></td><td>mol</td><td class="l">2 mol Wasser-Moleküle</td></tr>
+      <tr><td class="l">Masse</td><td><span class="f"><i>m</i></span></td><td>g</td><td class="l">36 g Wasser</td></tr></table>
+    <p>Alle drei Zeilen beschreiben dieselbe Portion Wasser, aber es sind drei verschiedene Größen.</p>
+    <div class="merke"><div class="titel">Sprachregeln</div>
+      <ul class="text"><li>Nenne hinter „mol“ immer das Teilchen: „2 mol Wasser-Moleküle“, „1 mol Natrium-Ionen“. „1 mol Wasserstoff“ ist unklar: Atome oder Moleküle?</li>
+      <li>Sage „Stoffmenge“, nicht „Anzahl der Mole“.</li>
+      <li>Die Stoffmenge ist keine Masse: Nicht „2 mol sind 36 g“, sondern „2 mol Wasser-Moleküle haben die Masse 36 g“.</li></ul></div>
+    ${hilfen('Vergleich mit Eiern: „24 Eier“ ist die Anzahl, „2 Dutzend Eier“ ist die Menge in Bündeln, „1,2 kg Eier“ ist die Masse. Drei Angaben, eine Portion Eier.', '')}`);
+  const ord24 = mischen([0, 1, 2, 3]);
+  const opt24 = ['„In der Flasche sind 3 mol Wasser-Moleküle.“', '„In der Flasche ist die Anzahl der Mole 3.“', '„3 mol sind 54 g.“', '„In der Flasche sind 3 mol Wasserstoff.“'];
+  zwischenfrage(a4, `<p>Welche Aussage hält alle Sprachregeln ein?</p>${auswahlHTML('zf24', ord24.map(k => opt24[k]))}`,
+    d => ord24[gewaehlt(d, 'zf24')] === 0, 'Prüfe jede Aussage: Ist das Teilchen genannt? Wird die Stoffmenge mit einer Masse gleichgesetzt?');
+
+  /* 2.5 Umrechnen mit N_A */
+  const a5 = karte(`<h3>2.5 Umrechnen zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span></h3>
+    <p>Ein Mol enthält 6,02 · 10<sup>23</sup> Teilchen, zwei Mol doppelt so viele, und so weiter. Ergänze die Tabelle.</p>
     <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th><th>Teilchenzahl <span class="f"><i>N</i></span></th></tr>
       ${[1, 2, 3].map(v => `<tr><td>${v} mol</td><td>${zpFeld('nN' + v)}</td></tr>`).join('')}</table>
-    <div class="nav"><button class="btn haupt" id="nN_pr">Eintragen</button></div>
+    <div class="nav"><button class="btn haupt" id="nN_pr">Prüfen</button></div>
     <div class="anzeige" id="nN_rm"></div>
-    <svg class="diagramm" id="nN_dia"></svg>
-    <div id="nN_steig" hidden>
-      <p>Die Punkte liegen auf einer Geraden durch den Ursprung: <span class="f"><i>N</i></span> ist <b>proportional</b> zu <span class="f"><i>n</i></span>. Bestimme die Steigung mit dem Steigungsdreieck von <span class="f"><i>n</i></span> = 1 mol bis <span class="f"><i>n</i></span> = 3 mol.</p>
-      <div class="zeile">Steigung = <span class="f">Δ<i>N</i> : Δ<i>n</i></span> = ${zpFeld('nN_s')} ${auswahlHTML('nN_e', ['mol', 'mol<sup>−1</sup>', 'g/mol', 'keine Einheit'])}</div>
-      <div class="nav"><button class="btn haupt" id="nN_spr">Prüfen</button></div>
-      <div class="anzeige" id="nN_srm"></div>
-    </div>`);
-  const dia = $('nN_dia');
-  const opt = { xmax: 3.5, ymax: 2.2e24, xlab: 'Stoffmenge n in mol', ylab: 'Teilchenzahl N', xticks: [0, 1, 2, 3], yticks: [0, 5e23, 1e24, 1.5e24, 2e24],
-    yfmt: t => t === 0 ? '0' : (t / 1e24).toLocaleString('de-DE') + '·10²⁴' };
-  diagramm(dia, opt);
+    <div id="nN_weiter" hidden>
+      <p>Die Teilchenzahl erhältst du, indem du die Stoffmenge mit der Zahl der Teilchen <b>pro Mol</b> multiplizierst. Diese Zahl pro Mol heißt <b>Avogadro-Konstante</b>:</p>
+      <p class="fz f"><i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> <span class="bruch"><span>1</span><span>mol</span></span> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup></p>
+      <div class="merke"><div class="titel">Formel 1</div><p class="fz f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></p>Die Avogadro-Konstante ist der Umrechnungsfaktor zwischen Stoffmenge und Teilchenzahl. Die Einheit mol kürzt sich: mol · mol<sup>−1</sup> = 1.</div>
+      <details class="mathe"><summary>Mathe-Blick: Proportionalität</summary><div class="hilfetext"><p><span class="f"><i>N</i></span> ist proportional zu <span class="f"><i>n</i></span>. Im Diagramm liegen die Punkte auf einer Ursprungsgeraden, ihre Steigung ist <span class="f"><i>N</i><sub>A</sub></span>.</p><svg class="diagramm" id="nN_dia"></svg></div></details>
+    </div>
+    ${hilfen('Ein Mol ist ein Bündel aus 6,02 · 10<sup>23</sup> Teilchen. Wer 3 Bündel hat, hat 3-mal so viele Teilchen: 3 · 6,02 · 10<sup>23</sup>.',
+      '<b>Aufgabe:</b> Wie viele Moleküle sind in 0,5 mol Kohlenstoffdioxid-Molekülen?<br><b>Formel:</b> <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span><br><b>Einsetzen:</b> <span class="f"><i>N</i> = 0,5 mol · 6,02 · 10<sup>23</sup> mol<sup>−1</sup> = 3,01 · 10<sup>23</sup></span><br><b>Antwort:</b> Es sind 3,01 · 10<sup>23</sup> Moleküle.')}`);
   $('nN_pr').onclick = () => {
-    const pk = []; let alle = true;
-    [1, 2, 3].forEach(v => { const r = zpWert('nN' + v); if (nahe(r.wert, v * NA, 0.01)) pk.push([v, v * NA]); else alle = false; });
-    diagramm(dia, { ...opt, punkte: pk, linie: alle ? NA : 0, dreieck: alle ? [1, 3] : null });
-    $('nN_rm').innerHTML = alle ? '<span class="zeichen ok">✓</span> Alle Werte stimmen.' : `<span class="zeichen nein">✗</span> ${3 - pk.length} Wert(e) stimmen noch nicht. Tipp: <span class="f"><i>N</i> = Anzahl Mol · 6,02 · 10<sup>23</sup></span>.`;
-    $('nN_steig').hidden = !alle;
-  };
-  auswahlAktiv(d);
-  $('nN_spr').onclick = () => {
-    const r = zpWert('nN_s'), e = gewaehlt(d, 'nN_e');
-    const okW = nahe(r.wert, NA, 0.01), okE = e === 1;
-    $('nN_srm').innerHTML = okW && okE ? `<span class="zeichen ok">✓</span> Die Steigung ist die Avogadro-Konstante <span class="f"><i>N</i><sub>A</sub></span>. Die Einheit mol<sup>−1</sup> entsteht, weil du eine Zahl durch mol teilst.` :
-      `<span class="zeichen nein">✗</span> ${okW ? '' : 'Der Zahlenwert stimmt noch nicht: Teile Δ<i>N</i> durch Δ<i>n</i>. '}${okE ? '' : 'Die Einheit stimmt noch nicht: Was kommt heraus, wenn du eine Zahl ohne Einheit durch mol teilst?'}`;
-    if (okW && okE) formelFrei('N');
+    let r = 0; [1, 2, 3].forEach(v => { if (nahe(zpWert('nN' + v).wert, v * NA, 0.01)) r++; });
+    $('nN_rm').innerHTML = r === 3 ? '<span class="zeichen ok">✓ Alle Werte stimmen.</span>' : `<span class="zeichen nein">✗ ${3 - r} Wert(e) stimmen noch nicht.</span>`;
+    if (r === 3) {
+      $('nN_weiter').hidden = false; formelFrei('N');
+      diagramm($('nN_dia'), { xmax: 3.5, ymax: 2.2e24, xlab: 'Stoffmenge n in mol', ylab: 'Teilchenzahl N', xticks: [0, 1, 2, 3], yticks: [0, 5e23, 1e24, 1.5e24, 2e24],
+        yfmt: t => t === 0 ? '0' : (t / 1e24).toLocaleString('de-DE') + '·10²⁴', punkte: [1, 2, 3].map(v => [v, v * NA]), linie: NA });
+    }
   };
 
-  karte(`<div class="merke"><div class="titel">Formel 1</div>
-      <p class="fz f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></p>
-      Teilchenzahl = Stoffmenge · Avogadro-Konstante. Die Avogadro-Konstante ist die Steigung der Geraden.</div>
-    <h3>Formel umstellen</h3>
-    <p>Oft kennst du die Teilchenzahl und suchst die Stoffmenge. Stelle die Formel nach <span class="f"><i>n</i></span> um: Wähle, was du auf <b>beiden</b> Seiten tust.</p>
-    <div id="um1"></div>`);
+  karte(`<h3>Formel 1 umstellen</h3>
+    <p>Oft kennst du die Teilchenzahl und suchst die Stoffmenge. Stelle <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span> nach <span class="f"><i>n</i></span> um: Wähle, was du auf <b>beiden</b> Seiten tust.</p>
+    <div id="um1"></div>
+    <p class="klein">Kontrolle mit dem TI-Nspire: <span class="f">solve(N = n · a, n)</span> (a steht für <i>N</i><sub>A</sub>). Erst von Hand umstellen, dann kontrollieren.</p>`);
   umstellTrainer($('um1'), [['N'], ['n', 'NA']], 'n', ['n', 'N', 'NA'], () => formelFrei('N'));
 
-  karte(`<div class="portfolio"><b>Für dein Portfolio:</b> Ergänze im Glossar <i>Teilchenzahl</i>, <i>Stoffmenge</i>, <i>Mol</i> und <i>Avogadro-Konstante</i>. Erkläre in einem Satz den Unterschied zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span>. Übertrage Formel 1 in deine Formelkarte.</div>`);
+  karte(`<div class="portfolio"><b>Für dein Portfolio:</b> Ergänze im Glossar <i>Teilchenzahl</i>, <i>Stoffmenge</i>, <i>Mol</i> und <i>Avogadro-Konstante</i>. Schreibe die drei Sprachregeln ab und erkläre in einem Satz den Unterschied zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span>. Übertrage Formel 1 in deine Formelkarte.</div>`);
 
   checkpoint('mol', 'Die Abzähleinheit Mol', erzeugeMol,
-    'Lies den Kasten „Stoffmenge und Teilchenzahl“ noch einmal. Die Stoffmenge hat die Einheit mol, die Teilchenzahl hat keine Einheit. Wenn du <span class="f"><i>n</i></span> suchst, teilst du die Teilchenzahl durch <span class="f"><i>N</i><sub>A</sub></span>. Probiere den Umstell-Trainer noch einmal.', 2);
+    'Lies 2.4 und 2.5 noch einmal und öffne dort „Hier nochmal einfach erklärt“. Die Stoffmenge hat die Einheit mol, die Teilchenzahl hat keine Einheit. Wenn du <span class="f"><i>n</i></span> suchst, teilst du die Teilchenzahl durch <span class="f"><i>N</i><sub>A</sub></span>.', 2);
   weiterNav(2);
 }
 function erzeugeMol() {
@@ -712,67 +770,79 @@ function erzeugeMol() {
 function bauSchritt3() {
   const kw = S.wirkstoff || 'CaCO3', Mw = masse(kw);
   karte(`<h2>Schritt 3: Die molare Masse</h2>
-    <p>Im Labor zählt man keine Teilchen, man <b>wiegt</b>. Wie hängt die Masse einer Stoffportion mit ihrer Stoffmenge zusammen? Die Tabelle zeigt Portionen ${S.wirkstoff ? 'deines Wirkstoffs' : 'von'} ${STOFFE[kw].name} ${stoffF(kw)}.</p>
-    <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th>${[0.5, 1, 1.5, 2].map(v => `<td>${komma(v)} mol</td>`).join('')}</tr>
-      <tr><th>Masse <span class="f"><i>m</i></span></th>${[0.5, 1, 1.5, 2].map(v => `<td>${komma(v * Mw, 1)} g</td>`).join('')}</tr></table>
-    <svg class="diagramm" id="mn_dia"></svg>
-    <p>Auch hier liegen die Punkte auf einer Ursprungsgeraden: <span class="f"><i>m</i></span> ist proportional zu <span class="f"><i>n</i></span>. Bestimme die Steigung mit dem Steigungsdreieck von 0,5 mol bis 2 mol.</p>
-    <div class="zeile">Steigung = <span class="f">Δ<i>m</i> : Δ<i>n</i></span> = <input type="text" inputmode="decimal" id="mn_s"> ${auswahlHTML('mn_e', ['g', 'mol', 'g/mol', 'mol/g'])}</div>
-    <div class="nav"><button class="btn haupt" id="mn_pr">Prüfen</button></div>
-    <div class="anzeige" id="mn_rm"></div>`);
-  const top = Math.ceil(2.2 * Mw / 50) * 50;
-  diagramm($('mn_dia'), { xmax: 2.4, ymax: top, xlab: 'Stoffmenge n in mol', ylab: 'Masse m in g', xticks: [0, 0.5, 1, 1.5, 2],
-    yticks: Array.from({ length: Math.floor(top / (top > 200 ? 50 : 25)) + 1 }, (_, k) => k * (top > 200 ? 50 : 25)),
-    punkte: [0.5, 1, 1.5, 2].map(v => [v, v * Mw]), linie: Mw, dreieck: [0.5, 2] });
-  const box = $('mn_pr').closest('.karte'); auswahlAktiv(box);
-  $('mn_pr').onclick = () => {
-    const okW = nahe(zahl($('mn_s').value), Mw, 0.01), okE = gewaehlt(box, 'mn_e') === 2;
-    $('mn_rm').innerHTML = okW && okE ? `<span class="zeichen ok">✓</span> Die Steigung heißt <b>molare Masse</b> <span class="f"><i>M</i></span>. Sie gibt an, welche Masse ein Mol des Stoffes hat. Vergleiche mit der Teilchenmasse aus Schritt 1!` :
-      `<span class="zeichen nein">✗</span> ${okW ? '' : 'Lies Δ<i>m</i> und Δ<i>n</i> an der Tabelle ab und teile. '}${okE ? '' : 'Welche Einheit entsteht, wenn du g durch mol teilst?'}`;
-    if (okW && okE) formelFrei('m');
-  };
+    <p>Im Labor zählt man keine Teilchen, man <b>wiegt</b>. Du brauchst also einen Weg von der Masse zur Stoffmenge. Der Schlüssel ist die Masse von einem Mol.</p>`);
 
-  karte(`<div class="merke"><div class="titel">Formel 2</div>
-      <p class="fz f"><i>m</i> = <i>n</i> · <i>M</i></p>
-      Masse = Stoffmenge · molare Masse. Die <b>molare Masse</b> <span class="f"><i>M</i></span> ist die Steigung der Geraden, ihre Einheit ist g/mol.</div>
-    <h3>Herleitung: Warum stimmen die Zahlen überein?</h3>
-    <p>${STOFFE[kw].name} hat die Teilchenmasse ${komma(Mw, 1)} u und die molare Masse ${komma(Mw, 1)} g/mol. Das ist kein Zufall. Leite her, warum das so ist. Du brauchst zwei Formeln:</p>
-    <ul class="text"><li>Formel 1: <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span></li>
-      <li>Die Masse einer Portion ist die Anzahl der Teilchen mal die Masse eines Teilchens: <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span></li></ul>
+  /* 3.1 Masse von einem Mol */
+  const b1 = karte(`<h3>3.1 Die Masse von einem Mol</h3>
+    <p>In 2.3 hast du gesehen: Ein Mol Kohlenstoff-Atome hat die Masse 12 g, die Atommasse ist 12 u. Gilt das für alle Teilchen? Leite es her. Du kennst zwei Formeln:</p>
+    <ul class="text"><li>Zählen durch Wiegen (2.2), umgestellt: <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span></li>
+      <li>Formel 1: <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span></li></ul>
     <div id="her1"></div>`);
   herleitung($('her1'), [
     { frage: 'Setze Formel 1 in <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span> ein. Was erhältst du?',
       optionen: ['<span class="f"><i>m</i> = <i>n</i> · <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span>', '<span class="f"><i>m</i> = <i>n</i> · <i>m</i>(Teilchen)</span>', '<span class="f"><i>m</i> = <i>N</i> · <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span>'],
       richtig: 0, tipp: 'Ersetze <i>N</i> durch den Ausdruck aus Formel 1. Sonst ändert sich nichts.' },
-    { frage: 'Vergleiche mit Formel 2: <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span>. Was folgt für die molare Masse?',
+    { frage: 'Die Masse von <b>einem</b> Mol heißt <b>molare Masse</b> <span class="f"><i>M</i></span>. Setze <span class="f"><i>n</i> = 1 mol</span> ein. Welche Formel gilt dann für <span class="f"><i>M</i></span> (Masse pro Mol)?',
       optionen: ['<span class="f"><i>M</i> = <i>m</i>(Teilchen)</span>', '<span class="f"><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span>', '<span class="f"><i>M</i> = <i>n</i> · <i>N</i><sub>A</sub></span>'],
-      richtig: 1, tipp: 'In beiden Formeln steht links <i>m</i> und rechts der Faktor <i>n</i>. Was steht jeweils neben <i>n</i>?' },
-    { frage: 'Prüfe mit Zahlen für ein Teilchen mit der Masse 1 u: Berechne <span class="f"><i>N</i><sub>A</sub> · 1 u = 6,02 · 10<sup>23</sup> mol<sup>−1</sup> · 1,66 · 10<sup>−24</sup> g</span>.',
+      richtig: 1, tipp: 'Bei 1 mol bleibt von <i>n</i> · <i>N</i><sub>A</sub> · <i>m</i>(Teilchen) nur der Teil ohne <i>n</i> übrig, pro Mol gerechnet.' },
+    { frage: 'Prüfe mit Zahlen für ein Teilchen mit der Masse 1 u: <span class="f"><i>N</i><sub>A</sub> · 1 u = 6,02 · 10<sup>23</sup> mol<sup>−1</sup> · 1,66 · 10<sup>−24</sup> g</span>.',
       eingabe: '<div class="zeile">= <input type="text" inputmode="decimal" id="her1_w"> g/mol</div><p class="klein">Runde auf zwei Nachkommastellen.</p>',
       pruefen: () => nahe(zahl($('her1_w').value), 0.999, 0, 0.015),
       tipp: 'Rechne 6,02 · 1,66 und addiere die Hochzahlen 23 + (−24).',
-      danach: 'Ergebnis: <span class="f"><i>N</i><sub>A</sub> · 1 u ≈ 1 g/mol</span>. Deshalb hat ein Teilchen mit der Masse <i>x</i> u die molare Masse <i>x</i> g/mol. Du kannst die molare Masse also direkt aus den Atommassen im Periodensystem berechnen.' },
-  ], () => formelFrei('M'));
+      danach: 'Ergebnis: <span class="f"><i>N</i><sub>A</sub> · 1 u ≈ 1 g/mol</span>. Ein Teilchen mit der Masse <i>x</i> u hat also die molare Masse <i>x</i> g/mol. Die molare Masse liest du deshalb direkt aus den Atommassen ab: ' + `${STOFFE[kw].name} ${stoffF(kw)}: ${komma(Mw, 1)} u → <b>${komma(Mw, 1)} g/mol</b>.` },
+  ], () => { formelFrei('M'); });
+  b1.insertAdjacentHTML('beforeend', hilfen('Die molare Masse ist einfach „wie viel ein Mol wiegt“. Ein Mol Wasser-Moleküle wiegt 18 g, also ist <span class="f"><i>M</i>(H<sub>2</sub>O) = 18 g/mol</span>. Die Zahl ist dieselbe wie die Teilchenmasse in u, nur die Einheit ändert sich.',
+    '<b>Aufgabe:</b> Welche molare Masse hat Kohlenstoffdioxid?<br><b>Teilchenmasse:</b> <span class="f">12,0 u + 2 · 16,0 u = 44,0 u</span><br><b>Molare Masse:</b> <span class="f"><i>M</i>(CO<sub>2</sub>) = 44,0 g/mol</span><br><b>Bedeutung:</b> 1 mol Kohlenstoffdioxid-Moleküle hat die Masse 44,0 g.'));
 
-  karte(`<h3>Formel 2 umstellen</h3>
+  /* 3.2 Mehr als ein Mol: Dreisatz und Formel */
+  const werte = [2, 0.5, 0.1];
+  const b2 = karte(`<h3>3.2 Von der Stoffmenge zur Masse</h3>
+    <p>Ein Mol ${STOFFE[kw].name} ${stoffF(kw)} hat die Masse ${komma(Mw, 1)} g. Ergänze die Tabelle.</p>
+    <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th><th>Masse <span class="f"><i>m</i></span></th></tr>
+      <tr><td>1 mol</td><td>${komma(Mw, 1)} g</td></tr>
+      ${werte.map((v, k) => `<tr><td>${komma(v)} mol</td><td><input type="text" inputmode="decimal" id="dr${k}"> g</td></tr>`).join('')}</table>
+    <div class="nav"><button class="btn haupt" id="dr_pr">Prüfen</button></div>
+    <div class="anzeige" id="dr_rm"></div>
+    <div id="dr_weiter" hidden>
+      <p>Doppelte Stoffmenge, doppelte Masse: Du hast jedes Mal die Stoffmenge mit der Masse eines Mols multipliziert.</p>
+      <div class="merke"><div class="titel">Formel 2</div><p class="fz f"><i>m</i> = <i>n</i> · <i>M</i></p>Masse = Stoffmenge · molare Masse. Die Einheit mol kürzt sich: mol · g/mol = g.</div>
+      <details class="mathe"><summary>Mathe-Blick: Proportionalität</summary><div class="hilfetext"><p><span class="f"><i>m</i></span> ist proportional zu <span class="f"><i>n</i></span>. Im Diagramm liegen die Punkte auf einer Ursprungsgeraden, ihre Steigung ist die molare Masse <span class="f"><i>M</i></span>. Dasselbe Muster wie bei Formel 1.</p><svg class="diagramm" id="mn_dia"></svg></div></details>
+    </div>
+    ${hilfen('Wenn 1 mol ' + komma(Mw, 1) + ' g wiegt, dann wiegen 2 mol doppelt so viel und 0,5 mol halb so viel. Multipliziere die Stoffmenge mit ' + komma(Mw, 1) + ' g.', '')}`);
+  $('dr_pr').onclick = () => {
+    let r = 0; werte.forEach((v, k) => { if (nahe(zahl($('dr' + k).value), v * Mw, 0.01, 0.05)) r++; });
+    $('dr_rm').innerHTML = r === 3 ? '<span class="zeichen ok">✓ Alle Werte stimmen.</span>' : `<span class="zeichen nein">✗ ${3 - r} Wert(e) stimmen noch nicht.</span>`;
+    if (r === 3) {
+      $('dr_weiter').hidden = false; formelFrei('m');
+      const top = Math.ceil(2.2 * Mw / 50) * 50;
+      diagramm($('mn_dia'), { xmax: 2.4, ymax: top, xlab: 'Stoffmenge n in mol', ylab: 'Masse m in g', xticks: [0, 0.5, 1, 1.5, 2],
+        yticks: Array.from({ length: Math.floor(top / (top > 200 ? 50 : 25)) + 1 }, (_, k) => k * (top > 200 ? 50 : 25)),
+        punkte: [0.1, 0.5, 1, 2].map(v => [v, v * Mw]), linie: Mw });
+    }
+  };
+
+  karte(`<h3>3.3 Formel 2 umstellen und rechnen</h3>
     <p>Stelle <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span> nach der Stoffmenge <span class="f"><i>n</i></span> um.</p>
     <div id="um2"></div>
+    <p class="klein">Kontrolle mit dem TI-Nspire: <span class="f">solve(m = n · mm, n)</span> (mm steht für <i>M</i>, weil der Rechner m und M nicht unterscheidet).</p>
     <h3 style="margin-top:14px">Rechenschema</h3>
     <p>So schreibst du jede Rechnung auf, im Heft und im Portfolio:</p>
     <table class="tab"><tr><td class="l"><b>Gegeben</b></td><td class="l"><span class="f"><i>m</i>(CaCO<sub>3</sub>) = 5,0 g; <i>M</i>(CaCO<sub>3</sub>) = 100,1 g/mol</span></td></tr>
       <tr><td class="l"><b>Gesucht</b></td><td class="l"><span class="f"><i>n</i>(CaCO<sub>3</sub>)</span></td></tr>
       <tr><td class="l"><b>Formel</b></td><td class="l"><span class="f"><i>m</i> = <i>n</i> · <i>M</i> &nbsp;| : <i>M</i> &nbsp;⇒&nbsp; <i>n</i> = <span class="bruch"><span><i>m</i></span><span><i>M</i></span></span></span></td></tr>
       <tr><td class="l"><b>Einsetzen</b></td><td class="l"><span class="f"><i>n</i> = <span class="bruch"><span>5,0 g</span><span>100,1 g/mol</span></span> ≈ 0,050 mol</span> (g kürzt sich, mol bleibt)</td></tr>
-      <tr><td class="l"><b>Antwort</b></td><td class="l">5,0 g Calciumcarbonat sind etwa 0,050 mol, also 50 mmol.</td></tr></table>
-    <p class="klein">1 mmol (Millimol) = 0,001 mol, so wie 1 mg = 0,001 g.</p>`);
+      <tr><td class="l"><b>Antwort</b></td><td class="l">5,0 g Calciumcarbonat enthalten etwa 0,050 mol Formeleinheiten CaCO<sub>3</sub>, also 50 mmol.</td></tr></table>
+    <p class="klein">1 mmol (Millimol) = 0,001 mol, so wie 1 mg = 0,001 g.</p>
+    ${hilfen('Beim Umstellen machst du auf beiden Seiten dasselbe, bis das Gesuchte allein steht. Bei <i>m</i> = <i>n</i> · <i>M</i> steht <i>n</i> mal <i>M</i>. Das Gegenteil von „mal <i>M</i>“ ist „geteilt durch <i>M</i>“.',
+      '<b>Aufgabe:</b> Wie viel Stoffmenge sind 9,0 g Wasser?<br><b>Gegeben:</b> <span class="f"><i>m</i> = 9,0 g; <i>M</i>(H<sub>2</sub>O) = 18,0 g/mol</span> · <b>Gesucht:</b> <span class="f"><i>n</i></span><br><b>Formel:</b> <span class="f"><i>n</i> = <i>m</i> : <i>M</i></span><br><b>Einsetzen:</b> <span class="f"><i>n</i> = 9,0 g : 18,0 g/mol = 0,50 mol</span><br><b>Antwort:</b> 9,0 g Wasser sind 0,50 mol Wasser-Moleküle.')}`);
   umstellTrainer($('um2'), [['m'], ['n', 'M']], 'n', ['n', 'm', 'M'], () => formelFrei('m'));
 
   const t = WIRKSTOFFE[kw];
   karte(`<div class="portfolio"><b>Für dein Portfolio: Rechenblatt „Meine Tablette“</b><br>
-    ${t.text.replace(/^./, c => c.toUpperCase())}. Berechne mit dem Rechenschema, welche Stoffmenge an Wirkstoff darin steckt (in mmol). Schreibe die Herleitung der Formel <span class="f"><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span> in deine Formelkarte. Ergänze im Glossar <i>molare Masse</i>.</div>`);
+    ${t.text.replace(/^./, c => c.toUpperCase())}. Berechne mit dem Rechenschema, welche Stoffmenge an Wirkstoff darin steckt (in mmol). Schreibe die Herleitung von <span class="f"><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span> in deine Formelkarte. Ergänze im Glossar <i>molare Masse</i>.</div>`);
 
   checkpoint('molmasse', 'Die molare Masse', erzeugeMolmasse,
-    'Schau dir das Rechenschema noch einmal an und probiere den Umstell-Trainer. Rechne Milligramm vorher in Gramm um (1000 mg = 1 g) und achte darauf, ob nach mol oder mmol gefragt ist.', 3);
+    'Öffne in 3.1 und 3.3 „Hier nochmal einfach erklärt“ und das Beispiel. Rechne Milligramm vorher in Gramm um (1000 mg = 1 g) und achte darauf, ob nach mol oder mmol gefragt ist.', 3);
   weiterNav(3);
 }
 function erzeugeMolmasse() {
@@ -805,9 +875,9 @@ function erzeugeMolmasse() {
 
 /* ════════════════ Formelkarte ════════════════ */
 const FORMELN = [
-  { id: 'N', f: '<i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>', text: 'Teilchenzahl = Stoffmenge · Avogadro-Konstante (<i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup>)', woher: 'Schritt 2, Proportionalität' },
-  { id: 'm', f: '<i>m</i> = <i>n</i> · <i>M</i>', text: 'Masse = Stoffmenge · molare Masse', woher: 'Schritt 3, Proportionalität' },
-  { id: 'M', f: '<i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)', text: 'Molare Masse in g/mol hat denselben Zahlenwert wie die Teilchenmasse in u', woher: 'hergeleitet aus <i>N</i> = <i>n</i> · <i>N</i><sub>A</sub> und <i>m</i> = <i>N</i> · <i>m</i>(Teilchen)' },
+  { id: 'N', f: '<i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>', text: 'Teilchenzahl = Stoffmenge · Avogadro-Konstante (<i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup>)', woher: 'Schritt 2: Umrechnungsfaktor zwischen Stoffmenge und Teilchenzahl' },
+  { id: 'M', f: '<i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)', text: 'Molare Masse = Masse von einem Mol. In g/mol hat sie denselben Zahlenwert wie die Teilchenmasse in u.', woher: 'hergeleitet aus <i>m</i> = <i>N</i> · <i>m</i>(Teilchen) und <i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>' },
+  { id: 'm', f: '<i>m</i> = <i>n</i> · <i>M</i>', text: 'Masse = Stoffmenge · molare Masse', woher: 'Schritt 3: Stoffmenge mal Masse eines Mols' },
 ];
 function bauFormelkarte() {
   $('main').innerHTML = '';
@@ -815,7 +885,7 @@ function bauFormelkarte() {
   karte(`<h2>Meine Formelkarte</h2>
     <p class="klein">Formeln erscheinen hier, sobald du sie im Lernpfad erarbeitet hast. Hergeleitete Formeln stehen mit ihrer Herkunft da.</p>
     ${da.length ? `<ul class="formelliste">${da.map(f => `<li><span class="f">${f.f}</span><span>${f.text}<br><span class="woher">${f.woher}</span></span></li>`).join('')}</ul>` : '<p>Noch keine Formeln. Starte mit Schritt 2.</p>'}
-    <div class="merke"><div class="titel">Das Muster</div>Zwei Größen sind proportional, die Konstante ist die Steigung der Ursprungsgeraden.</div>
+    <div class="merke"><div class="titel">Das Muster</div>Jede Formel verbindet zwei proportionale Größen über einen Umrechnungsfaktor (<i>N</i><sub>A</sub>, <i>M</i>, später <i>c</i>).</div>
     <div class="nav keindruck"><button class="btn" onclick="history.back()">← zurück</button><button class="btn haupt" onclick="window.print()">Drucken / als PDF</button></div>`);
 }
 

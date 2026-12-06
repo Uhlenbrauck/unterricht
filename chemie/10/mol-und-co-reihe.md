@@ -41,6 +41,24 @@ Säuren und Basen an (`saeuren-basen-reihe.md`).
 - `?lehrer` schaltet alle Schritte frei.
 - Beispielangaben zu Tabletten ohne Markennamen: 680 mg CaCO₃, 400 mg Mg(OH)₂, 1000 mg NaHCO₃ (Natron-Portion).
 
+## Didaktische Entscheidungen (Recherche 6.12., mit Kai abgestimmt)
+
+- **Schritt 2 langsam in fünf Abschnitten** mit je einer Zwischenfrage („Kurz geprüft“):
+  2.1 Zählen durch Wiegen (Alltagsdinge, Mini-Versuch mit Büroklammern/Schrauben), 2.2 Atome zählen durch Wiegen
+  (N = m(Portion) : m(Teilchen)), 2.3 Bündeln: das Mol (und warum 6,02 · 10²³: 12 g C enthalten 1 mol Atome),
+  2.4 Stoffmenge mit Sprachregeln, 2.5 N_A als Umrechnungsfaktor (N = n · N_A).
+  Vorbilder: ETH-Leitprogramm Stöchiometrie (Abzählen durch Wiegen), LEIFIchemie „Wiegen statt Zählen“.
+- **Sprachregeln** nach Pekdağ & Azizoğlu (2013, Chem. Educ. Res. Pract. 14, 117–129): hinter „mol“ immer das Teilchen,
+  „Stoffmenge“ statt „Anzahl der Mole“, n nie mit m oder N gleichsetzen; N_A als Proportionalitätsfaktor, nicht als Definition.
+- **Molare Masse nicht über die Steigung eingeführt** (Messreihe wäre aus M berechnet, also zirkulär), sondern als
+  „Masse von einem Mol“ hergeleitet aus m = N · m(Teilchen) und N = n · N_A; danach Dreisatz-Tabelle und m = n · M.
+  Steigung nur noch als aufklappbarer „Mathe-Blick“.
+- **Hilfen** unter jedem Abschnitt aufklappbar: „Hier nochmal einfach erklärt“ und „Beispiel Schritt für Schritt“
+  (andere Zahlen als in der Übung). In Checkpoints Hilfe erst nach dem Prüfen.
+- **TI-Nspire CAS (App):** Zehnerpotenzen mit EE; `solve()` nur zur Kontrolle, umgestellt wird von Hand.
+- **Offen:** Verweis auf die Einheit zur Elektronegativität bei „Molekül oder Formeleinheit“ (Kai liefert die Stelle;
+  Platzhalter als Kommentar in Schritt 1).
+
 ## Fachliche Entscheidungen
 
 - 1 u = 1/12 der Masse eines C-12-Atoms (nicht über Wasserstoff hergeleitet).
