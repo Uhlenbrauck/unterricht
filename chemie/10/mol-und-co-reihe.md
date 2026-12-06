@@ -55,7 +55,7 @@ Säuren und Basen an (`saeuren-basen-reihe.md`).
   Steigung nur noch als aufklappbarer „Mathe-Blick“.
 - **Hilfen** unter jedem Abschnitt aufklappbar: „Hier nochmal einfach erklärt“ und „Beispiel Schritt für Schritt“
   (andere Zahlen als in der Übung). In Checkpoints Hilfe erst nach dem Prüfen.
-- **TI-Nspire CAS (App):** Zehnerpotenzen mit EE; `solve()` nur zur Kontrolle, umgestellt wird von Hand.
+- **TI-Nspire CAS (App):** Zehnerpotenzen mit der Taste 10^□ (so tippen die S meist), beim Teilen Bruch-Vorlage oder Klammern; EE als sichere Alternative; `solve()` nur zur Kontrolle, umgestellt wird von Hand.
 - **Offen:** Verweis auf die Einheit zur Elektronegativität bei „Molekül oder Formeleinheit“ (Kai liefert die Stelle;
   Platzhalter als Kommentar in Schritt 1).
 
