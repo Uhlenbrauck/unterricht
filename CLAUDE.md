@@ -120,4 +120,5 @@ Aufbau des Repos: siehe `README.md`.
 
 - Chemie 7, Aggregatzustände: `chemie/7/aggregatzustaende-reihe.md`
 - Chemie 10, Säuren und Basen (Plan 2, Helicobacter): `chemie/10/saeuren-basen-reihe.md`
+- Chemie 10, Mol & Co (Lernpfad Stoffmenge, Titration): `chemie/10/mol-und-co-reihe.md`
 - Mathe GK Q2, Binomialverteilung: `mathe/q2/binomialverteilung-reihe.md`

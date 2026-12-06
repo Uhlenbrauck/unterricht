@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mol & Co – Wenn der Magen saurer wird</title>
+<!--
+  Chemie 10, Säuren und Basen: Lernpfad „Mol & Co“ (Stoffmenge, molare Masse, Konzentration, Titration).
+  Kontext: Antazida gegen Sodbrennen. Texte neu geschrieben; Ideen und Reihenfolge nach dem Lernzirkel
+  „Mol & Co“ (Krause/Kienast), fachlich überarbeitet (siehe mol-und-co-reihe.md).
+  Sprungziele: #schritt0 … #schritt3 (gebaut), #schritt4 … #schritt7 folgen, #formeln (Formelkarte).
+  Jeder Schritt endet mit einem Checkpoint (allein lösen). Ampel ab 80 % grün, ab 50 % gelb.
+  Gelb oder Grün schaltet den nächsten Schritt frei. Bei Rot: Hilfe und neue Zahlen.
+  Fortschritt in localStorage (nur auf dem Gerät). Lösungen im Quelltext (Lösungskontrolle, siehe CLAUDE.md).
+  ?lehrer schaltet alle Schritte frei.
+-->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2; --surface: #fff; --border: #d9d6cc; --text: #1a1a18; --muted: #6b6960;
+    --accent: #2d5a3d; --accent-lt: #e8f0eb;
+    --gruen: #2e7d32; --gelb: #e0a800; --rot: #c62828;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header { background: var(--accent); color: #fff; padding: 16px 20px 14px; }
+  header .eyebrow { font-size: 13px; opacity: .8; }
+  header h1 { font-size: clamp(21px, 3vw, 28px); font-weight: 600; line-height: 1.25; }
+
+  .leiste {
+    position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 8px 20px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .leiste button {
+    min-width: 44px; min-height: 44px; border-radius: 22px; border: 2px solid var(--border); padding: 0 12px;
+    background: var(--surface); font: inherit; font-weight: 700; cursor: pointer; color: var(--text);
+  }
+  .leiste button.aktiv { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .leiste button.gruen:not(.aktiv) { border-color: var(--gruen); color: var(--gruen); }
+  .leiste button.gelb:not(.aktiv) { border-color: var(--gelb); color: #7a5c00; }
+  .leiste button:disabled { opacity: .35; cursor: default; }
+  .leiste .formelknopf { margin-left: auto; font-weight: 600; }
+
+  main { max-width: 900px; margin: 0 auto; padding: 18px 20px 80px; }
+  .karte { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  .karte.check { border: 3px solid var(--accent); }
+  h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 4px 0 8px; }
+  p { margin: 6px 0; }
+  ul.text { margin: 6px 0 6px 22px; }
+  .klein { font-size: 14px; color: var(--muted); }
+  .hinweis { padding: 10px 12px; background: var(--accent-lt); border-radius: 8px; font-size: 16px; margin: 10px 0; }
+  .allein { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; border-radius: 6px; padding: 2px 10px; font-size: 14px; margin-bottom: 6px; }
+  .portfolio { border-left: 5px solid #5b5ef4; background: #efeffe; padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+  .portfolio b:first-child { color: #3a3cc0; }
+  .merke { border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin: 12px 0; background: #fff; }
+  .merke .titel { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  [hidden] { display: none !important; }
+
+  .f { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 1.18em; white-space: nowrap; }
+  .f i { font-style: italic; }
+  .fz { text-align: center; margin: 10px 0; font-size: 20px; }
+  .bruch { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 3px; }
+  .bruch > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
+  .bruch > span:last-child { padding: 0 4px; }
+
+  .btn {
+    min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; font-size: 16px; cursor: pointer;
+  }
+  .btn.haupt { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .nav { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; }
+  .wahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .opt {
+    min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface);
+    font: inherit; font-size: 16px; cursor: pointer; color: var(--text); text-align: left;
+  }
+  .opt.block { display: block; width: 100%; margin: 6px 0; }
+  .opt[aria-pressed=true] { border-color: var(--accent); background: var(--accent-lt); font-weight: 600; }
+
+  input[type=text] {
+    font: inherit; font-size: 18px; padding: 8px 10px; min-height: 44px; border: 2px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--text); width: 110px; text-align: right;
+  }
+  input.exp { width: 64px; text-align: left; font-size: 15px; vertical-align: super; min-height: 38px; padding: 4px 6px; }
+  input.name { width: min(320px, 100%); text-align: left; }
+  .zeile { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; font-size: 18px; }
+  .teil { border-top: 1px solid var(--border); padding: 14px 0 8px; }
+  .teil:first-of-type { border-top: 0; }
+  .teil .frage { font-size: 17px; margin-bottom: 8px; }
+  .teil .frage b.bu { color: var(--accent); margin-right: 6px; }
+  .zeichen { font-weight: 700; margin-left: 8px; }
+  .zeichen.ok { color: var(--gruen); } .zeichen.nein { color: var(--rot); } .zeichen.halb { color: #a07800; }
+  .tipp { font-size: 15px; color: #5a4300; background: #fff6d6; border-radius: 6px; padding: 6px 10px; margin-top: 6px; }
+
+  table.tab { border-collapse: collapse; margin: 8px 0; font-size: 17px; }
+  table.tab th, table.tab td { border: 1px solid var(--border); padding: 6px 10px; text-align: center; }
+  table.tab th { background: var(--bg); font-weight: 600; }
+  table.tab td.l { text-align: left; }
+
+  /* PSE-Ausschnitt und Teilchenwaage */
+  .pse { display: grid; grid-template-columns: repeat(6, minmax(64px, 1fr)); gap: 6px; margin: 8px 0; max-width: 520px; }
+  .pse button {
+    min-height: 64px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface);
+    font: inherit; cursor: pointer; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+  }
+  .pse button b { font-size: 22px; }
+  .pse button span { font-size: 13px; color: var(--muted); }
+  .waage { display: flex; flex-wrap: wrap; gap: 6px; min-height: 56px; padding: 8px; border: 2px dashed var(--border); border-radius: 10px; margin: 8px 0; align-items: center; }
+  .atom {
+    width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; border: 2px solid #444; background: #eee; cursor: pointer; font-size: 16px;
+  }
+  .anzeige { font-size: 18px; margin: 6px 0; }
+
+  /* Diagramme */
+  .diagramm { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+
+  /* Umstell-Trainer */
+  .gleichung { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 30px; text-align: center; padding: 14px 6px; min-height: 80px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .gleichung i { font-style: italic; }
+  .verlauf { font-size: 15px; color: var(--muted); text-align: center; min-height: 22px; }
+  .aktionen { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  .aktionen .btn { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 20px; }
+
+  /* Formelkarte */
+  .formelliste { list-style: none; }
+  .formelliste li { border-top: 1px solid var(--border); padding: 10px 0; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .formelliste li .f { font-size: 24px; min-width: 200px; }
+  .formelliste .woher { font-size: 14px; color: var(--muted); }
+
+  /* Ergebnis */
+  .ergebnis { display: flex; align-items: center; gap: 12px; margin: 12px 0; font-size: 18px; font-weight: 600; }
+  .ampel { width: 26px; height: 26px; border-radius: 50%; flex: none; }
+  .ampel.gruen { background: var(--gruen); } .ampel.gelb { background: var(--gelb); } .ampel.rot { background: var(--rot); }
+  #kartenBild, .kartenBild { display: block; width: 100%; max-width: 640px; border: 1px solid var(--border); border-radius: 6px; margin: 12px 0; }
+
+  @media print {
+    body { background: #fff; }
+    header, .leiste, .nav, .keindruck { display: none !important; }
+    main { max-width: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Chemie 10 · Wenn der Magen saurer wird</div>
+  <h1>Mol &amp; Co</h1>
+</header>
+
+<nav class="leiste" id="leiste"></nav>
+
+<main id="main"></main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const LEHRER = new URLSearchParams(location.search).has('lehrer');
+const SPEICHER = 'molco-v1';
+
+/* ════════════════ Daten ════════════════ */
+// Atommassen (gerundet wie im Schul-PSE), in u
+const AM = { H: 1.0, C: 12.0, N: 14.0, O: 16.0, Na: 23.0, Mg: 24.3, S: 32.1, Cl: 35.5, Ca: 40.1, Ni: 58.7, Au: 197.0 };
+const ELEMENTNAME = { H: 'Wasserstoff', C: 'Kohlenstoff', N: 'Stickstoff', O: 'Sauerstoff', Na: 'Natrium', Mg: 'Magnesium',
+  S: 'Schwefel', Cl: 'Chlor', Ca: 'Calcium', Ni: 'Nickel', Au: 'Gold' };
+const FARBE = { H: '#ffffff', C: '#555555', N: '#3b6fd6', O: '#e0463c', Na: '#9b6ad6', Mg: '#3aa858', S: '#e6c619', Cl: '#5cc25c', Ca: '#c0a070', Ni: '#a0a0a0', Au: '#e0b020' };
+
+// Stoffe: Formel (HTML), Zusammensetzung, Art (m = Molekül, f = Formeleinheit eines Salzes)
+const STOFFE = {
+  H2O:    { name: 'Wasser', html: 'H<sub>2</sub>O', zus: { H: 2, O: 1 }, art: 'm' },
+  CO2:    { name: 'Kohlenstoffdioxid', html: 'CO<sub>2</sub>', zus: { C: 1, O: 2 }, art: 'm' },
+  HCl:    { name: 'Chlorwasserstoff', html: 'HCl', zus: { H: 1, Cl: 1 }, art: 'm' },
+  NH3:    { name: 'Ammoniak', html: 'NH<sub>3</sub>', zus: { N: 1, H: 3 }, art: 'm' },
+  H2SO4:  { name: 'Schwefelsäure', html: 'H<sub>2</sub>SO<sub>4</sub>', zus: { H: 2, S: 1, O: 4 }, art: 'm' },
+  NaCl:   { name: 'Natriumchlorid', html: 'NaCl', zus: { Na: 1, Cl: 1 }, art: 'f' },
+  NaOH:   { name: 'Natriumhydroxid', html: 'NaOH', zus: { Na: 1, O: 1, H: 1 }, art: 'f' },
+  MgCl2:  { name: 'Magnesiumchlorid', html: 'MgCl<sub>2</sub>', zus: { Mg: 1, Cl: 2 }, art: 'f' },
+  CaCO3:  { name: 'Calciumcarbonat', html: 'CaCO<sub>3</sub>', zus: { Ca: 1, C: 1, O: 3 }, art: 'f' },
+  MgOH2:  { name: 'Magnesiumhydroxid', html: 'Mg(OH)<sub>2</sub>', zus: { Mg: 1, O: 2, H: 2 }, art: 'f' },
+  NaHCO3: { name: 'Natriumhydrogencarbonat', html: 'NaHCO<sub>3</sub>', zus: { Na: 1, H: 1, C: 1, O: 3 }, art: 'f' },
+};
+function masse(k) { let s = 0; for (const [e, z] of Object.entries(STOFFE[k].zus)) s += AM[e] * z; return Math.round(s * 10) / 10; }
+
+// Wirkstoffe der Antazida (Beispielangaben, gerundet; keine Markennamen)
+const WIRKSTOFFE = {
+  CaCO3:  { tablette: 680, form: 'Kautablette', text: 'Kautablette mit 680 mg Calciumcarbonat' },
+  MgOH2:  { tablette: 400, form: 'Kautablette', text: 'Kautablette mit 400 mg Magnesiumhydroxid' },
+  NaHCO3: { tablette: 1000, form: 'Portion Natron-Pulver', text: 'Portion Natron-Pulver mit 1000 mg Natriumhydrogencarbonat' },
+};
+
+const NA = 6.02e23, U = 1.66e-24;
+
+/* ════════════════ Speicher ════════════════ */
+let S = { name: '', wirkstoff: '', erg: {}, formeln: [] };
+try { Object.assign(S, JSON.parse(localStorage.getItem(SPEICHER) || '{}')); } catch (e) {}
+function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch (e) {} }
+function formelFrei(id) { if (!S.formeln.includes(id)) { S.formeln.push(id); sichern(); } }
+
+/* ════════════════ Hilfsfunktionen ════════════════ */
+function zahl(t) {
+  if (t == null) return NaN;
+  t = String(t).trim().replace(/\s/g, '').replace(',', '.').replace('−', '-');
+  if (!/^[-+]?\d*\.?\d+$/.test(t)) return NaN;
+  return parseFloat(t);
+}
+function nahe(ist, soll, rel = 0.01, abs = 0) { return isFinite(ist) && Math.abs(ist - soll) <= Math.max(Math.abs(soll) * rel, abs); }
+function komma(x, st = 2) { return x.toLocaleString('de-DE', { maximumFractionDigits: st }); }
+function wahlZufall(a) { return a[Math.floor(Math.random() * a.length)]; }
+function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function zehner(m, e) { return `${komma(m, 3)} · 10<sup>${e < 0 ? '−' + (-e) : e}</sup>`; }
+function norm(x) { const e = Math.floor(Math.log10(Math.abs(x))); return [x / 10 ** e, e]; }
+function stoffF(k) { return `<span class="f">${STOFFE[k].html}</span>`; }
+
+/* Eingabe in Zehnerpotenz-Schreibweise: Mantisse und Exponent */
+function zpFeld(id) {
+  return `<span class="zeile" style="display:inline-flex;margin:0"><input type="text" inputmode="decimal" id="${id}_m" aria-label="Zahl vor dem Malpunkt"> <span class="f">· 10</span><input type="text" inputmode="numeric" class="exp" id="${id}_e" aria-label="Hochzahl"></span>`;
+}
+function zpWert(id) {
+  const m = zahl($(id + '_m').value), e = zahl($(id + '_e').value);
+  if (!isFinite(m) || !isFinite(e) || !Number.isInteger(e)) return { wert: NaN, norm: false };
+  return { wert: m * 10 ** e, norm: Math.abs(m) >= 1 && Math.abs(m) < 10 };
+}
+
+/* ════════════════ Gerüst: Leiste und Schritte ════════════════ */
+const SCHRITTE = [
+  { id: 'schritt0', kurz: 'Start', titel: 'Start: Wenn der Magen saurer wird', bauen: bauSchritt0, check: 'zehner' },
+  { id: 'schritt1', kurz: '1', titel: 'Schritt 1: Teilchen wiegen', bauen: bauSchritt1, check: 'teilchen' },
+  { id: 'schritt2', kurz: '2', titel: 'Schritt 2: Die Abzähleinheit Mol', bauen: bauSchritt2, check: 'mol' },
+  { id: 'schritt3', kurz: '3', titel: 'Schritt 3: Die molare Masse', bauen: bauSchritt3, check: 'molmasse' },
+  { id: 'schritt4', kurz: '4', titel: 'Schritt 4: Konzentrationen', folgt: true },
+  { id: 'schritt5', kurz: '5', titel: 'Schritt 5: Neutralisation', folgt: true },
+  { id: 'schritt6', kurz: '6', titel: 'Schritt 6: Titration', folgt: true },
+  { id: 'schritt7', kurz: '7', titel: 'Schritt 7: Produkt', folgt: true },
+];
+function frei(i) {
+  if (LEHRER || i === 0) return true;
+  const vor = SCHRITTE[i - 1];
+  if (!vor || vor.folgt) return false;
+  const e = S.erg[vor.check];
+  return !!e && e.ampel !== 'rot';
+}
+let aktiv = 'schritt0';
+function leiste() {
+  const L = $('leiste'); L.innerHTML = '';
+  SCHRITTE.forEach((s, i) => {
+    const b = document.createElement('button'); b.textContent = s.kurz; b.title = s.titel;
+    if (s.id === aktiv) b.classList.add('aktiv');
+    const e = s.check && S.erg[s.check]; if (e) b.classList.add(e.ampel);
+    b.disabled = s.folgt || !frei(i);
+    b.onclick = () => { location.hash = s.id; };
+    L.appendChild(b);
+  });
+  const f = document.createElement('button'); f.className = 'formelknopf' + (aktiv === 'formeln' ? ' aktiv' : '');
+  f.textContent = 'Formelkarte'; f.onclick = () => { location.hash = 'formeln'; };
+  L.appendChild(f);
+}
+function zeigen() {
+  let h = location.hash.slice(1) || 'schritt0';
+  if (h === 'formeln') { aktiv = h; leiste(); bauFormelkarte(); window.scrollTo(0, 0); return; }
+  let i = SCHRITTE.findIndex(s => s.id === h);
+  if (i < 0) i = 0;
+  while (i > 0 && (SCHRITTE[i].folgt || !frei(i))) i--;
+  aktiv = SCHRITTE[i].id;
+  if (location.hash.slice(1) !== aktiv && location.hash) history.replaceState(null, '', '#' + aktiv);
+  leiste();
+  $('main').innerHTML = '';
+  SCHRITTE[i].bauen();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', zeigen);
+
+function karte(html, cls = '') { const d = document.createElement('section'); d.className = 'karte ' + cls; d.innerHTML = html; $('main').appendChild(d); return d; }
+function weiterNav(i) {
+  const n = SCHRITTE[i + 1];
+  const d = document.createElement('div'); d.className = 'nav';
+  const z = document.createElement('button'); z.className = 'btn'; z.textContent = '← zurück';
+  z.disabled = i === 0; z.onclick = () => { location.hash = SCHRITTE[i - 1].id; };
+  const w = document.createElement('button'); w.className = 'btn haupt';
+  if (n && !n.folgt) {
+    w.textContent = 'weiter zu ' + n.titel.split(':')[0] + ' →';
+    w.disabled = !frei(i + 1);
+    w.onclick = () => { location.hash = n.id; };
+  } else { w.textContent = 'Schritt 4 folgt bald'; w.disabled = true; }
+  d.append(z, w); $('main').appendChild(d);
+}
+
+/* ════════════════ Checkpoints ════════════════
+   Aufgaben: { html, pruefen() → { wert: 0..1, tipp } }; erzeugen() liefert neue Zahlen. */
+function checkpoint(schluessel, titel, erzeugen, hilfe, i) {
+  const box = karte('', 'check');
+  let aufgaben;
+  function neu() {
+    aufgaben = erzeugen();
+    box.innerHTML = `<span class="allein">Jetzt allein</span>
+      <h2>Checkpoint: ${titel}</h2>
+      <p class="klein">Löse die Aufgaben ohne Hilfe deines Partners. Nach „Prüfen“ siehst du, was richtig ist (✓) und was nicht (✗). Die Lösung selbst wird nicht verraten.</p>
+      <div id="cp_aufg"></div>
+      <div class="nav keindruck"><button class="btn haupt" id="cp_pruefen">Prüfen</button></div>
+      <div id="cp_erg"></div>`;
+    const a = box.querySelector('#cp_aufg');
+    aufgaben.forEach((t, k) => {
+      const d = document.createElement('div'); d.className = 'teil';
+      d.innerHTML = `<div class="frage"><b class="bu">${String.fromCharCode(97 + k)})</b>${t.html}</div><div class="rm"></div>`;
+      a.appendChild(d); t.el = d; if (t.nachBau) t.nachBau(d);
+    });
+    box.querySelector('#cp_pruefen').onclick = pruefen;
+  }
+  function pruefen() {
+    let summe = 0;
+    aufgaben.forEach(t => {
+      const r = t.pruefen(t.el); summe += r.wert;
+      const z = r.wert >= 0.999 ? ['ok', '✓'] : r.wert > 0 ? ['halb', '± teilweise'] : ['nein', '✗'];
+      t.el.querySelector('.rm').innerHTML = `<span class="zeichen ${z[0]}">${z[1]}</span>` + (r.wert < 0.999 && r.tipp ? `<div class="tipp">${r.tipp}</div>` : '');
+      t.wert = r.wert;
+    });
+    const wert = summe / aufgaben.length;
+    const ampel = wert >= 0.8 ? 'gruen' : wert >= 0.5 ? 'gelb' : 'rot';
+    const alt = S.erg[schluessel];
+    // Bestes Ergebnis zählt fürs Freischalten
+    if (!alt || wert >= alt.wert) S.erg[schluessel] = { wert, ampel, datum: Date.now(), teile: aufgaben.map(t => t.wert) };
+    sichern(); leiste();
+    const text = { gruen: 'Sicher! Du kannst weitergehen.', gelb: 'Teilweise sicher. Du kannst weitergehen, schau dir aber die Tipps an.', rot: 'Noch unsicher. Lies die Hilfe, dann bekommst du neue Aufgaben.' }[ampel];
+    const e = box.querySelector('#cp_erg');
+    e.innerHTML = `<div class="ergebnis"><span class="ampel ${ampel}"></span>${Math.round(wert * 100)} % · ${text}</div>
+      ${ampel !== 'gruen' ? `<div class="hinweis"><b>Hilfe:</b> ${hilfe}</div>` : ''}
+      <div class="nav keindruck">
+        <button class="btn" id="cp_neu">Neue Aufgaben</button>
+        <button class="btn" id="cp_karte">Checkpoint-Karte fürs Portfolio</button>
+      </div>
+      <div id="cp_kbox" hidden>
+        <div class="zeile">Name: <input type="text" class="name" id="cp_name" value="${S.name.replace(/"/g, '&quot;')}"></div>
+        <button class="btn haupt" id="cp_kmachen">Karte erzeugen</button>
+        <img class="kartenBild" id="cp_bild" alt="Checkpoint-Karte" hidden>
+        <p class="klein" id="cp_ktipp" hidden>Bild antippen und halten → „In Fotos sichern“ oder „Teilen“ → OneNote. Oder:
+          <a class="btn haupt" id="cp_lade" style="display:inline-flex;align-items:center;text-decoration:none" download="Checkpoint.png">Bild speichern</a></p>
+      </div>`;
+    box.querySelector('#cp_pruefen').disabled = true;
+    aufgaben.forEach(t => t.el.querySelectorAll('input,button.opt').forEach(x => x.disabled = true));
+    box.querySelector('#cp_neu').onclick = () => { neu(); box.scrollIntoView({ behavior: 'smooth' }); };
+    box.querySelector('#cp_karte').onclick = () => { box.querySelector('#cp_kbox').hidden = false; };
+    box.querySelector('#cp_kmachen').onclick = () => {
+      const n = box.querySelector('#cp_name').value.trim(); if (!n) { box.querySelector('#cp_name').focus(); return; }
+      S.name = n; sichern();
+      const url = karteBild(SCHRITTE[i].titel, n, wert, ampel, aufgaben.map(t => t.wert));
+      const img = box.querySelector('#cp_bild'); img.src = url; img.hidden = false;
+      const l = box.querySelector('#cp_lade'); l.href = url; l.download = `Checkpoint_${SCHRITTE[i].id}_${n.replace(/[^\wÄÖÜäöüß]+/g, '_')}.png`;
+      box.querySelector('#cp_ktipp').hidden = false;
+    };
+    // Weiter-Knopf aktualisieren
+    const w = document.querySelector('main > .nav .btn.haupt');
+    if (w && SCHRITTE[i + 1] && !SCHRITTE[i + 1].folgt) w.disabled = !frei(i + 1);
+    e.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  neu();
+}
+
+function karteBild(titel, name, wert, ampel, teile) {
+  const W = 900, H = 330, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), F = 'system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif';
+  const farbe = { gruen: '#2e7d32', gelb: '#e0a800', rot: '#c62828' };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#2d5a3d'; x.fillRect(0, 0, W, 12);
+  x.strokeStyle = '#2d5a3d'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+  x.fillStyle = '#6b6960'; x.font = `400 20px ${F}`; x.fillText('Mol & Co · Checkpoint', 40, 54);
+  x.fillStyle = '#1a1a18'; x.font = `700 32px ${F}`; x.fillText(titel, 40, 96);
+  const d = new Date(), datum = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  x.fillStyle = '#6b6960'; x.font = `400 18px ${F}`; x.fillText('Name', 40, 140); x.fillText('Datum', 640, 140);
+  x.fillStyle = '#1a1a18'; x.font = `700 26px ${F}`; x.fillText(name.slice(0, 34), 40, 172); x.fillText(datum, 640, 172);
+  x.fillStyle = farbe[ampel]; x.beginPath(); x.arc(64, 236, 22, 0, 2 * Math.PI); x.fill();
+  x.fillStyle = '#1a1a18'; x.font = `700 28px ${F}`; x.fillText(Math.round(wert * 100) + ' %', 100, 246);
+  x.font = `400 20px ${F}`;
+  teile.forEach((w, k) => {
+    const cx = 300 + k * 110;
+    x.fillStyle = w >= 0.999 ? farbe.gruen : w > 0 ? farbe.gelb : farbe.rot;
+    x.fillText(String.fromCharCode(97 + k) + ') ' + (w >= 0.999 ? '✓' : w > 0 ? '±' : '✗'), cx, 246);
+  });
+  x.fillStyle = '#6b6960'; x.font = `400 15px ${F}`;
+  x.fillText('Allein gelöst. Grün ab 80 %, Gelb ab 50 %. Selbstkontrolle, keine Note.', 40, H - 26);
+  return c.toDataURL('image/png');
+}
+
+/* ════════════════ Bausteine ════════════════ */
+
+/* Auswahl (eine Option) */
+function auswahlHTML(name, optionen) {
+  return `<div class="wahl" data-wahl="${name}">` + optionen.map((o, k) =>
+    `<button class="opt" data-k="${k}" aria-pressed="false">${o}</button>`).join('') + '</div>';
+}
+function auswahlAktiv(root) {
+  root.querySelectorAll('[data-wahl]').forEach(w => w.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    w.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true');
+  }));
+}
+function gewaehlt(root, name) {
+  const b = root.querySelector(`[data-wahl="${name}"] .opt[aria-pressed=true]`); return b ? +b.dataset.k : -1;
+}
+
+/* Umstell-Trainer: Gleichung Links = Rechts, jede Seite als Bruch aus Variablen.
+   Aktionen: beide Seiten · X oder : X, Seiten tauschen. Ziel: gesuchte Größe allein auf einer Seite. */
+const VAR = { n: '<i>n</i>', N: '<i>N</i>', NA: '<i>N</i><sub>A</sub>', m: '<i>m</i>', M: '<i>M</i>', c: '<i>c</i>', V: '<i>V</i>', mT: '<i>m</i>(Teilchen)' };
+function seiteHTML(s) {
+  const z = s.z.length ? s.z.map(v => VAR[v]).join(' · ') : '1';
+  return s.n.length ? `<span class="bruch"><span>${z}</span><span>${s.n.map(v => VAR[v]).join(' · ')}</span></span>` : z;
+}
+function kuerzen(s) {
+  const z = s.z.slice(), n = [];
+  s.n.forEach(v => { const k = z.indexOf(v); if (k >= 0) z.splice(k, 1); else n.push(v); });
+  return { z, n };
+}
+function umstellTrainer(root, start, ziel, vars, fertig) {
+  let L = { z: start[0].slice(), n: [] }, R = { z: start[1].slice(), n: [] }, schritte = 0, geschafft = false;
+  root.innerHTML = `<div class="gleichung"></div><div class="verlauf"></div>
+    <div class="aktionen">${vars.map(v => `<button class="btn" data-op="mal" data-v="${v}">· ${VAR[v]}</button>`).join('')}</div>
+    <div class="aktionen">${vars.map(v => `<button class="btn" data-op="durch" data-v="${v}">: ${VAR[v]}</button>`).join('')}</div>
+    <div class="aktionen"><button class="btn" data-op="tausch">Seiten tauschen</button><button class="btn" data-op="neu">von vorn</button></div>
+    <div class="anzeige" style="text-align:center"></div>`;
+  const G = root.querySelector('.gleichung'), V = root.querySelector('.verlauf'), A = root.querySelector('.anzeige');
+  function zeichnen() { G.innerHTML = `${seiteHTML(L)} <span>=</span> ${seiteHTML(R)}`; }
+  function allein(s) { return s.z.length === 1 && s.z[0] === ziel && s.n.length === 0; }
+  function enthaelt(s) { return s.z.includes(ziel) || s.n.includes(ziel); }
+  function pruefe() {
+    if ((allein(L) && !enthaelt(R)) || (allein(R) && !enthaelt(L))) {
+      if (allein(R)) { A.innerHTML = 'Fast: Die gesuchte Größe steht allein, aber rechts. Tausche die Seiten.'; return; }
+      A.innerHTML = `<span class="zeichen ok">✓ Geschafft</span> in ${schritte} Schritt${schritte === 1 ? '' : 'en'}.`;
+      if (!geschafft) { geschafft = true; if (fertig) fertig(); }
+    } else A.innerHTML = '';
+  }
+  root.querySelectorAll('[data-op]').forEach(b => b.onclick = () => {
+    const op = b.dataset.op, v = b.dataset.v;
+    if (op === 'neu') { L = { z: start[0].slice(), n: [] }; R = { z: start[1].slice(), n: [] }; schritte = 0; V.textContent = ''; zeichnen(); A.innerHTML = ''; return; }
+    if (op === 'tausch') { [L, R] = [R, L]; V.innerHTML = 'Seiten getauscht'; }
+    if (op === 'mal') { L = kuerzen({ z: [...L.z, v], n: L.n }); R = kuerzen({ z: [...R.z, v], n: R.n }); V.innerHTML = `beide Seiten · ${VAR[v]}`; }
+    if (op === 'durch') { L = kuerzen({ z: L.z, n: [...L.n, v] }); R = kuerzen({ z: R.z, n: [...R.n, v] }); V.innerHTML = `beide Seiten : ${VAR[v]}`; }
+    schritte++; zeichnen(); pruefe();
+  });
+  zeichnen();
+  return { geschafft: () => geschafft };
+}
+
+/* Herleitungs-Baustein: Schritte mit Auswahl, jeder Schritt wird geprüft, dann geht der nächste auf. */
+function herleitung(root, schritte, fertig) {
+  root.innerHTML = '';
+  schritte.forEach((s, k) => {
+    const d = document.createElement('div'); d.className = 'teil'; d.hidden = k > 0;
+    d.innerHTML = `<div class="frage"><b class="bu">Schritt ${k + 1}</b> ${s.frage}</div>` +
+      (s.optionen ? s.optionen.map((o, j) => `<button class="opt block" data-j="${j}" aria-pressed="false">${o}</button>`).join('') : s.eingabe) +
+      `<div class="nav"><button class="btn haupt">Prüfen</button></div><div class="rm"></div>`;
+    root.appendChild(d);
+    let wahl = -1;
+    d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      d.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); wahl = +b.dataset.j;
+    });
+    d.querySelector('.btn.haupt').onclick = () => {
+      const ok = s.optionen ? wahl === s.richtig : s.pruefen(d);
+      const rm = d.querySelector('.rm');
+      if (ok) {
+        rm.innerHTML = `<span class="zeichen ok">✓</span>${s.danach ? `<div class="hinweis">${s.danach}</div>` : ''}`;
+        d.querySelectorAll('button,input').forEach(x => x.disabled = true);
+        const n = root.children[k + 1]; if (n) { n.hidden = false; } else if (fertig) fertig();
+      } else rm.innerHTML = `<span class="zeichen nein">✗</span>${s.tipp ? `<div class="tipp">${s.tipp}</div>` : ''}`;
+    };
+  });
+}
+
+/* Diagramm: Ursprungsgerade mit Punkten, optional Steigungsdreieck */
+function diagramm(svg, { xmax, ymax, xlab, ylab, punkte, linie, dreieck, xticks, yticks, yfmt }) {
+  const W = 560, H = 360, l = 92, r = 20, o = 20, u = 56;
+  const X = v => l + v / xmax * (W - l - r), Y = v => H - u - v / ymax * (H - o - u);
+  let h = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
+  xticks.forEach(t => { h += `<line x1="${X(t)}" y1="${Y(0)}" x2="${X(t)}" y2="${Y(ymax)}" stroke="#eee"/><text x="${X(t)}" y="${H - u + 22}" text-anchor="middle" font-size="15">${komma(t)}</text>`; });
+  yticks.forEach(t => { h += `<line x1="${X(0)}" y1="${Y(t)}" x2="${X(xmax)}" y2="${Y(t)}" stroke="#eee"/><text x="${l - 8}" y="${Y(t) + 5}" text-anchor="end" font-size="15">${yfmt ? yfmt(t) : komma(t)}</text>`; });
+  h += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(0)}" stroke="#1a1a18" stroke-width="2"/>`;
+  h += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(ymax)}" stroke="#1a1a18" stroke-width="2"/>`;
+  h += `<text x="${(l + W - r) / 2}" y="${H - 12}" text-anchor="middle" font-size="16">${xlab}</text>`;
+  h += `<text transform="translate(20 ${(o + H - u) / 2}) rotate(-90)" text-anchor="middle" font-size="16">${ylab}</text>`;
+  if (linie) h += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(linie * xmax)}" stroke="#2d5a3d" stroke-width="2.5"/>`;
+  if (dreieck) {
+    const [x1, x2] = dreieck, y1 = linie * x1, y2 = linie * x2;
+    h += `<path d="M${X(x1)} ${Y(y1)} H${X(x2)} V${Y(y2)}" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="6 4"/>`;
+    h += `<text x="${(X(x1) + X(x2)) / 2}" y="${Y(y1) + 20}" text-anchor="middle" font-size="15" fill="#c62828">Δx</text>`;
+    h += `<text x="${X(x2) + 8}" y="${(Y(y1) + Y(y2)) / 2}" font-size="15" fill="#c62828">Δy</text>`;
+  }
+  (punkte || []).forEach(([px, py]) => { h += `<circle cx="${X(px)}" cy="${Y(py)}" r="7" fill="#2d5a3d" stroke="#fff" stroke-width="2"/>`; });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
+}
+
+/* ════════════════ Schritt 0: Start ════════════════ */
+function bauSchritt0() {
+  karte(`<h2>Wenn der Magen saurer wird</h2>
+    <p>Nach einem fetten Essen brennt es hinter dem Brustbein: <b>Sodbrennen</b>. Magensaft enthält Salzsäure. Gelangt er in die Speiseröhre, reizen die Oxonium-Ionen die Schleimhaut.</p>
+    <p>Gegen Sodbrennen gibt es Mittel aus der Apotheke, sogenannte <b>Antazida</b> (griech. <i>anti</i> = gegen, lat. <i>acidus</i> = sauer). Ihre Wirkstoffe reagieren mit der Säure.</p>
+    <div class="merke"><div class="titel">Leitfrage</div>Wie viel Magensäure schafft eine Tablette, und stimmt, was auf der Packung steht?</div>
+    <p>Um das zu beantworten, musst du <b>Teilchen zählen</b>: Wie viele Teilchen des Wirkstoffs stecken in einer Tablette, und mit wie vielen Säureteilchen reagieren sie? Teilchen kann man aber weder sehen noch einzeln abzählen. In diesem Lernpfad lernst du, wie Chemikerinnen und Chemiker sie trotzdem zählen: mit der <b>Stoffmenge</b> und ein paar Formeln.</p>
+    <div class="portfolio"><b>Für dein Portfolio:</b> Lege in OneNote einen Abschnitt „Mol &amp; Co“ an. Notiere die Leitfrage und deinen Wirkstoff.</div>`);
+
+  const w = karte(`<h3>Euer Wirkstoff</h3>
+    <p>Deine Lehrkraft teilt jeder Zweiergruppe einen Wirkstoff zu. Wähle ihn hier aus. Mit ihm rechnest du in den nächsten Schritten.</p>
+    <div class="wahl" id="wirkWahl">${Object.keys(WIRKSTOFFE).map(k =>
+      `<button class="opt" data-k="${k}" aria-pressed="${S.wirkstoff === k}">${STOFFE[k].name} (${stoffF(k)})</button>`).join('')}</div>
+    <p class="klein" id="wirkText"></p>`);
+  function wText() { $('wirkText').innerHTML = S.wirkstoff ? `Beispiel aus der Apotheke: ${WIRKSTOFFE[S.wirkstoff].text}.` : ''; }
+  w.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    w.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true');
+    S.wirkstoff = b.dataset.k; sichern(); wText();
+  });
+  wText();
+
+  karte(`<h3>Vorher: Sehr große und sehr kleine Zahlen</h3>
+    <p>Atome sind winzig. Ein Gold-Atom hat die Masse 0,000 000 000 000 000 000 000 327 g. Solche Zahlen schreibt man in der <b>Zehnerpotenz-Schreibweise</b>:</p>
+    <p class="fz f">0,000 000 000 000 000 000 000 327 g = 3,27 · 10<sup>−22</sup> g</p>
+    <ul class="text">
+      <li>Vor dem Malpunkt steht eine Zahl zwischen 1 und 10 (hier 3,27).</li>
+      <li>Die Hochzahl sagt, um wie viele Stellen das Komma verschoben ist. Negativ: Die Zahl ist kleiner als 1.</li>
+      <li>Beim Multiplizieren werden die Zahlen vorn multipliziert und die Hochzahlen <b>addiert</b>: (2 · 10<sup>3</sup>) · (3 · 10<sup>5</sup>) = 6 · 10<sup>8</sup>.</li>
+      <li>Taschenrechner: Taste <b>×10<sup>x</sup></b> oder <b>EE</b> bzw. <b>EXP</b>. Für 3,27 · 10<sup>−22</sup> tippst du 3,27 ×10<sup>x</sup> (−) 22.</li>
+    </ul>`);
+
+  checkpoint('zehner', 'Zehnerpotenzen', erzeugeZehner,
+    'Lies den Kasten „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am Taschenrechner, ob du die Zehnerpotenz mit der Taste ×10<sup>x</sup> eingibst.', 0);
+  weiterNav(0);
+}
+function erzeugeZehner() {
+  const a = [];
+  // a) kleine Zahl umschreiben
+  const m1 = wahlZufall([3.27, 1.66, 2.99, 5.31, 4.65]), e1 = -wahlZufall([20, 21, 22, 23, 24]);
+  const lang = '0,' + '0'.repeat(-e1 - 1) + String(m1).replace('.', '');
+  const lgrp = lang.replace(/^0,(\d+)$/, (s, d) => '0,' + d.replace(/(\d{3})(?=\d)/g, '$1 '));
+  a.push({ html: `Schreibe in Zehnerpotenz-Schreibweise: <span class="f">${lgrp} g</span><div class="zeile">${zpFeld('z_a')} g</div>`,
+    pruefen: () => { const r = zpWert('z_a'); return { wert: nahe(r.wert, m1 * 10 ** e1, 0.005) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Zähle, um wie viele Stellen das Komma nach rechts wandern muss, bis eine Zahl zwischen 1 und 10 entsteht.' }; } });
+  // b) große Zahl umschreiben
+  const m2 = wahlZufall([6.02, 1.2, 3.01, 2.5]), e2 = wahlZufall([21, 22, 23]);
+  const gross = String(Math.round(m2 * 100)) + '0'.repeat(e2 - 2);
+  a.push({ html: `Schreibe in Zehnerpotenz-Schreibweise: <span class="f">${gross.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}</span><div class="zeile">${zpFeld('z_b')}</div>`,
+    pruefen: () => { const r = zpWert('z_b'); return { wert: nahe(r.wert, m2 * 10 ** e2, 0.005) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Wie viele Stellen stehen hinter der ersten Ziffer?' }; } });
+  // c) multiplizieren
+  const k = wahlZufall([2, 3, 4, 5]);
+  a.push({ html: `Berechne: <span class="f">${k} · 6,02 · 10<sup>23</sup></span><div class="zeile">= ${zpFeld('z_c')}</div>`,
+    pruefen: () => { const r = zpWert('z_c'); return { wert: nahe(r.wert, k * 6.02e23, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Multipliziere nur die Zahl vor dem Malpunkt. Ist das Ergebnis größer als 10, verschiebe das Komma und erhöhe die Hochzahl um 1.' }; } });
+  // d) Produkt zweier Zehnerpotenzen
+  const am = wahlZufall([12, 16, 23, 40.1, 58.7]);
+  const soll = am * 1.66e-24;
+  a.push({ html: `Berechne mit dem Taschenrechner: <span class="f">${komma(am)} · 1,66 · 10<sup>−24</sup></span><div class="zeile">≈ ${zpFeld('z_d')}</div><p class="klein">Runde auf drei Ziffern.</p>`,
+    pruefen: () => { const r = zpWert('z_d'); return { wert: nahe(r.wert, soll, 0.01) ? (r.norm ? 1 : 0.5) : 0, tipp: 'Gib 1,66 · 10<sup>−24</sup> mit der Taste ×10<sup>x</sup> ein, nicht mit „· 10 ^“.' }; } });
+  return a;
+}
+
+/* ════════════════ Schritt 1: Teilchen wiegen ════════════════ */
+function bauSchritt1() {
+  karte(`<h2>Schritt 1: Teilchen wiegen</h2>
+    <p>Ein Gold-Atom hat die Masse 3,27 · 10<sup>−22</sup> g. Mit so kleinen Zahlen in Gramm zu rechnen ist umständlich. Deshalb gibt es für Atome eine eigene Masseneinheit, die <b>atomare Masseneinheit u</b> (von engl. <i>unit</i>).</p>
+    <div class="merke"><div class="titel">Die atomare Masseneinheit</div>
+      1 u ist ein Zwölftel der Masse eines Kohlenstoff-Atoms <sup>12</sup>C.<br>
+      <span class="f">1 u = 1,66 · 10<sup>−24</sup> g</span></div>
+    <p>Ein Wasserstoff-Atom hat etwa die Masse 1 u, ein Kohlenstoff-Atom 12 u, ein Gold-Atom 197 u. Die <b>Atommasse</b> jedes Elements steht im Periodensystem. Dort ist sie meist als Mittelwert angegeben, weil es von vielen Elementen Atome mit unterschiedlicher Neutronenzahl gibt (Isotope).</p>
+    <p>Zum Umrechnen in Gramm multiplizierst du mit 1,66 · 10<sup>−24</sup> g/u. Die Einheit u kürzt sich dabei:</p>
+    <p class="fz f"><i>m</i>(Au-Atom) = 197 u · 1,66 · 10<sup>−24</sup> <span class="bruch"><span>g</span><span>u</span></span> ≈ 3,27 · 10<sup>−22</sup> g</p>`);
+
+  karte(`<h3>Moleküle und Formeleinheiten</h3>
+    <p>Bei einer chemischen Reaktion bleiben alle Atome erhalten, sie werden nur neu verbunden. Deshalb erhältst du die Masse eines Teilchens, indem du die Atommassen aller beteiligten Atome addierst:</p>
+    <p class="fz f"><i>m</i>(CO<sub>2</sub>-Molekül) = 1 · 12,0 u + 2 · 16,0 u = 44,0 u</p>
+    <p>Das klappt auch bei Salzen. Salze bestehen aber <b>nicht aus Molekülen</b>, sondern aus Ionen in einem Gitter (Klasse 9). Bei ihnen rechnest du die Masse einer <b>Formeleinheit</b>: der kleinsten Einheit, die die Verhältnisformel angibt. Bei Calciumcarbonat CaCO<sub>3</sub> ist das ein Ca<sup>2+</sup>-Ion und ein CO<sub>3</sub><sup>2−</sup>-Ion.</p>
+    <p class="fz f"><i>m</i>(CaCO<sub>3</sub>) = 40,1 u + 12,0 u + 3 · 16,0 u = 100,1 u</p>
+    <div class="merke"><div class="titel">Merke</div>Teilchenmasse = Summe der Atommassen. Bei Molekülverbindungen ist das Teilchen ein Molekül, bei Salzen eine Formeleinheit.</div>
+    <p class="klein">Didaktische Reduktion: Die Masse der Elektronen, die bei der Ionenbildung abgegeben oder aufgenommen werden, ist so klein, dass sie hier keine Rolle spielt.</p>`);
+
+  const w = karte(`<h3>Teilchenwaage</h3>
+    <p>Wähle ein Teilchen. Tippe dann im Periodensystem-Ausschnitt so lange auf Atome, bis alle Atome des Teilchens auf der Waage liegen. Ein Atom auf der Waage antippen nimmt es wieder herunter.</p>
+    <div class="wahl" id="tw_ziel">${['H2O', 'CO2', 'HCl', 'NH3', 'CaCO3', 'MgOH2', 'NaHCO3'].map(k => `<button class="opt" data-k="${k}" aria-pressed="false">${stoffF(k)}</button>`).join('')}</div>
+    <div class="pse" id="tw_pse">${['H', 'C', 'N', 'O', 'Na', 'Mg', 'S', 'Cl', 'Ca'].map(e => `<button data-e="${e}"><b>${e}</b><span>${komma(AM[e], 1)} u</span></button>`).join('')}</div>
+    <div class="waage" id="tw_waage"></div>
+    <div class="anzeige" id="tw_anz">Masse auf der Waage: 0 u</div>
+    <div class="anzeige" id="tw_rm"></div>`);
+  let ziel = null, auf = [];
+  function twZeichnen() {
+    const W = $('tw_waage'); W.innerHTML = '';
+    auf.forEach((e, k) => { const s = document.createElement('button'); s.className = 'atom'; s.textContent = e; s.style.background = FARBE[e]; s.style.color = ['C', 'N', 'Na', 'Mg'].includes(e) ? '#fff' : '#111';
+      s.onclick = () => { auf.splice(k, 1); twZeichnen(); }; W.appendChild(s); });
+    const sum = Math.round(auf.reduce((s, e) => s + AM[e], 0) * 10) / 10;
+    $('tw_anz').innerHTML = `Masse auf der Waage: <b>${komma(sum, 1)} u</b>`;
+    if (!ziel) { $('tw_rm').innerHTML = 'Wähle oben ein Teilchen.'; return; }
+    const z = {}; auf.forEach(e => z[e] = (z[e] || 0) + 1);
+    const soll = STOFFE[ziel].zus, ok = Object.keys({ ...z, ...soll }).every(e => (z[e] || 0) === (soll[e] || 0));
+    $('tw_rm').innerHTML = ok ? `<span class="zeichen ok">✓</span> Das ist ${STOFFE[ziel].art === 'm' ? 'ein Molekül' : 'eine Formeleinheit'} ${stoffF(ziel)}: <b>${komma(masse(ziel), 1)} u</b>` : '';
+  }
+  w.querySelectorAll('#tw_ziel .opt').forEach(b => b.onclick = () => {
+    w.querySelectorAll('#tw_ziel .opt').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true');
+    ziel = b.dataset.k; auf = []; twZeichnen();
+  });
+  w.querySelectorAll('#tw_pse button').forEach(b => b.onclick = () => { if (auf.length < 12) { auf.push(b.dataset.e); twZeichnen(); } });
+  twZeichnen();
+
+  karte(`<div class="portfolio"><b>Für dein Portfolio:</b> Beginne dein <b>Glossar</b> mit den Begriffen <i>atomare Masseneinheit</i>, <i>Atommasse</i>, <i>Molekülmasse</i> und <i>Formeleinheit</i>. Berechne die Teilchenmasse deines Wirkstoffs mit Rechenweg.</div>`);
+
+  checkpoint('teilchen', 'Teilchen wiegen', erzeugeTeilchen,
+    'Schau dir die Kästen „Die atomare Masseneinheit“ und „Moleküle und Formeleinheiten“ noch einmal an und probiere die Teilchenwaage aus. Achte auf die kleinen Zahlen in der Formel: Mg(OH)<sub>2</sub> enthält zwei O-Atome und zwei H-Atome.', 1);
+  weiterNav(1);
+}
+function erzeugeTeilchen() {
+  const a = [];
+  const k1 = wahlZufall(['H2O', 'NH3', 'HCl', 'H2SO4', 'NaOH', 'MgCl2']);
+  a.push({ html: `Berechne die Teilchenmasse von ${STOFFE[k1].name} ${stoffF(k1)}. Nutze die Atommassen: ${Object.keys(STOFFE[k1].zus).map(e => `${e} ${komma(AM[e], 1)} u`).join(', ')}.<div class="zeile"><span class="f"><i>m</i> =</span> <input type="text" inputmode="decimal" id="t_a"> u</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('t_a').value), masse(k1), 0, 0.15) ? 1 : 0, tipp: 'Zähle jedes Atom: Die kleine Zahl gilt für das Atom (oder die Klammer) direkt davor.' }) });
+  const e2 = wahlZufall(['C', 'O', 'Na', 'Ca', 'Ni']);
+  a.push({ html: `Ein ${ELEMENTNAME[e2]}-Atom hat die Masse ${komma(AM[e2], 1)} u. Berechne seine Masse in Gramm.<div class="zeile"><span class="f"><i>m</i> ≈</span> ${zpFeld('t_b')} g</div>`,
+    pruefen: () => { const r = zpWert('t_b'); return { wert: nahe(r.wert, AM[e2] * U, 0.012) ? 1 : 0, tipp: 'Multipliziere mit 1,66 · 10<sup>−24</sup> g/u.' }; } });
+  const ks = mischen(['H2O', 'CaCO3', 'CO2', 'NaCl', 'MgOH2', 'HCl', 'NH3', 'NaHCO3']).slice(0, 4);
+  a.push({ html: `Molekül oder Formeleinheit? Ordne zu.` + ks.map((k, j) => `<div class="zeile"><span style="min-width:150px">${stoffF(k)}</span>${auswahlHTML('art' + j, ['Molekül', 'Formeleinheit'])}</div>`).join(''),
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => { let r = 0; ks.forEach((k, j) => { if (gewaehlt(d, 'art' + j) === (STOFFE[k].art === 'm' ? 0 : 1)) r++; });
+      return { wert: r / ks.length, tipp: 'Salze sind aus Metall- und Nichtmetall-Ionen aufgebaut. Moleküle bestehen nur aus Nichtmetall-Atomen.' }; } });
+  const kw = S.wirkstoff || 'CaCO3';
+  a.push({ html: `Berechne die Teilchenmasse ${S.wirkstoff ? 'deines Wirkstoffs' : 'von'} ${STOFFE[kw].name} ${stoffF(kw)}. Atommassen: ${Object.keys(STOFFE[kw].zus).map(e => `${e} ${komma(AM[e], 1)} u`).join(', ')}.<div class="zeile"><span class="f"><i>m</i> =</span> <input type="text" inputmode="decimal" id="t_d"> u</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('t_d').value), masse(kw), 0, 0.15) ? 1 : 0, tipp: 'Schreibe zuerst auf, wie viele Atome jedes Elements in der Formel stecken.' }) });
+  return a;
+}
+
+/* ════════════════ Schritt 2: Mol ════════════════ */
+function bauSchritt2() {
+  karte(`<h2>Schritt 2: Die Abzähleinheit Mol</h2>
+    <p>In einem Gramm Nickel stecken etwa 1,03 · 10<sup>22</sup> Nickel-Atome, also rund zehn Trilliarden. Niemand kann so viele Teilchen einzeln zählen. Man zählt sie deshalb in Paketen, so wie im Alltag:</p>
+    <table class="tab"><tr><th>Abzähleinheit</th><th>enthält</th><th>Beispiel</th></tr>
+      <tr><td class="l">1 Paar</td><td>2 Stück</td><td class="l">ein Paar Schuhe</td></tr>
+      <tr><td class="l">1 Dutzend</td><td>12 Stück</td><td class="l">ein Dutzend Eier</td></tr>
+      <tr><td class="l">1 Mol</td><td>6,02 · 10<sup>23</sup> Stück</td><td class="l">ein Mol Nickel-Atome</td></tr></table>
+    <p>Ein Paar oder ein Dutzend Atome wäre für das Labor viel zu wenig: Ein Dutzend Nickel-Atome hat die Masse 12 · 58,7 u · 1,66 · 10<sup>−24</sup> g/u ≈ 1,17 · 10<sup>−21</sup> g. Ein <b>Mol</b> Nickel-Atome dagegen hat die Masse von etwa 58,7 g, eine Portion, die man gut abwiegen kann.</p>
+    <div class="merke"><div class="titel">Stoffmenge und Teilchenzahl</div>
+      Die <b>Teilchenzahl <span class="f"><i>N</i></span></b> gibt an, wie viele Teilchen in einer Stoffportion stecken. Sie hat keine Einheit.<br>
+      Die <b>Stoffmenge <span class="f"><i>n</i></span></b> gibt an, wie viele Mol Teilchen es sind. Ihre Einheit ist <b>mol</b>.<br>
+      Ein Mol <b>enthält</b> 6,02 · 10<sup>23</sup> Teilchen. Diese Zahl pro Mol heißt <b>Avogadro-Konstante</b>:
+      <p class="fz f"><i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> <span class="bruch"><span>1</span><span>mol</span></span> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup></p></div>
+    <p class="klein">Seit 2019 ist das Mol über diesen Zahlenwert festgelegt (genau 6,022 140 76 · 10<sup>23</sup> Teilchen). Wir rechnen mit 6,02 · 10<sup>23</sup>.</p>`);
+
+  const d = karte(`<h3>Wie hängen <span class="f"><i>N</i></span> und <span class="f"><i>n</i></span> zusammen?</h3>
+    <p>Ergänze die Tabelle. Die Punkte erscheinen dann im Diagramm.</p>
+    <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th><th>Teilchenzahl <span class="f"><i>N</i></span></th></tr>
+      ${[1, 2, 3].map(v => `<tr><td>${v} mol</td><td>${zpFeld('nN' + v)}</td></tr>`).join('')}</table>
+    <div class="nav"><button class="btn haupt" id="nN_pr">Eintragen</button></div>
+    <div class="anzeige" id="nN_rm"></div>
+    <svg class="diagramm" id="nN_dia"></svg>
+    <div id="nN_steig" hidden>
+      <p>Die Punkte liegen auf einer Geraden durch den Ursprung: <span class="f"><i>N</i></span> ist <b>proportional</b> zu <span class="f"><i>n</i></span>. Bestimme die Steigung mit dem Steigungsdreieck von <span class="f"><i>n</i></span> = 1 mol bis <span class="f"><i>n</i></span> = 3 mol.</p>
+      <div class="zeile">Steigung = <span class="f">Δ<i>N</i> : Δ<i>n</i></span> = ${zpFeld('nN_s')} ${auswahlHTML('nN_e', ['mol', 'mol<sup>−1</sup>', 'g/mol', 'keine Einheit'])}</div>
+      <div class="nav"><button class="btn haupt" id="nN_spr">Prüfen</button></div>
+      <div class="anzeige" id="nN_srm"></div>
+    </div>`);
+  const dia = $('nN_dia');
+  const opt = { xmax: 3.5, ymax: 2.2e24, xlab: 'Stoffmenge n in mol', ylab: 'Teilchenzahl N', xticks: [0, 1, 2, 3], yticks: [0, 5e23, 1e24, 1.5e24, 2e24],
+    yfmt: t => t === 0 ? '0' : (t / 1e24).toLocaleString('de-DE') + '·10²⁴' };
+  diagramm(dia, opt);
+  $('nN_pr').onclick = () => {
+    const pk = []; let alle = true;
+    [1, 2, 3].forEach(v => { const r = zpWert('nN' + v); if (nahe(r.wert, v * NA, 0.01)) pk.push([v, v * NA]); else alle = false; });
+    diagramm(dia, { ...opt, punkte: pk, linie: alle ? NA : 0, dreieck: alle ? [1, 3] : null });
+    $('nN_rm').innerHTML = alle ? '<span class="zeichen ok">✓</span> Alle Werte stimmen.' : `<span class="zeichen nein">✗</span> ${3 - pk.length} Wert(e) stimmen noch nicht. Tipp: <span class="f"><i>N</i> = Anzahl Mol · 6,02 · 10<sup>23</sup></span>.`;
+    $('nN_steig').hidden = !alle;
+  };
+  auswahlAktiv(d);
+  $('nN_spr').onclick = () => {
+    const r = zpWert('nN_s'), e = gewaehlt(d, 'nN_e');
+    const okW = nahe(r.wert, NA, 0.01), okE = e === 1;
+    $('nN_srm').innerHTML = okW && okE ? `<span class="zeichen ok">✓</span> Die Steigung ist die Avogadro-Konstante <span class="f"><i>N</i><sub>A</sub></span>. Die Einheit mol<sup>−1</sup> entsteht, weil du eine Zahl durch mol teilst.` :
+      `<span class="zeichen nein">✗</span> ${okW ? '' : 'Der Zahlenwert stimmt noch nicht: Teile Δ<i>N</i> durch Δ<i>n</i>. '}${okE ? '' : 'Die Einheit stimmt noch nicht: Was kommt heraus, wenn du eine Zahl ohne Einheit durch mol teilst?'}`;
+    if (okW && okE) formelFrei('N');
+  };
+
+  karte(`<div class="merke"><div class="titel">Formel 1</div>
+      <p class="fz f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></p>
+      Teilchenzahl = Stoffmenge · Avogadro-Konstante. Die Avogadro-Konstante ist die Steigung der Geraden.</div>
+    <h3>Formel umstellen</h3>
+    <p>Oft kennst du die Teilchenzahl und suchst die Stoffmenge. Stelle die Formel nach <span class="f"><i>n</i></span> um: Wähle, was du auf <b>beiden</b> Seiten tust.</p>
+    <div id="um1"></div>`);
+  umstellTrainer($('um1'), [['N'], ['n', 'NA']], 'n', ['n', 'N', 'NA'], () => formelFrei('N'));
+
+  karte(`<div class="portfolio"><b>Für dein Portfolio:</b> Ergänze im Glossar <i>Teilchenzahl</i>, <i>Stoffmenge</i>, <i>Mol</i> und <i>Avogadro-Konstante</i>. Erkläre in einem Satz den Unterschied zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span>. Übertrage Formel 1 in deine Formelkarte.</div>`);
+
+  checkpoint('mol', 'Die Abzähleinheit Mol', erzeugeMol,
+    'Lies den Kasten „Stoffmenge und Teilchenzahl“ noch einmal. Die Stoffmenge hat die Einheit mol, die Teilchenzahl hat keine Einheit. Wenn du <span class="f"><i>n</i></span> suchst, teilst du die Teilchenzahl durch <span class="f"><i>N</i><sub>A</sub></span>. Probiere den Umstell-Trainer noch einmal.', 2);
+  weiterNav(2);
+}
+function erzeugeMol() {
+  const a = [];
+  const n1 = wahlZufall([0.25, 0.5, 1.5, 2.5, 4]), k1 = wahlZufall(['H2O', 'CO2', 'NH3']);
+  a.push({ html: `Wie viele Moleküle stecken in ${komma(n1)} mol ${STOFFE[k1].name}?<div class="zeile"><span class="f"><i>N</i> =</span> ${zpFeld('m_a')}</div>`,
+    pruefen: () => { const r = zpWert('m_a'); return { wert: nahe(r.wert, n1 * NA, 0.01) ? 1 : 0, tipp: 'Nutze Formel 1: <i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>.' }; } });
+  const m2 = wahlZufall([1.204, 3.01, 9.03, 1.505]), N2 = m2 * 1e24;
+  const [mm, me] = norm(N2);
+  a.push({ html: `Eine Stoffportion enthält <span class="f">${zehner(Math.round(mm * 1000) / 1000, me)}</span> Teilchen.<br>Welche Formel brauchst du für die Stoffmenge?
+      ${auswahlHTML('m_bf', ['<span class="f"><i>n</i> = <i>N</i> · <i>N</i><sub>A</sub></span>', '<span class="f"><i>n</i> = <i>N</i> : <i>N</i><sub>A</sub></span>', '<span class="f"><i>n</i> = <i>N</i><sub>A</sub> : <i>N</i></span>'])}
+      <div class="zeile">Stoffmenge: <span class="f"><i>n</i> =</span> <input type="text" inputmode="decimal" id="m_b"> mol</div>`,
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => { const f = gewaehlt(d, 'm_bf') === 1, w = nahe(zahl($('m_b').value), N2 / NA, 0.01);
+      return { wert: (f ? 0.4 : 0) + (w ? 0.6 : 0), tipp: f ? 'Die Formel stimmt. Rechne noch einmal nach: Teile die Teilchenzahl durch 6,02 · 10<sup>23</sup>.' : 'Stelle <i>N</i> = <i>n</i> · <i>N</i><sub>A</sub> nach <i>n</i> um.' }; } });
+  const x3 = wahlZufall([2, 3]);
+  const opts3 = [`${x3} Wasser-Moleküle`, `${x3} · 6,02 · 10<sup>23</sup> Wasser-Moleküle`, '6,02 · 10<sup>23</sup> Wasser-Moleküle', `${x3} g Wasser`];
+  const ord3 = mischen([0, 1, 2, 3]);
+  a.push({ html: `In ${x3} mol Wasser sind …${auswahlHTML('m_c', ord3.map(k => opts3[k]))}`,
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => ({ wert: ord3[gewaehlt(d, 'm_c')] === 1 ? 1 : 0, tipp: 'Ein Mol ist ein Paket aus 6,02 · 10<sup>23</sup> Teilchen. Wie viele Pakete sind es?' }) });
+  const ord4 = mischen([0, 1, 2, 3]), opts4 = ['mol', 'mol<sup>−1</sup>', 'g/mol', 'keine Einheit'];
+  a.push({ html: `Welche Einheit hat die Avogadro-Konstante <span class="f"><i>N</i><sub>A</sub></span>?${auswahlHTML('m_d', ord4.map(k => opts4[k]))}`,
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => ({ wert: ord4[gewaehlt(d, 'm_d')] === 1 ? 1 : 0, tipp: '<i>N</i><sub>A</sub> = <i>N</i> : <i>n</i>. Welche Einheit entsteht, wenn du eine Zahl ohne Einheit durch mol teilst?' }) });
+  return a;
+}
+
+/* ════════════════ Schritt 3: molare Masse ════════════════ */
+function bauSchritt3() {
+  const kw = S.wirkstoff || 'CaCO3', Mw = masse(kw);
+  karte(`<h2>Schritt 3: Die molare Masse</h2>
+    <p>Im Labor zählt man keine Teilchen, man <b>wiegt</b>. Wie hängt die Masse einer Stoffportion mit ihrer Stoffmenge zusammen? Die Tabelle zeigt Portionen ${S.wirkstoff ? 'deines Wirkstoffs' : 'von'} ${STOFFE[kw].name} ${stoffF(kw)}.</p>
+    <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th>${[0.5, 1, 1.5, 2].map(v => `<td>${komma(v)} mol</td>`).join('')}</tr>
+      <tr><th>Masse <span class="f"><i>m</i></span></th>${[0.5, 1, 1.5, 2].map(v => `<td>${komma(v * Mw, 1)} g</td>`).join('')}</tr></table>
+    <svg class="diagramm" id="mn_dia"></svg>
+    <p>Auch hier liegen die Punkte auf einer Ursprungsgeraden: <span class="f"><i>m</i></span> ist proportional zu <span class="f"><i>n</i></span>. Bestimme die Steigung mit dem Steigungsdreieck von 0,5 mol bis 2 mol.</p>
+    <div class="zeile">Steigung = <span class="f">Δ<i>m</i> : Δ<i>n</i></span> = <input type="text" inputmode="decimal" id="mn_s"> ${auswahlHTML('mn_e', ['g', 'mol', 'g/mol', 'mol/g'])}</div>
+    <div class="nav"><button class="btn haupt" id="mn_pr">Prüfen</button></div>
+    <div class="anzeige" id="mn_rm"></div>`);
+  const top = Math.ceil(2.2 * Mw / 50) * 50;
+  diagramm($('mn_dia'), { xmax: 2.4, ymax: top, xlab: 'Stoffmenge n in mol', ylab: 'Masse m in g', xticks: [0, 0.5, 1, 1.5, 2],
+    yticks: Array.from({ length: Math.floor(top / (top > 200 ? 50 : 25)) + 1 }, (_, k) => k * (top > 200 ? 50 : 25)),
+    punkte: [0.5, 1, 1.5, 2].map(v => [v, v * Mw]), linie: Mw, dreieck: [0.5, 2] });
+  const box = $('mn_pr').closest('.karte'); auswahlAktiv(box);
+  $('mn_pr').onclick = () => {
+    const okW = nahe(zahl($('mn_s').value), Mw, 0.01), okE = gewaehlt(box, 'mn_e') === 2;
+    $('mn_rm').innerHTML = okW && okE ? `<span class="zeichen ok">✓</span> Die Steigung heißt <b>molare Masse</b> <span class="f"><i>M</i></span>. Sie gibt an, welche Masse ein Mol des Stoffes hat. Vergleiche mit der Teilchenmasse aus Schritt 1!` :
+      `<span class="zeichen nein">✗</span> ${okW ? '' : 'Lies Δ<i>m</i> und Δ<i>n</i> an der Tabelle ab und teile. '}${okE ? '' : 'Welche Einheit entsteht, wenn du g durch mol teilst?'}`;
+    if (okW && okE) formelFrei('m');
+  };
+
+  karte(`<div class="merke"><div class="titel">Formel 2</div>
+      <p class="fz f"><i>m</i> = <i>n</i> · <i>M</i></p>
+      Masse = Stoffmenge · molare Masse. Die <b>molare Masse</b> <span class="f"><i>M</i></span> ist die Steigung der Geraden, ihre Einheit ist g/mol.</div>
+    <h3>Herleitung: Warum stimmen die Zahlen überein?</h3>
+    <p>${STOFFE[kw].name} hat die Teilchenmasse ${komma(Mw, 1)} u und die molare Masse ${komma(Mw, 1)} g/mol. Das ist kein Zufall. Leite her, warum das so ist. Du brauchst zwei Formeln:</p>
+    <ul class="text"><li>Formel 1: <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span></li>
+      <li>Die Masse einer Portion ist die Anzahl der Teilchen mal die Masse eines Teilchens: <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span></li></ul>
+    <div id="her1"></div>`);
+  herleitung($('her1'), [
+    { frage: 'Setze Formel 1 in <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span> ein. Was erhältst du?',
+      optionen: ['<span class="f"><i>m</i> = <i>n</i> · <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span>', '<span class="f"><i>m</i> = <i>n</i> · <i>m</i>(Teilchen)</span>', '<span class="f"><i>m</i> = <i>N</i> · <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span>'],
+      richtig: 0, tipp: 'Ersetze <i>N</i> durch den Ausdruck aus Formel 1. Sonst ändert sich nichts.' },
+    { frage: 'Vergleiche mit Formel 2: <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span>. Was folgt für die molare Masse?',
+      optionen: ['<span class="f"><i>M</i> = <i>m</i>(Teilchen)</span>', '<span class="f"><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span>', '<span class="f"><i>M</i> = <i>n</i> · <i>N</i><sub>A</sub></span>'],
+      richtig: 1, tipp: 'In beiden Formeln steht links <i>m</i> und rechts der Faktor <i>n</i>. Was steht jeweils neben <i>n</i>?' },
+    { frage: 'Prüfe mit Zahlen für ein Teilchen mit der Masse 1 u: Berechne <span class="f"><i>N</i><sub>A</sub> · 1 u = 6,02 · 10<sup>23</sup> mol<sup>−1</sup> · 1,66 · 10<sup>−24</sup> g</span>.',
+      eingabe: '<div class="zeile">= <input type="text" inputmode="decimal" id="her1_w"> g/mol</div><p class="klein">Runde auf zwei Nachkommastellen.</p>',
+      pruefen: () => nahe(zahl($('her1_w').value), 0.999, 0, 0.015),
+      tipp: 'Rechne 6,02 · 1,66 und addiere die Hochzahlen 23 + (−24).',
+      danach: 'Ergebnis: <span class="f"><i>N</i><sub>A</sub> · 1 u ≈ 1 g/mol</span>. Deshalb hat ein Teilchen mit der Masse <i>x</i> u die molare Masse <i>x</i> g/mol. Du kannst die molare Masse also direkt aus den Atommassen im Periodensystem berechnen.' },
+  ], () => formelFrei('M'));
+
+  karte(`<h3>Formel 2 umstellen</h3>
+    <p>Stelle <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span> nach der Stoffmenge <span class="f"><i>n</i></span> um.</p>
+    <div id="um2"></div>
+    <h3 style="margin-top:14px">Rechenschema</h3>
+    <p>So schreibst du jede Rechnung auf, im Heft und im Portfolio:</p>
+    <table class="tab"><tr><td class="l"><b>Gegeben</b></td><td class="l"><span class="f"><i>m</i>(CaCO<sub>3</sub>) = 5,0 g; <i>M</i>(CaCO<sub>3</sub>) = 100,1 g/mol</span></td></tr>
+      <tr><td class="l"><b>Gesucht</b></td><td class="l"><span class="f"><i>n</i>(CaCO<sub>3</sub>)</span></td></tr>
+      <tr><td class="l"><b>Formel</b></td><td class="l"><span class="f"><i>m</i> = <i>n</i> · <i>M</i> &nbsp;| : <i>M</i> &nbsp;⇒&nbsp; <i>n</i> = <span class="bruch"><span><i>m</i></span><span><i>M</i></span></span></span></td></tr>
+      <tr><td class="l"><b>Einsetzen</b></td><td class="l"><span class="f"><i>n</i> = <span class="bruch"><span>5,0 g</span><span>100,1 g/mol</span></span> ≈ 0,050 mol</span> (g kürzt sich, mol bleibt)</td></tr>
+      <tr><td class="l"><b>Antwort</b></td><td class="l">5,0 g Calciumcarbonat sind etwa 0,050 mol, also 50 mmol.</td></tr></table>
+    <p class="klein">1 mmol (Millimol) = 0,001 mol, so wie 1 mg = 0,001 g.</p>`);
+  umstellTrainer($('um2'), [['m'], ['n', 'M']], 'n', ['n', 'm', 'M'], () => formelFrei('m'));
+
+  const t = WIRKSTOFFE[kw];
+  karte(`<div class="portfolio"><b>Für dein Portfolio: Rechenblatt „Meine Tablette“</b><br>
+    ${t.text.replace(/^./, c => c.toUpperCase())}. Berechne mit dem Rechenschema, welche Stoffmenge an Wirkstoff darin steckt (in mmol). Schreibe die Herleitung der Formel <span class="f"><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)</span> in deine Formelkarte. Ergänze im Glossar <i>molare Masse</i>.</div>`);
+
+  checkpoint('molmasse', 'Die molare Masse', erzeugeMolmasse,
+    'Schau dir das Rechenschema noch einmal an und probiere den Umstell-Trainer. Rechne Milligramm vorher in Gramm um (1000 mg = 1 g) und achte darauf, ob nach mol oder mmol gefragt ist.', 3);
+  weiterNav(3);
+}
+function erzeugeMolmasse() {
+  const a = [];
+  const f3 = ['<span class="f"><i>m</i> = <i>n</i> · <i>M</i></span>', '<span class="f"><i>m</i> = <i>n</i> : <i>M</i></span>', '<span class="f"><i>m</i> = <i>M</i> : <i>n</i></span>'];
+  const k1 = wahlZufall(['NaCl', 'H2O', 'NaOH', 'CO2']), n1 = wahlZufall([0.2, 0.5, 1.5, 2.5, 3]);
+  a.push({ html: `Berechne die Masse von ${komma(n1)} mol ${STOFFE[k1].name} ${stoffF(k1)} (<span class="f"><i>M</i> = ${komma(masse(k1), 1)} g/mol</span>).
+      ${auswahlHTML('mm_af', f3)}<div class="zeile"><span class="f"><i>m</i> =</span> <input type="text" inputmode="decimal" id="mm_a"> g</div>`,
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => { const f = gewaehlt(d, 'mm_af') === 0, w = nahe(zahl($('mm_a').value), n1 * masse(k1), 0.01, 0.05);
+      return { wert: (f ? 0.4 : 0) + (w ? 0.6 : 0), tipp: f ? 'Formel stimmt, Ergebnis noch nicht.' : 'Welche Formel hast du in Schritt 3 aus der Geraden abgelesen?' }; } });
+  const fn = ['<span class="f"><i>n</i> = <i>m</i> · <i>M</i></span>', '<span class="f"><i>n</i> = <i>m</i> : <i>M</i></span>', '<span class="f"><i>n</i> = <i>M</i> : <i>m</i></span>'];
+  const k2 = wahlZufall(['H2O', 'NaCl', 'HCl', 'CO2']), m2 = wahlZufall([9, 18, 27, 36, 5.85, 11.7, 22, 44, 73]);
+  a.push({ html: `Berechne die Stoffmenge in ${komma(m2)} g ${STOFFE[k2].name} ${stoffF(k2)} (<span class="f"><i>M</i> = ${komma(masse(k2), 1)} g/mol</span>).
+      ${auswahlHTML('mm_bf', fn)}<div class="zeile"><span class="f"><i>n</i> =</span> <input type="text" inputmode="decimal" id="mm_b"> mol</div>`,
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => { const f = gewaehlt(d, 'mm_bf') === 1, w = nahe(zahl($('mm_b').value), m2 / masse(k2), 0.015, 0.002);
+      return { wert: (f ? 0.4 : 0) + (w ? 0.6 : 0), tipp: f ? 'Formel stimmt, Ergebnis noch nicht. Runde auf drei Ziffern.' : 'Stelle <i>m</i> = <i>n</i> · <i>M</i> nach <i>n</i> um.' }; } });
+  const k3 = wahlZufall(['CaCO3', 'MgOH2', 'NaHCO3']), n3 = wahlZufall([0.1, 0.25, 0.4]), m3 = Math.round(n3 * masse(k3) * 100) / 100;
+  const ord3 = mischen(['CaCO3', 'MgOH2', 'NaHCO3']);
+  a.push({ html: `${komma(n3)} mol eines Antazidum-Wirkstoffs haben die Masse ${komma(m3)} g. Berechne die molare Masse und entscheide, welcher Stoff es ist.${auswahlHTML('mm_c', ord3.map(k => stoffF(k)))}`,
+    nachBau: d => auswahlAktiv(d),
+    pruefen: d => ({ wert: ord3[gewaehlt(d, 'mm_c')] === k3 ? 1 : 0, tipp: '<i>M</i> = <i>m</i> : <i>n</i>. Vergleiche dann mit den Teilchenmassen der drei Wirkstoffe.' }) });
+  const kw = S.wirkstoff || 'CaCO3', mg = WIRKSTOFFE[kw].tablette;
+  a.push({ html: `Eine ${WIRKSTOFFE[kw].form} enthält ${mg} mg ${STOFFE[kw].name}. Berechne die Stoffmenge in <b>mmol</b> (<span class="f"><i>M</i> = ${komma(masse(kw), 1)} g/mol</span>).<div class="zeile"><span class="f"><i>n</i> ≈</span> <input type="text" inputmode="decimal" id="mm_d"> mmol</div>`,
+    pruefen: () => { const v = zahl($('mm_d').value), soll = mg / masse(kw);
+      return { wert: nahe(v, soll, 0.015) ? 1 : (nahe(v, soll / 1000, 0.015) || nahe(v, soll * 1000, 0.015)) ? 0.5 : 0, tipp: 'Rechne erst mg in g um, dann <i>n</i> = <i>m</i> : <i>M</i>, dann mol in mmol (· 1000).' }; } });
+  return a;
+}
+
+/* ════════════════ Formelkarte ════════════════ */
+const FORMELN = [
+  { id: 'N', f: '<i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>', text: 'Teilchenzahl = Stoffmenge · Avogadro-Konstante (<i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup>)', woher: 'Schritt 2, Proportionalität' },
+  { id: 'm', f: '<i>m</i> = <i>n</i> · <i>M</i>', text: 'Masse = Stoffmenge · molare Masse', woher: 'Schritt 3, Proportionalität' },
+  { id: 'M', f: '<i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)', text: 'Molare Masse in g/mol hat denselben Zahlenwert wie die Teilchenmasse in u', woher: 'hergeleitet aus <i>N</i> = <i>n</i> · <i>N</i><sub>A</sub> und <i>m</i> = <i>N</i> · <i>m</i>(Teilchen)' },
+];
+function bauFormelkarte() {
+  $('main').innerHTML = '';
+  const da = FORMELN.filter(f => S.formeln.includes(f.id) || LEHRER);
+  karte(`<h2>Meine Formelkarte</h2>
+    <p class="klein">Formeln erscheinen hier, sobald du sie im Lernpfad erarbeitet hast. Hergeleitete Formeln stehen mit ihrer Herkunft da.</p>
+    ${da.length ? `<ul class="formelliste">${da.map(f => `<li><span class="f">${f.f}</span><span>${f.text}<br><span class="woher">${f.woher}</span></span></li>`).join('')}</ul>` : '<p>Noch keine Formeln. Starte mit Schritt 2.</p>'}
+    <div class="merke"><div class="titel">Das Muster</div>Zwei Größen sind proportional, die Konstante ist die Steigung der Ursprungsgeraden.</div>
+    <div class="nav keindruck"><button class="btn" onclick="history.back()">← zurück</button><button class="btn haupt" onclick="window.print()">Drucken / als PDF</button></div>`);
+}
+
+zeigen();
+</script>
+</body>
+</html>
