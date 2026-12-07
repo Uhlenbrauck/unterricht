@@ -21,6 +21,7 @@ Zwischen Schritt 4 und 5 wird die Tabelle im Plenum gesichert.
 - Teil 3, ohne Lupe (Ersatz für V4): https://uhlenbrauck.github.io/unterricht/chemie/7/aggregatzustaende.html#erhitzen
 - Teil 3 mit Lupe (AB 07): https://uhlenbrauck.github.io/unterricht/chemie/7/aggregatzustaende.html#erhitzen-ebenen
 - Hilfekarten zu AB 06: siehe `hilfen/UEBERSICHT.md` (Kennungen `c7-agg-…`)
+- Hilfekarten zu AB 07 plus (Vertretung 7d, Haltepunkte bei Reinstoff und Gemisch, Brücke zu Reinstoffe/Stoffgemische): Kennungen `c7-halte-…`, Quelle `hilfen/c7-haltepunkte.md`
 
 ## Animation: getroffene Entscheidungen
 
