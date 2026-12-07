@@ -183,6 +183,57 @@
   .reiter button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #8a8678; background: #fff; font: inherit; font-weight: 600; cursor: pointer; color: var(--text); }
   .reiter button[aria-selected=true] { background: #5f5b4f; border-color: #5f5b4f; color: #fff; }
 
+  /* Kopf zentriert, Dialog, Bausteine M/V, Aufgaben, Übersicht (Aufbau angelehnt an lncu.de, eigene Gestaltung) */
+  .kopf { text-align: center; }
+  .pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .pager button { min-width: 44px; min-height: 44px; border-radius: 22px; border: 2px solid var(--border); background: var(--surface); font: inherit; font-size: 20px; cursor: pointer; color: var(--text); }
+  .pager button:disabled { opacity: .3; cursor: default; }
+  .pager span { font-size: 14px; color: var(--muted); font-weight: 600; min-width: 120px; }
+  .kopf .unter { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+  .kopfknoepfe { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .kopfknoepfe .btn { min-height: 40px; font-size: 15px; }
+  .kopf .leitfrage, .kopf .dialog, .kopf > p:not(.unter) { text-align: left; }
+  .dialog { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; }
+  .fall.rechts { flex-direction: row-reverse; }
+  .fall.rechts .blase { background: var(--accent-lt); border-color: #a9c7b4; }
+  .fall.rechts .blase::before { left: auto; right: -11px; border-left: 9px solid transparent; border-right: 0; border-left-color: #a9c7b4; }
+  .fall.rechts .blase .wer { color: var(--accent); }
+  h3.mt { display: flex; align-items: center; gap: 10px; }
+  .mb { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 8px;
+    background: #dfe6ef; color: #34495e; font-size: 15px; font-weight: 800; flex: none; }
+  .mb.v { background: #ece3f7; color: #6a3fa0; }
+  .aufgabe { border: 2px solid #e08a2c; border-radius: 10px; padding: 10px 14px; margin: 14px 0 4px; background: #fff; }
+  .aufgabe .af-kopf { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #b8641a; margin-bottom: 6px; }
+  .aufgabe .af-kopf svg { width: 22px; height: 22px; }
+  .aufgabe .af-nr { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: #34495e; color: #fff; font-size: 14px; align-items: center; justify-content: center; }
+  .karte.versuch { border: 2px solid #b79ad9; }
+  .v-gitter { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 8px; }
+  .v-box { background: #faf8fd; border: 1px solid #e3d9f0; border-radius: 8px; padding: 10px 12px; }
+  .v-box h4 { font-size: 16px; margin-bottom: 4px; }
+  .v-box ul { list-style: none; }
+  .v-box ul li { padding: 3px 0 3px 26px; position: relative; }
+  .v-box ul li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 14px; height: 14px; border: 2px solid #6a3fa0; border-radius: 3px; }
+  .v-box ol { margin-left: 20px; }
+  .v-box.sicher { border: 2px solid #d64f6a; background: #fff6f8; }
+  .v-skizze { display: block; width: 100%; max-width: 300px; margin: 8px auto 0; }
+  table.tab input[type=text] { width: 90px; min-height: 40px; font-size: 16px; }
+  .liste { list-style: none; }
+  .liste li { margin: 8px 0; }
+  .liste button { width: 100%; display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 10px; text-align: left;
+    min-height: 64px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; }
+  .liste button:disabled { opacity: .5; cursor: default; }
+  .liste .nr { font-size: 24px; font-weight: 800; color: #e08a2c; }
+  .liste .t { font-size: 18px; font-weight: 700; display: block; }
+  .liste .u { font-size: 15px; color: var(--muted); display: block; }
+  .liste .sym { display: flex; gap: 6px; align-items: center; }
+  .sym .ic { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+  .sym .ic svg { width: 18px; height: 18px; }
+  .ic.a { background: #fbe9d7; } .ic.v { background: #ece3f7; } .ic.f { background: #dfe6ef; }
+  .sym .status { width: 18px; height: 18px; border-radius: 50%; margin-left: 4px; border: 2px solid var(--border); }
+  .status.gruen { background: var(--gruen); border-color: var(--gruen); } .status.gelb { background: var(--gelb); border-color: var(--gelb); } .status.rot { background: var(--rot); border-color: var(--rot); }
+  .legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); align-items: center; }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; }
+
   @media print {
     body { background: #fff; }
     header, .leiste, .nav, .keindruck { display: none !important; }
@@ -272,18 +323,18 @@ function zpWert(id) {
 
 /* ════════════════ Gerüst: Leiste und Schritte ════════════════ */
 const SCHRITTE = [
-  { id: 'schritt0', kurz: 'Start', titel: 'Start: Wenn der Magen saurer wird', bauen: bauSchritt0, check: 'zehner',
+  { id: 'schritt0', kurz: 'Start', titel: 'Start: Wenn der Magen saurer wird', bauen: bauSchritt0, check: 'zehner', unter: 'Sodbrennen, Antazida und große Zahlen', art: ['a'],
     weiter: 'In Schritt 1 wiegst du einzelne Teilchen, auch die deines Wirkstoffs.' },
-  { id: 'schritt1', kurz: '1', titel: 'Schritt 1: Teilchen wiegen', bauen: bauSchritt1, check: 'teilchen',
+  { id: 'schritt1', kurz: '1', titel: 'Schritt 1: Teilchen wiegen', bauen: bauSchritt1, check: 'teilchen', unter: 'Atommasse, Molekül und Formeleinheit', art: ['a'],
     weiter: 'In Schritt 2 zählst du, wie viele Teilchen Wirkstoff in deiner Tablette stecken.' },
-  { id: 'schritt2', kurz: '2', titel: 'Schritt 2: Die Abzähleinheit Mol', bauen: bauSchritt2, check: 'mol',
+  { id: 'schritt2', kurz: '2', titel: 'Schritt 2: Die Abzähleinheit Mol', bauen: bauSchritt2, check: 'mol', unter: 'Zählen durch Wiegen', art: ['a', 'v', 'f'],
     weiter: 'In Schritt 3 kommst du direkt von der Masse zur Stoffmenge, ohne Riesenzahlen.' },
-  { id: 'schritt3', kurz: '3', titel: 'Schritt 3: Die molare Masse', bauen: bauSchritt3, check: 'molmasse',
+  { id: 'schritt3', kurz: '3', titel: 'Schritt 3: Die molare Masse', bauen: bauSchritt3, check: 'molmasse', unter: 'Von der Masse zur Stoffmenge', art: ['a', 'f'],
     weiter: 'In Schritt 4 geht es um die andere Seite: Wie viel Säure steckt im Magensaft?' },
-  { id: 'schritt4', kurz: '4', titel: 'Schritt 4: Konzentrationen', folgt: true },
-  { id: 'schritt5', kurz: '5', titel: 'Schritt 5: Neutralisation', folgt: true },
-  { id: 'schritt6', kurz: '6', titel: 'Schritt 6: Titration', folgt: true },
-  { id: 'schritt7', kurz: '7', titel: 'Schritt 7: Produkt', folgt: true },
+  { id: 'schritt4', kurz: '4', titel: 'Schritt 4: Konzentrationen', folgt: true, unter: 'Wie viel Säure steckt im Magensaft?', art: ['a', 'v', 'f'] },
+  { id: 'schritt5', kurz: '5', titel: 'Schritt 5: Neutralisation', folgt: true, unter: 'Wie viele Säureteilchen schafft ein Wirkstoffteilchen?', art: ['a', 'v', 'f'] },
+  { id: 'schritt6', kurz: '6', titel: 'Schritt 6: Titration', folgt: true, unter: 'Erst rechnen, dann messen', art: ['a', 'v'] },
+  { id: 'schritt7', kurz: '7', titel: 'Schritt 7: Produkt', folgt: true, unter: 'Dein Produkt zur Leitfrage', art: ['a'] },
 ];
 function frei(i) {
   if (LEHRER || i === 0) return true;
@@ -295,6 +346,8 @@ function frei(i) {
 let aktiv = 'schritt0';
 function leiste() {
   const L = $('leiste'); L.innerHTML = '';
+  const u = document.createElement('button'); u.textContent = 'Übersicht'; if (aktiv === 'uebersicht') u.classList.add('aktiv');
+  u.onclick = () => { location.hash = 'uebersicht'; }; L.appendChild(u);
   SCHRITTE.forEach((s, i) => {
     const b = document.createElement('button'); b.textContent = s.kurz; b.title = s.titel;
     if (s.id === aktiv) b.classList.add('aktiv');
@@ -308,7 +361,9 @@ function leiste() {
   L.appendChild(f);
 }
 function zeigen() {
-  let h = location.hash.slice(1) || 'schritt0';
+  let h = location.hash.slice(1) || 'uebersicht';
+  aufgabenNr = 0;
+  if (h === 'uebersicht') { aktiv = h; leiste(); $('main').innerHTML = ''; bauUebersicht(); window.scrollTo(0, 0); return; }
   if (h === 'formeln') { aktiv = h; leiste(); bauFormelkarte(); window.scrollTo(0, 0); return; }
   let i = SCHRITTE.findIndex(s => s.id === h);
   if (i < 0) i = 0;
@@ -328,7 +383,8 @@ function weiterNav(i) {
   if (SCHRITTE[i].weiter) karte(`<p class="ausblick"><b>Wie es weitergeht:</b> ${SCHRITTE[i].weiter}</p>`, 'keindruck');
   const d = document.createElement('div'); d.className = 'nav';
   const z = document.createElement('button'); z.className = 'btn'; z.textContent = '← zurück';
-  z.disabled = i === 0; z.onclick = () => { location.hash = SCHRITTE[i - 1].id; };
+  z.onclick = () => { location.hash = i === 0 ? 'uebersicht' : SCHRITTE[i - 1].id; };
+  if (i === 0) z.textContent = '← Übersicht';
   const w = document.createElement('button'); w.className = 'btn haupt';
   if (n && !n.folgt) {
     w.textContent = 'weiter zu ' + n.titel.split(':')[0] + ' →';
@@ -542,13 +598,13 @@ function diagramm(svg, { xmax, ymax, xlab, ylab, punkte, linie, dreieck, xticks,
 function bauSchritt0() {
   kopf(0, 'Welches Mittel gegen Sodbrennen schafft mehr Magensäure, und reicht eine Tablette?',
     'Nach der Pizza gestern hat es hinter dem Brustbein gebrannt. Meine Oma schwört auf Natron, im Schrank liegen aber auch Kautabletten aus der Apotheke. Welches Mittel hilft besser, und wie viel brauche ich davon?');
-  karte(`<h3>Was hinter dem Sodbrennen steckt</h3>
+  karte(`${mt(1, 'Was hinter dem Sodbrennen steckt')}
     <p>Nach einem fetten Essen brennt es hinter dem Brustbein: <b>Sodbrennen</b>. Magensaft enthält Salzsäure. Gelangt er in die Speiseröhre, reizen die Oxonium-Ionen die Schleimhaut.</p>
     <p>Gegen Sodbrennen gibt es Mittel aus der Apotheke, sogenannte <b>Antazida</b> (griech. <i>anti</i> = gegen, lat. <i>acidus</i> = sauer). Ihre Wirkstoffe reagieren mit der Säure.</p>
     <p>Um Miras Frage zu beantworten, musst du <b>Teilchen zählen</b>: Wie viele Teilchen des Wirkstoffs stecken in einer Tablette, und mit wie vielen Säureteilchen reagieren sie? Teilchen kann man aber weder sehen noch einzeln abzählen. In diesem Lernpfad lernst du, wie Chemikerinnen und Chemiker sie trotzdem zählen: mit der <b>Stoffmenge</b> und ein paar Formeln.</p>
     <div class="portfolio"><b>Für dein Portfolio:</b> Lege in OneNote einen Abschnitt „Mol &amp; Co“ an. Notiere die Leitfrage und deinen Wirkstoff.</div>`);
 
-  const w = karte(`<h3>Euer Wirkstoff</h3>
+  const w = karte(`${mt(2, 'Euer Wirkstoff')}
     <p>Deine Lehrkraft teilt jeder Zweiergruppe einen Wirkstoff zu. Wähle ihn hier aus. Mit ihm rechnest du in den nächsten Schritten.</p>
     <div class="wahl" id="wirkWahl">${Object.keys(WIRKSTOFFE).map(k =>
       `<button class="opt" data-k="${k}" aria-pressed="${S.wirkstoff === k}">${STOFFE[k].name} (${stoffF(k)})</button>`).join('')}</div>
@@ -560,7 +616,7 @@ function bauSchritt0() {
   });
   wText();
 
-  karte(`<h3>Vorher: Sehr große und sehr kleine Zahlen</h3>
+  karte(`${mt(3, 'Sehr große und sehr kleine Zahlen')}
     <p>Atome sind winzig. Ein Gold-Atom hat die Masse 0,000 000 000 000 000 000 000 327 g. Solche Zahlen schreibt man in der <b>Zehnerpotenz-Schreibweise</b>:</p>
     <p class="fz f">0,000 000 000 000 000 000 000 327 g = 3,27 · 10<sup>−22</sup> g</p>
     <ul class="text">
@@ -576,7 +632,7 @@ function bauSchritt0() {
   danachKannIch(['Ich kann die Leitfrage und meinen Wirkstoff nennen.', 'Ich kann sehr große und sehr kleine Zahlen in Zehnerpotenz-Schreibweise schreiben.',
     'Ich kann Zehnerpotenzen multiplizieren und richtig in den TI-Nspire eingeben, auch beim Teilen.']);
   checkpoint('zehner', 'Zehnerpotenzen', erzeugeZehner,
-    'Lies den Kasten „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am TI-Nspire, ob du beim Teilen die Bruch-Vorlage oder Klammern nutzt.', 0);
+    'Lies M3 „Sehr große und sehr kleine Zahlen“ noch einmal. Achte darauf, dass vor dem Malpunkt eine Zahl zwischen 1 und 10 steht, und dass sich beim Multiplizieren die Hochzahlen addieren. Prüfe am TI-Nspire, ob du beim Teilen die Bruch-Vorlage oder Klammern nutzt.', 0);
   weitergedacht(`<p><b>Recherchiere</b> im Internet die Beipackzettel von zwei Mitteln gegen Sodbrennen. <b>Notiere</b> jeweils den Wirkstoff und seine Masse pro Tablette. <b>Vergleiche</b> mit den Wirkstoffen in diesem Lernpfad.</p>`);
   weiterNav(0);
 }
@@ -609,7 +665,7 @@ function erzeugeZehner() {
 function bauSchritt1() {
   kopf(1, 'Wie schwer ist ein einzelnes Teilchen meines Wirkstoffs?',
     `Auf der Packung steht ${WIRKSTOFFE[wirk()].tablette} mg ${wirkName()}. Aber die Säure reagiert doch mit Teilchen, nicht mit Milligramm. Wie schwer ist denn so ein Teilchen?`);
-  karte(`<h3>Die atomare Masseneinheit</h3>
+  karte(`${mt(1, 'Die atomare Masseneinheit')}
     <p>Ein Gold-Atom hat die Masse 3,27 · 10<sup>−22</sup> g. Mit so kleinen Zahlen in Gramm zu rechnen ist umständlich. Deshalb gibt es für Atome eine eigene Masseneinheit, die <b>atomare Masseneinheit u</b> (von engl. <i>unit</i>).</p>
     <div class="merke"><div class="titel">Die atomare Masseneinheit</div>
       1 u ist ein Zwölftel der Masse eines Kohlenstoff-Atoms <sup>12</sup>C.<br>
@@ -618,7 +674,7 @@ function bauSchritt1() {
     <p>Zum Umrechnen in Gramm multiplizierst du mit 1,66 · 10<sup>−24</sup> g/u. Die Einheit u kürzt sich dabei:</p>
     <p class="fz f"><i>m</i>(Au-Atom) = 197 u · 1,66 · 10<sup>−24</sup> <span class="bruch"><span>g</span><span>u</span></span> ≈ 3,27 · 10<sup>−22</sup> g</p>`);
 
-  karte(`<h3>Moleküle und Formeleinheiten</h3>
+  karte(`${mt(2, 'Moleküle und Formeleinheiten')}
     <p>Bei einer chemischen Reaktion bleiben alle Atome erhalten, sie werden nur neu verbunden. Deshalb erhältst du die Masse eines Teilchens, indem du die Atommassen aller beteiligten Atome addierst:</p>
     <p class="fz f"><i>m</i>(CO<sub>2</sub>-Molekül) = 1 · 12,0 u + 2 · 16,0 u = 44,0 u</p>
     <p>Das klappt auch bei Salzen. Salze bestehen aber <b>nicht aus Molekülen</b>, sondern aus Ionen in einem Gitter (Klasse 9). Bei ihnen rechnest du die Masse einer <b>Formeleinheit</b>: der kleinsten Einheit, die die Verhältnisformel angibt. Bei Calciumcarbonat CaCO<sub>3</sub> ist das ein Ca<sup>2+</sup>-Ion und ein CO<sub>3</sub><sup>2−</sup>-Ion.</p>
@@ -626,7 +682,7 @@ function bauSchritt1() {
     <!-- TODO: Verweis auf die Einheit zur Elektronegativität (Kai liefert die Stelle nach) -->
     <p class="klein">Didaktische Reduktion: Die Masse der Elektronen, die bei der Ionenbildung abgegeben oder aufgenommen werden, ist so klein, dass sie hier keine Rolle spielt.</p>`);
 
-  const w = karte(`<h3>Teilchenwaage</h3>
+  const w = karte(`${mt(3, 'Teilchenwaage')}
     <p>Wähle ein Teilchen. Tippe dann im Periodensystem-Ausschnitt so lange auf Atome, bis alle Atome des Teilchens auf der Waage liegen. Ein Atom auf der Waage antippen nimmt es wieder herunter.</p>
     <div class="wahl" id="tw_ziel">${['H2O', 'CO2', 'HCl', 'NH3', 'CaCO3', 'MgOH2', 'NaHCO3'].map(k => `<button class="opt" data-k="${k}" aria-pressed="false">${stoffF(k)}</button>`).join('')}</div>
     <div class="pse" id="tw_pse">${['H', 'C', 'N', 'O', 'Na', 'Mg', 'S', 'Cl', 'Ca'].map(e => `<button data-e="${e}"><b>${e}</b><span>${komma(AM[e], 1)} u</span></button>`).join('')}</div>
@@ -696,29 +752,99 @@ const MIRA = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32
   <path d="M21 27c2-7 7-10 11-10s9 3 11 10c-5-3-9-4-11-4s-6 1-11 4z" fill="#4a3426"/>
   <circle cx="28" cy="29" r="1.4" fill="#222"/><circle cx="36" cy="29" r="1.4" fill="#222"/>
   <path d="M28.5 34c2 1.6 5 1.6 7 0" stroke="#a0522d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+// zweite Figur: erklärt („Was wir schon kennen“)
+const OLE = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e8f0eb"/>
+  <path d="M10 60c2-12 11-18 22-18s20 6 22 18z" fill="#2d5a3d"/>
+  <circle cx="32" cy="29" r="11" fill="#e8b98f"/>
+  <path d="M20.5 27c0-8 5-12 11.5-12s11.5 4 11.5 11c-3-3-7-5-12-5-4 0-8 2-11 6z" fill="#c9a24a"/>
+  <circle cx="28" cy="29" r="1.4" fill="#222"/><circle cx="36" cy="29" r="1.4" fill="#222"/>
+  <path d="M28 33.5c2.2 2 5.8 2 8 0" stroke="#8a4a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <circle cx="52" cy="12" r="7" fill="#ffd54a"/><rect x="49.5" y="18" width="5" height="4" rx="1" fill="#9a8a5a"/></svg>`;
+const MIRA_F = MIRA.replace('</svg>', '<circle cx="52" cy="12" r="8" fill="#8e5bd6"/><text x="52" y="16.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">?</text></svg>');
+const ICON = {
+  a: '<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="#b8641a" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="#b8641a" stroke-width="2"/></svg>',
+  v: '<svg viewBox="0 0 24 24"><g fill="none" stroke="#6a3fa0" stroke-width="2" stroke-linecap="round"><path d="M14 4l6 6M17 7l-9 9-3 0 0-3 9-9M5 19l-2 2M10 8l2 2M8 10l2 2"/></g></svg>',
+  f: '<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="14" font-style="italic" font-family="Times New Roman,serif" fill="#34495e">x=</text></svg>',
+};
+function mt(nr, titel) { return `<h3 class="mt"><span class="mb">M${nr}</span>${titel}</h3>`; }
+let aufgabenNr = 0;
 function wirk() { return S.wirkstoff || 'CaCO3'; }
 function wirkName() { return STOFFE[wirk()].name; }
 
 /* Kopf eines Schritts: Pfad, Titel, Leitfrage, Fall (Sprechblase), Einleitung; im Lehrermodus „Die Idee dahinter“ */
 function kopf(i, leitfrage, blase, einleitung = '') {
-  karte(`<div class="pfad">Mol &amp; Co · ${i === 0 ? 'Start' : 'Schritt ' + i + ' von 7'}</div>
-    <h2>${SCHRITTE[i].titel}</h2>
+  const s = SCHRITTE[i], vor = SCHRITTE[i - 1], nach = SCHRITTE[i + 1];
+  const k = karte(`<div class="pager keindruck"><button aria-label="zurück" id="pg_z">‹</button><span>${i === 0 ? 'Start' : 'Schritt ' + i + ' von 7'}</span><button aria-label="weiter" id="pg_w">›</button></div>
+    <h2>${s.titel.replace(/^(Start|Schritt \d+): /, '')}</h2>
+    <p class="unter">${s.unter || ''}</p>
+    <div class="kopfknoepfe keindruck">${LEHRER && IDEE[i] ? '<button class="btn haupt" id="idee_knopf">Die Idee dahinter</button>' : ''}<button class="btn" onclick="window.print()">Drucken</button></div>
     <p class="leitfrage"><span class="lf">Leitfrage</span>${leitfrage}</p>
-    ${blase ? `<div class="fall">${MIRA}<div class="blase"><span class="wer">Mira</span>${blase}</div></div>` : ''}
+    <div class="dialog">
+      ${blase ? `<div class="fall">${MIRA_F}<div class="blase"><span class="wer">Mira fragt</span>${blase}</div></div>` : ''}
+      ${KENNEN[i] ? `<div class="fall rechts">${OLE}<div class="blase"><span class="wer">Ole: Was wir schon kennen</span>${KENNEN[i]}</div></div>` : ''}
+    </div>
     ${einleitung}`, 'kopf');
-  if (LEHRER && IDEE[i]) ideeDahinter(IDEE[i]);
+  k.querySelector('#pg_z').onclick = () => { location.hash = vor ? vor.id : 'uebersicht'; };
+  const w = k.querySelector('#pg_w'); w.disabled = !nach || nach.folgt || !frei(i + 1);
+  w.onclick = () => { location.hash = nach.id; };
+  if (LEHRER && IDEE[i]) {
+    const ik = ideeDahinter(IDEE[i]); ik.hidden = true;
+    k.querySelector('#idee_knopf').onclick = () => { ik.hidden = !ik.hidden; if (!ik.hidden) ik.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  }
 }
+const KENNEN = [
+  'Aus der Reihe kennst du schon: Saure Lösungen enthalten Oxonium-Ionen H<sub>3</sub>O<sup>+</sup>, alkalische Lösungen Hydroxid-Ionen OH<sup>−</sup>. Und du weißt, dass sie sich gegenseitig abschwächen können.',
+  'Gegen Sodbrennen helfen Wirkstoffe, die mit der Säure reagieren. Mit Zehnerpotenzen kannst du jetzt rechnen. Das brauchst du gleich, denn Teilchen sind winzig.',
+  'In Schritt 1 hast du die Masse eines Teilchens berechnet: Atommassen addieren und mit 1,66 · 10<sup>−24</sup> g/u in Gramm umrechnen. Wer weiß, wie schwer ein Teilchen ist, kann durch Wiegen zählen.',
+  'Aus Schritt 2 kennst du die Stoffmenge <i>n</i> in mol und Formel 1: <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span>. Was noch fehlt, ist die Brücke von der Waage zur Stoffmenge.',
+];
 
 /* Die Idee dahinter: nur im Lehrermodus, mit Reitern */
 function ideeDahinter(teile) {
   const namen = Object.keys(teile);
   const k = karte(`<span class="marke">Die Idee dahinter · nur Lehrkraft</span>
     <div class="reiter" role="tablist">${namen.map((n, j) => `<button role="tab" aria-selected="${j === 0}" data-j="${j}">${n}</button>`).join('')}</div>
-    ${namen.map((n, j) => `<div class="idee-teil" data-j="${j}" ${j ? 'hidden' : ''}>${teile[n]}</div>`).join('')}`, 'idee keindruck');
+    ${namen.map((n, j) => `<div class="idee-teil" data-j="${j}" ${j ? 'hidden' : ''}>${teile[n]}</div>`).join('')}
+    <p class="klein" style="margin-top:8px">Seitenaufbau angelehnt an <a href="https://lncu.de" target="_blank" rel="noopener">lncu.de</a> (eigene Gestaltung und Texte).</p>`, 'idee keindruck');
   k.querySelectorAll('.reiter button').forEach(b => b.onclick = () => {
     k.querySelectorAll('.reiter button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     k.querySelectorAll('.idee-teil').forEach(t => t.hidden = t.dataset.j !== b.dataset.j);
   });
+  return k;
+}
+
+/* Versuch V1 … : Material, Chemikalien, Sicherheit, Entsorgung | Durchführung mit Skizze; darunter Auswertung */
+function versuch(nr, v) {
+  const liste = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  return karte(`<h3 class="mt"><span class="mb v">V${nr}</span>${v.titel}</h3>
+    <div class="v-gitter">
+      <div>
+        <div class="v-box"><h4>Material</h4>${liste(v.material)}</div>
+        ${v.chemikalien ? `<div class="v-box" style="margin-top:10px"><h4>Chemikalien</h4>${liste(v.chemikalien)}</div>` : ''}
+        ${v.sicherheit ? `<div class="v-box sicher" style="margin-top:10px"><h4>Sicherheitshinweis</h4>${v.sicherheit}</div>` : ''}
+        <div class="v-box" style="margin-top:10px"><h4>Entsorgen und Aufräumen</h4>${liste(v.entsorgung)}</div>
+      </div>
+      <div class="v-box"><h4>Durchführung</h4><ol>${v.schritte.map(x => `<li>${x}</li>`).join('')}</ol>${v.skizze ? `<svg class="v-skizze" viewBox="0 0 300 170" role="img" aria-label="Skizze">${v.skizze}</svg>` : ''}</div>
+    </div>
+    ${v.auswertung ? `<div class="v-box" style="margin-top:12px"><h4>Auswertung</h4>${v.auswertung}</div>` : ''}`, 'versuch');
+}
+
+/* Übersicht aller Schritte */
+function bauUebersicht() {
+  karte(`<div style="text-align:center"><h2>Mol &amp; Co</h2><p class="unter" style="font-size:18px;color:var(--muted)">Wenn der Magen saurer wird</p></div>
+    <p>In diesem Lernpfad findest du heraus, welches Mittel gegen Sodbrennen am meisten Magensäure schafft. Du arbeitest Schritt für Schritt. Am Ende jedes Schritts steht ein Checkpoint, den du allein löst. Gelb oder Grün schaltet den nächsten Schritt frei.</p>
+    <ul class="liste">${SCHRITTE.map((s, i) => {
+      const e = s.check && S.erg[s.check];
+      return `<li><button data-id="${s.id}" ${s.folgt || !frei(i) ? 'disabled' : ''}>
+        <span class="nr">${String(i).padStart(2, '0')}</span>
+        <span><span class="t">${s.titel.replace(/^(Start|Schritt \d+): /, '')}</span><span class="u">${s.folgt ? 'folgt' : (s.unter || '')}</span></span>
+        <span class="sym">${(s.art || []).map(a => `<span class="ic ${a}">${ICON[a]}</span>`).join('')}${s.check ? `<span class="status ${e ? e.ampel : ''}" title="Checkpoint"></span>` : ''}</span>
+      </button></li>`; }).join('')}</ul>
+    <div class="legende"><span><span class="ic a" style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%">${ICON.a}</span>Aufgaben</span>
+      <span><span class="ic v" style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%">${ICON.v}</span>Versuch</span>
+      <span><span class="ic f" style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%">${ICON.f}</span>Formel</span>
+      <span><span class="status gruen" style="width:16px;height:16px;border-radius:50%;display:inline-block"></span>Checkpoint geschafft</span></div>`);
+  $('main').querySelectorAll('.liste button').forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
 }
 
 /* Merksatz: eingeklappt, erst nach einer Aufgabe öffnen */
@@ -755,7 +881,7 @@ const IDEE = [
     'Ablauf': `<p>Informationstext, Teilchenwaage zum Ausprobieren, Merksatz erst danach öffnen. Zurück zur Tablette: Teilchenmasse des Wirkstoffs.</p>`,
     'Stolperstellen': `<ul class="text"><li>Index gilt nur für das Atom bzw. die Klammer davor (Mg(OH)<sub>2</sub>).</li><li>„CaCO<sub>3</sub>-Molekül“: Salze als Moleküle bezeichnet.</li><li>Atommassen werden als ganze Zahlen erwartet; Mittelwert über Isotope ist didaktisch reduziert erwähnt.</li></ul>` },
   { 'Ziele': `<ul class="text"><li>Zählen durch Wiegen erklären und auf Teilchen übertragen.</li><li>Stoffmenge <i>n</i> und Teilchenzahl <i>N</i> unterscheiden, Sprachregeln anwenden.</li><li><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub> anwenden und durch Äquivalenzumformung umstellen.</li></ul>`,
-    'Ablauf': `<p>Fünf kurze Abschnitte mit je einer Zwischenfrage. Mini-Versuch Büroklammern/Schrauben wiegen (Waage nötig). Merksatz zu 2.3 erst nach der Rechnung. Zurück zur Tablette: Teilchenzahl in der Tablette.</p>`,
+    'Ablauf': `<p>Fünf kurze Abschnitte mit je einer Zwischenfrage. Mini-Versuch Büroklammern/Schrauben wiegen (Waage nötig). Merksatz zu M3 erst nach der Rechnung. Zurück zur Tablette: Teilchenzahl in der Tablette.</p>`,
     'Stolperstellen': `<ul class="text"><li>Mol als Masse oder als Teilchen verstanden („1 mol ist 12 g“).</li><li>„Anzahl der Mole“, <i>n</i> und <i>N</i> verwechselt.</li><li><i>N</i><sub>A</sub> als Definition statt als Umrechnungsfaktor.</li></ul><p class="klein">Pekdağ &amp; Azizoğlu (2013), Chem. Educ. Res. Pract. 14, 117–129.</p>` },
   { 'Ziele': `<ul class="text"><li><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen) herleiten (Formeln kombinieren).</li><li>Molare Masse aus den Atommassen ablesen.</li><li><i>m</i> = <i>n</i> · <i>M</i> anwenden, umstellen und mit Rechenschema dokumentieren; Stoffmenge des Wirkstoffs in mmol.</li></ul>`,
     'Ablauf': `<p>Herleitung in drei geprüften Schritten, Dreisatz-Tabelle, Formel 2, Umstell-Trainer, Rechenschema. Zurück zur Tablette: Stoffmenge des Wirkstoffs, Vergleich mit dem Ergebnis aus Schritt 2.</p>`,
@@ -770,8 +896,8 @@ function hilfen(einfach, beispiel) {
 }
 /* Zwischenfrage: kleine Aufgabe mit sofortigem ✓/✗ (ohne Lösung) */
 function zwischenfrage(root, html, pruefe, tipp) {
-  const d = document.createElement('div'); d.className = 'zwischen';
-  d.innerHTML = `<div class="zf-titel">Kurz geprüft</div>${html}<div class="nav"><button class="btn haupt">Prüfen</button></div><div class="rm"></div>`;
+  const d = document.createElement('div'); d.className = 'aufgabe';
+  d.innerHTML = `<div class="af-kopf">${ICON.a}<span class="af-nr">${++aufgabenNr}</span>Aufgabe</div>${html}<div class="nav"><button class="btn haupt">Prüfen</button></div><div class="rm"></div>`;
   root.appendChild(d); auswahlAktiv(d);
   d.querySelector('.btn.haupt').onclick = () => {
     const ok = pruefe(d);
@@ -787,18 +913,48 @@ function bauSchritt2() {
     '<p>Teilchen kann man nicht einzeln zählen. In fünf kleinen Abschnitten lernst du, wie man sie trotzdem zählt und wie man mit den riesigen Anzahlen bequem rechnet.</p>');
 
   /* 2.1 Zählen durch Wiegen */
-  const a1 = karte(`<h3>2.1 Zählen durch Wiegen</h3>
+  const a1 = karte(`${mt(1, 'Zählen durch Wiegen')}
     <p>Wie viele Büroklammern sind in einer vollen Packung? Statt zu zählen, kannst du wiegen: Alle Büroklammern sind gleich schwer. Wiegst du eine Büroklammer und die ganze Packung, erhältst du die Anzahl <span class="f"><i>N</i></span> durch Teilen:</p>
     <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Packung)</span><span><i>m</i>(eine Klammer)</span></span></p>
-    <p class="klein">Probiert es aus: Wiegt eine Handvoll Büroklammern oder Schrauben und einzelne Stücke, berechnet die Anzahl und zählt zur Kontrolle nach. Wiegt besser 10 Stück und teilt durch 10, das ist genauer.</p>
+    <p>Probiert es selbst aus: Versuch V1 unten.</p>
     ${hilfen('Stell dir vor, eine Klammer wiegt 0,5 g und die Packung 50 g. Wie oft passen 0,5 g in 50 g? 100-mal. Also sind 100 Klammern in der Packung. Teilen beantwortet die Frage „Wie oft passt das eine ins andere?“.',
       '<b>Aufgabe:</b> Ein Zuckerwürfel wiegt 2,5 g, die Packung Zucker 500 g.<br><b>Rechnung:</b> <span class="f"><i>N</i> = 500 g : 2,5 g = 200</span>. Die Einheit g kürzt sich, die Anzahl hat keine Einheit.<br><b>Antwort:</b> In der Packung sind 200 Zuckerwürfel.')}`);
   const reis = wahlZufall([[0.025, 50], [0.02, 40], [0.025, 75]]);
-  zwischenfrage(a1, `<p>Ein Reiskorn wiegt ${komma(reis[0], 3)} g. Wie viele Körner sind in ${reis[1]} g Reis?</p><div class="zeile"><span class="f"><i>N</i> =</span> <input type="text" inputmode="decimal" id="zf21"></div>`,
+  zwischenfrage(a1, `<p>Ein Reiskorn wiegt ${komma(reis[0], 3)} g. <b>Berechne</b>, wie viele Körner in ${reis[1]} g Reis sind.</p><div class="zeile"><span class="f"><i>N</i> =</span> <input type="text" inputmode="decimal" id="zf21"></div>`,
     () => nahe(zahl($('zf21').value), reis[1] / reis[0], 0.005), 'Teile die Masse aller Körner durch die Masse eines Korns.');
 
+  /* V1: Zählen durch Wiegen mit Büroklammern */
+  const v1 = versuch(1, {
+    titel: 'Büroklammern zählen, ohne zu zählen',
+    material: ['Waage (auf 0,01 g genau)', 'Wägeschälchen', 'eine Handvoll gleicher Büroklammern<br><span class="klein">alternativ Schrauben oder Unterlegscheiben</span>'],
+    entsorgung: ['Büroklammern zurück in die Schachtel', 'Waage auf null stellen und zurückstellen'],
+    schritte: ['Stelle das leere Wägeschälchen auf die Waage und tariere (auf null stellen).', 'Lege <b>10 Büroklammern</b> hinein. Notiere die Masse.', 'Nimm die 10 Klammern heraus. Lege eine <b>Handvoll</b> Büroklammern hinein (nicht zählen!). Notiere die Masse.', '<i>Berechne</i> die Masse einer Klammer und daraus die Anzahl in der Handvoll.', '<i>Zähle</i> zur Kontrolle nach und <i>vergleiche</i>.'],
+    skizze: `<rect x="70" y="110" width="160" height="40" rx="6" fill="#e9ecef" stroke="#34495e" stroke-width="2"/>
+      <rect x="160" y="120" width="56" height="20" rx="3" fill="#cfe8d6" stroke="#34495e"/><text x="188" y="135" text-anchor="middle" font-size="13" font-family="monospace" fill="#1a1a18">12,40 g</text>
+      <rect x="140" y="98" width="20" height="12" fill="#34495e"/>
+      <path d="M90 98h120l-12-16H102z" fill="#fff" stroke="#34495e" stroke-width="2"/>
+      ${[0, 1, 2, 3, 4].map(k => `<path d="M${108 + k * 17} 92v-10a4 4 0 0 1 8 0v12a3 3 0 0 1-6 0v-9" fill="none" stroke="#7a8794" stroke-width="2"/>`).join('')}
+      <text x="150" y="165" text-anchor="middle" font-size="12" fill="#6b6960">Waage mit Wägeschälchen</text>`,
+    auswertung: `<table class="tab"><tr><td class="l">Masse von 10 Klammern</td><td><input type="text" inputmode="decimal" id="v1_10"> g</td></tr>
+      <tr><td class="l">Masse einer Klammer (berechnet)</td><td><input type="text" inputmode="decimal" id="v1_1"> g</td></tr>
+      <tr><td class="l">Masse der Handvoll</td><td><input type="text" inputmode="decimal" id="v1_p"> g</td></tr>
+      <tr><td class="l">Anzahl (berechnet)</td><td><input type="text" inputmode="decimal" id="v1_n"></td></tr>
+      <tr><td class="l">Anzahl (gezählt)</td><td><input type="text" inputmode="decimal" id="v1_z"></td></tr></table>
+      <div class="nav keindruck"><button class="btn haupt" id="v1_pr">Rechnung prüfen</button></div><div class="anzeige" id="v1_rm"></div>
+      <p class="klein"><i>Erkläre</i> im Portfolio, warum berechnete und gezählte Anzahl etwas voneinander abweichen können.</p>`,
+  });
+  v1.querySelector('#v1_pr').onclick = () => {
+    const m10 = zahl($('v1_10').value), m1 = zahl($('v1_1').value), mp = zahl($('v1_p').value), n = zahl($('v1_n').value);
+    let t;
+    if (!(m10 > 0 && m1 > 0 && mp > 0 && n > 0)) t = '<span class="zeichen nein">Trage zuerst alle Messwerte und Rechnungen ein.</span>';
+    else if (!nahe(m1, m10 / 10, 0.02, 0.005)) t = '<span class="zeichen nein">✗ Die Masse einer Klammer stimmt noch nicht.</span><div class="tipp">Teile die Masse von 10 Klammern durch 10.</div>';
+    else if (Math.abs(n - mp / m1) > Math.max(1, 0.02 * mp / m1)) t = '<span class="zeichen nein">✗ Die berechnete Anzahl stimmt noch nicht.</span><div class="tipp">Teile die Masse der Handvoll durch die Masse einer Klammer und runde auf eine ganze Zahl.</div>';
+    else t = '<span class="zeichen ok">✓ Deine Rechnung stimmt.</span> Vergleiche jetzt mit der gezählten Anzahl.';
+    $('v1_rm').innerHTML = t;
+  };
+
   /* 2.2 Auf Atome übertragen */
-  const a2 = karte(`<h3>2.2 Atome zählen durch Wiegen</h3>
+  const a2 = karte(`${mt(2, 'Atome zählen durch Wiegen')}
     <p>Mit Atomen geht es genauso. Die Masse eines Atoms kennst du aus Schritt 1: Atommasse in u mal 1,66 · 10<sup>−24</sup> g/u.</p>
     <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Portion)</span><span><i>m</i>(Teilchen)</span></span></p>
     ${hilfen('Es ist dieselbe Rechnung wie bei den Büroklammern. Nur ist ein Atom so leicht, dass schon in einem Gramm unvorstellbar viele davon stecken.',
@@ -808,19 +964,19 @@ function bauSchritt2() {
     () => nahe(zpWert('zf22').wert, m22 / (AM[e22] * U), 0.015), 'Berechne zuerst die Masse eines Atoms in g. Teile dann die Masse der Portion durch diese Masse.');
 
   /* 2.3 Bündeln: das Mol */
-  const a3 = karte(`<h3>2.3 Bündeln: das Mol</h3>
+  const a3 = karte(`${mt(3, 'Bündeln: das Mol')}
     <p>Mit so großen Zahlen rechnet niemand gern. Im Alltag bündelt man deshalb: Ein <b>Paar</b> enthält 2 Stück, ein <b>Dutzend</b> enthält 12 Stück. Für Teilchen braucht man ein viel größeres Bündel, das <b>Mol</b>:</p>
     <div class="merke"><div class="titel">Das Mol</div>Ein Mol enthält 6,02 · 10<sup>23</sup> Teilchen.</div>
     <p>Warum gerade diese Zahl? Rechne nach, wie viele Atome in <b>12 g</b> Kohlenstoff stecken (Atommasse 12,0 u):</p>`);
   zwischenfrage(a3, `<div class="zeile"><span class="f"><i>N</i> ≈</span> ${zpFeld('zf23')}</div>`,
-    () => nahe(zpWert('zf23').wert, 12 / (12 * U), 0.015), 'Wie in 2.2: <i>N</i> = 12 g : (12,0 · 1,66 · 10<sup>−24</sup> g).');
+    () => nahe(zpWert('zf23').wert, 12 / (12 * U), 0.015), 'Wie in M2: <i>N</i> = 12 g : (12,0 · 1,66 · 10<sup>−24</sup> g).');
   const a3b = document.createElement('div'); a3.appendChild(a3b);
   a3b.innerHTML = `${merksatz('Warum 6,02 · 10<sup>23</sup>?', 'Ein Mol Atome hat so viele Gramm, wie die Atommasse in u angibt. 12 g Kohlenstoff, 16 g Sauerstoff-Atome, 23 g Natrium enthalten jeweils ein Mol Atome. Genau dafür wurde die Zahl so gewählt.', 'die Rechnung oben gelöst hast')}
     <p class="klein">Seit 2019 ist das Mol über die Zahl 6,022 140 76 · 10<sup>23</sup> festgelegt. Wir rechnen mit 6,02 · 10<sup>23</sup>.</p>
     ${hilfen('Ein Mol ist wie ein riesiger Eierkarton, in den immer 6,02 · 10<sup>23</sup> Teilchen passen. Der Karton ist so gewählt, dass ein voller Karton Kohlenstoff-Atome 12 g wiegt, ein voller Karton Natrium-Atome 23 g, und so weiter.', '')}`;
 
   /* 2.4 Stoffmenge und Sprachregeln */
-  const a4 = karte(`<h3>2.4 Die Stoffmenge</h3>
+  const a4 = karte(`${mt(4, 'Die Stoffmenge')}
     <p>Wie viele Mol Teilchen eine Stoffportion enthält, gibt die <b>Stoffmenge <span class="f"><i>n</i></span></b> an. Ihre Einheit ist <b>mol</b>. Drei Größen solltest du jetzt sauber auseinanderhalten:</p>
     <table class="tab"><tr><th>Größe</th><th>Zeichen</th><th>Einheit</th><th>Beispiel für Wasser</th></tr>
       <tr><td class="l">Teilchenzahl</td><td><span class="f"><i>N</i></span></td><td>keine</td><td class="l">1,204 · 10<sup>24</sup> Wasser-Moleküle</td></tr>
@@ -838,7 +994,7 @@ function bauSchritt2() {
     d => ord24[gewaehlt(d, 'zf24')] === 0, 'Prüfe jede Aussage: Ist das Teilchen genannt? Wird die Stoffmenge mit einer Masse gleichgesetzt?');
 
   /* 2.5 Umrechnen mit N_A */
-  const a5 = karte(`<h3>2.5 Umrechnen zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span></h3>
+  const a5 = karte(`${mt(5, 'Umrechnen zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span>')}
     <p>Ein Mol enthält 6,02 · 10<sup>23</sup> Teilchen, zwei Mol doppelt so viele, und so weiter. Ergänze die Tabelle.</p>
     <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th><th>Teilchenzahl <span class="f"><i>N</i></span></th></tr>
       ${[1, 2, 3].map(v => `<tr><td>${v} mol</td><td>${zpFeld('nN' + v)}</td></tr>`).join('')}</table>
@@ -862,14 +1018,14 @@ function bauSchritt2() {
     }
   };
 
-  karte(`<h3>Formel 1 umstellen</h3>
+  karte(`${mt(6, 'Formel 1 umstellen')}
     <p>Oft kennst du die Teilchenzahl und suchst die Stoffmenge. Stelle <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span> nach <span class="f"><i>n</i></span> um: Wähle, was du auf <b>beiden</b> Seiten tust.</p>
     <div id="um1"></div>
     <p class="klein">Kontrolle mit dem TI-Nspire: <span class="f">solve(N = n · a, n)</span> (a steht für <i>N</i><sub>A</sub>). Erst von Hand umstellen, dann kontrollieren.</p>`);
   umstellTrainer($('um1'), [['N'], ['n', 'NA']], 'n', ['n', 'N', 'NA'], () => formelFrei('N'));
 
   const kw2 = wirk(), t2 = WIRKSTOFFE[kw2], N2soll = t2.tablette / 1000 / (masse(kw2) * U);
-  zurueck(`<p>Deine ${t2.form} enthält ${t2.tablette} mg ${wirkName()}. <b>Berechne</b> mit „Zählen durch Wiegen“ (2.2), wie viele Formeleinheiten ${stoffF(kw2)} darin stecken. Die Masse einer Formeleinheit hast du in Schritt 1 berechnet.</p>
+  zurueck(`<p>Deine ${t2.form} enthält ${t2.tablette} mg ${wirkName()}. <b>Berechne</b> mit „Zählen durch Wiegen“ (M2), wie viele Formeleinheiten ${stoffF(kw2)} darin stecken. Die Masse einer Formeleinheit hast du in Schritt 1 berechnet.</p>
     <div class="zeile"><span class="f"><i>N</i> ≈</span> ${zpFeld('zt2')}</div>
     <p><b>Gib</b> das Ergebnis dann als Stoffmenge an: Wie viel Mol sind das ungefähr? Notiere es im Portfolio.</p>
     <div class="portfolio"><b>Für dein Portfolio:</b> Schreibe die Rechnung auf. Ergänze im Glossar <i>Teilchenzahl</i>, <i>Stoffmenge</i>, <i>Mol</i> und <i>Avogadro-Konstante</i>. Schreibe die drei Sprachregeln ab und erkläre in einem Satz den Unterschied zwischen <span class="f"><i>n</i></span> und <span class="f"><i>N</i></span>. Übertrage Formel 1 in deine Formelkarte.</div>`,
@@ -879,7 +1035,7 @@ function bauSchritt2() {
     'Ich kann Stoffmenge, Teilchenzahl und Masse unterscheiden und halte die Sprachregeln ein.', 'Ich kann mit <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span> rechnen und die Formel nach <span class="f"><i>n</i></span> umstellen.']);
 
   checkpoint('mol', 'Die Abzähleinheit Mol', erzeugeMol,
-    'Lies 2.4 und 2.5 noch einmal und öffne dort „Hier nochmal einfach erklärt“. Die Stoffmenge hat die Einheit mol, die Teilchenzahl hat keine Einheit. Wenn du <span class="f"><i>n</i></span> suchst, teilst du die Teilchenzahl durch <span class="f"><i>N</i><sub>A</sub></span>.', 2);
+    'Lies M4 und M5 noch einmal und öffne dort „Hier nochmal einfach erklärt“. Die Stoffmenge hat die Einheit mol, die Teilchenzahl hat keine Einheit. Wenn du <span class="f"><i>n</i></span> suchst, teilst du die Teilchenzahl durch <span class="f"><i>N</i><sub>A</sub></span>.', 2);
   weitergedacht(`<p>Ein Sandkorn hat etwa das Volumen 1 mm³. Man verteilt ein Mol Sandkörner gleichmäßig über ganz Deutschland (Fläche etwa 357 000 km²). <b>Schätze</b> zuerst, wie hoch der Sand läge. <b>Berechne</b> es dann.</p>
     <p class="klein">Tipp: 1 km² = 10<sup>12</sup> mm².</p>`);
   weiterNav(2);
@@ -918,9 +1074,9 @@ function bauSchritt3() {
     '<p>Im Labor zählt man keine Teilchen, man <b>wiegt</b>. Du brauchst also einen Weg von der Masse zur Stoffmenge. Der Schlüssel ist die Masse von einem Mol.</p>');
 
   /* 3.1 Masse von einem Mol */
-  const b1 = karte(`<h3>3.1 Die Masse von einem Mol</h3>
-    <p>In 2.3 hast du gesehen: Ein Mol Kohlenstoff-Atome hat die Masse 12 g, die Atommasse ist 12 u. Gilt das für alle Teilchen? Leite es her. Du kennst zwei Formeln:</p>
-    <ul class="text"><li>Zählen durch Wiegen (2.2), umgestellt: <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span></li>
+  const b1 = karte(`${mt(1, 'Die Masse von einem Mol')}
+    <p>In Schritt 2 (M3) hast du gesehen: Ein Mol Kohlenstoff-Atome hat die Masse 12 g, die Atommasse ist 12 u. Gilt das für alle Teilchen? Leite es her. Du kennst zwei Formeln:</p>
+    <ul class="text"><li>Zählen durch Wiegen (Schritt 2, M2), umgestellt: <span class="f"><i>m</i> = <i>N</i> · <i>m</i>(Teilchen)</span></li>
       <li>Formel 1: <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span></li></ul>
     <div id="her1"></div>`);
   herleitung($('her1'), [
@@ -941,7 +1097,7 @@ function bauSchritt3() {
 
   /* 3.2 Mehr als ein Mol: Dreisatz und Formel */
   const werte = [2, 0.5, 0.1];
-  const b2 = karte(`<h3>3.2 Von der Stoffmenge zur Masse</h3>
+  const b2 = karte(`${mt(2, 'Von der Stoffmenge zur Masse')}
     <p>Ein Mol ${STOFFE[kw].name} ${stoffF(kw)} hat die Masse ${komma(Mw, 1)} g. Ergänze die Tabelle.</p>
     <table class="tab"><tr><th>Stoffmenge <span class="f"><i>n</i></span></th><th>Masse <span class="f"><i>m</i></span></th></tr>
       <tr><td>1 mol</td><td>${komma(Mw, 1)} g</td></tr>
@@ -966,7 +1122,7 @@ function bauSchritt3() {
     }
   };
 
-  karte(`<h3>3.3 Formel 2 umstellen und rechnen</h3>
+  karte(`${mt(3, 'Formel 2 umstellen und rechnen')}
     <p>Stelle <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span> nach der Stoffmenge <span class="f"><i>n</i></span> um.</p>
     <div id="um2"></div>
     <p class="klein">Kontrolle mit dem TI-Nspire: <span class="f">solve(m = n · mm, n)</span> (mm steht für <i>M</i>, weil der Rechner m und M nicht unterscheidet).</p>
@@ -993,7 +1149,7 @@ function bauSchritt3() {
     'Ich kann mit <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span> rechnen und die Formel umstellen.', 'Ich kann eine Rechnung mit dem Rechenschema aufschreiben (gegeben, gesucht, Formel, Einsetzen, Antwort).']);
 
   checkpoint('molmasse', 'Die molare Masse', erzeugeMolmasse,
-    'Öffne in 3.1 und 3.3 „Hier nochmal einfach erklärt“ und das Beispiel. Rechne Milligramm vorher in Gramm um (1000 mg = 1 g) und achte darauf, ob nach mol oder mmol gefragt ist.', 3);
+    'Öffne in M1 und M3 „Hier nochmal einfach erklärt“ und das Beispiel. Rechne Milligramm vorher in Gramm um (1000 mg = 1 g) und achte darauf, ob nach mol oder mmol gefragt ist.', 3);
   weitergedacht(`<p><b>Berechne</b> für alle drei Wirkstoffe, welche Stoffmenge in 1 g steckt. <b>Vergleiche</b> mit deiner Vermutung vom Start.</p>
     <p class="klein">Achtung: Wie viele Säureteilchen ein Wirkstoffteilchen schafft, ist bei den drei Wirkstoffen nicht gleich. Das klärst du in Schritt 5.</p>`);
   weiterNav(3);
