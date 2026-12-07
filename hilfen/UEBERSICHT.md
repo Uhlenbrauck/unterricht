@@ -16,6 +16,19 @@ Erzeugt von `tools/hilfen.py`. Nicht von Hand bearbeiten.
 | m10-pq-1-3 | AB 13 | 1 | Hilfekarte 3 | https://uhlenbrauck.github.io/unterricht/h/m10-pq-1-3/ | [PNG](../qr/m10-pq-1-3.png) |
 | m10-pq-1-4 | AB 13 | 1 | Hilfekarte 4 | https://uhlenbrauck.github.io/unterricht/h/m10-pq-1-4/ | [PNG](../qr/m10-pq-1-4.png) |
 | m10-pq-1-5 | AB 13 | 1 | Hilfekarte 5 | https://uhlenbrauck.github.io/unterricht/h/m10-pq-1-5/ | [PNG](../qr/m10-pq-1-5.png) |
+| m10-misch-1-1 | AB 16 plus | 1 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-misch-1-1/ | [PNG](../qr/m10-misch-1-1.png) |
+| m10-misch-1-2 | AB 16 plus | 1 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-misch-1-2/ | [PNG](../qr/m10-misch-1-2.png) |
+| m10-vieta-1a-1 | AB 16 | 1a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-1a-1/ | [PNG](../qr/m10-vieta-1a-1.png) |
+| m10-vieta-1a-2 | AB 16 | 1a | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-1a-2/ | [PNG](../qr/m10-vieta-1a-2.png) |
+| m10-vieta-1b-1 | AB 16 | 1b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-1b-1/ | [PNG](../qr/m10-vieta-1b-1.png) |
+| m10-vieta-1b-2 | AB 16 | 1b | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-1b-2/ | [PNG](../qr/m10-vieta-1b-2.png) |
+| m10-vieta-2a-1 | AB 16 | 2a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-2a-1/ | [PNG](../qr/m10-vieta-2a-1.png) |
+| m10-vieta-2a-2 | AB 16 | 2a | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-2a-2/ | [PNG](../qr/m10-vieta-2a-2.png) |
+| m10-vieta-2b-1 | AB 16 | 2b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-2b-1/ | [PNG](../qr/m10-vieta-2b-1.png) |
+| m10-vieta-merke-l | AB 16 | Merke | Lösung | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-merke-l/ | [PNG](../qr/m10-vieta-merke-l.png) |
+| m10-vieta-3b-1 | AB 16 | 3b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-3b-1/ | [PNG](../qr/m10-vieta-3b-1.png) |
+| m10-vieta-3d-1 | AB 16 | 3d | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-3d-1/ | [PNG](../qr/m10-vieta-3d-1.png) |
+| m10-vieta-3d-2 | AB 16 | 3d | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-3d-2/ | [PNG](../qr/m10-vieta-3d-2.png) |
 | mgk-mind-a-1 | AB 44A | a) | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/mgk-mind-a-1/ | [PNG](../qr/mgk-mind-a-1.png) |
 | mgk-mind-a-2 | AB 44A | b) | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/mgk-mind-a-2/ | [PNG](../qr/mgk-mind-a-2.png) |
 | mgk-mind-a-3 | AB 44A | c) | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/mgk-mind-a-3/ | [PNG](../qr/mgk-mind-a-3.png) |
