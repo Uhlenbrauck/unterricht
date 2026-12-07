@@ -7,6 +7,15 @@ Erzeugt von `tools/hilfen.py`. Nicht von Hand bearbeiten.
 | c7-agg-1b-1 | AB 06 | 1b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-agg-1b-1/ | [PNG](../qr/c7-agg-1b-1.png) |
 | c7-agg-1b-2 | AB 06 | 1b | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/c7-agg-1b-2/ | [PNG](../qr/c7-agg-1b-2.png) |
 | c7-agg-1c-1 | AB 06 | 1c | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-agg-1c-1/ | [PNG](../qr/c7-agg-1c-1.png) |
+| c7-halte-1c-1 | AB 07 plus | 1c | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-1c-1/ | [PNG](../qr/c7-halte-1c-1.png) |
+| c7-halte-2c-1 | AB 07 plus | 2c | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-2c-1/ | [PNG](../qr/c7-halte-2c-1.png) |
+| c7-halte-3a-1 | AB 07 plus | 3a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-3a-1/ | [PNG](../qr/c7-halte-3a-1.png) |
+| c7-halte-3a-2 | AB 07 plus | 3a | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-3a-2/ | [PNG](../qr/c7-halte-3a-2.png) |
+| c7-halte-3b-1 | AB 07 plus | 3b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-3b-1/ | [PNG](../qr/c7-halte-3b-1.png) |
+| c7-halte-3c-1 | AB 07 plus | 3c | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-3c-1/ | [PNG](../qr/c7-halte-3c-1.png) |
+| c7-halte-4a-1 | AB 07 plus | 4a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-4a-1/ | [PNG](../qr/c7-halte-4a-1.png) |
+| c7-halte-4b-1 | AB 07 plus | 4b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-4b-1/ | [PNG](../qr/c7-halte-4b-1.png) |
+| c7-halte-4c-1 | AB 07 plus | 4c | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-4c-1/ | [PNG](../qr/c7-halte-4c-1.png) |
 | m10-ausm-ha-1 | AB 15 Wiederholung | HA | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-ausm-ha-1/ | [PNG](../qr/m10-ausm-ha-1.png) |
 | m10-ausm-ha-2 | AB 15 Wiederholung | HA | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-ausm-ha-2/ | [PNG](../qr/m10-ausm-ha-2.png) |
 | m10-ausm-ha-3 | AB 15 Wiederholung | HA | Hilfekarte 3 | https://uhlenbrauck.github.io/unterricht/h/m10-ausm-ha-3/ | [PNG](../qr/m10-ausm-ha-3.png) |
