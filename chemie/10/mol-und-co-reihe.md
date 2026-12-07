@@ -85,3 +85,17 @@ Bausteine pro Schritt, Reihenfolge:
 Die Vermutung aus dem Start („Welcher Wirkstoff schafft pro Gramm am meisten Säure?“) wird in Schritt 5–7 rechnerisch
 und mit der Titration geprüft (E3/E4). Archiv-Material von lncu dazu: Antazida-AB (archiv.lncu.de/inhalt/207.html),
 Laugenbrezel-Titration (archiv.lncu.de/inhalt/342.html), nur als Anregung, Texte eigen.
+
+### Überarbeitung 7.12. (nach Kais lncu-Screenshots)
+
+- **Übersicht** als Startbildschirm (`#uebersicht`, auch ohne Hash): Liste der Schritte mit Nummer, Titel, Untertitel,
+  Symbolen (Aufgaben, Versuch, Formel) und Checkpoint-Status. `#schritt0` usw. bleiben gültig.
+- **Kopf zentriert:** Pager ‹ Schritt n von 7 ›, Titel, Untertitel, Knöpfe „Die Idee dahinter“ (nur `?lehrer`, klappt auf) und „Drucken“.
+- **Dialog zweier Figuren:** Mira fragt (Fall), Ole erklärt „Was wir schon kennen“ (eigene Zeichnungen).
+- **Bausteine gekennzeichnet:** M1, M2 … für Material (Nummerierung pro Schritt), V1 … für Versuche,
+  Aufgaben in orange umrandetem Kasten mit fortlaufender Nummer pro Schritt (statt „Kurz geprüft“).
+- **Versuche als V-Kasten im Lernpfad** (Kai 7.12.): Material, Chemikalien (GHS), Sicherheitshinweis, Entsorgen,
+  Durchführung mit eigener Skizze, Auswertungstabelle mit Rechenkontrolle. Keine separate AB-Seite.
+  Erster V-Kasten: Schritt 2, V1 „Büroklammern zählen, ohne zu zählen“.
+- Gestaltung eigenständig (eigene Farben, Figuren, Icons), nur der Aufbau ist an lncu.de angelehnt; Vermerk in „Die Idee dahinter“.
+- Spritzen bei Kai: 10, 20, 30, 60, 100 ml, Verbinder, Rückschlagventile, Dreiwegehähne; 1-ml-Spritzen bestellt.
