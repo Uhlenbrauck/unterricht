@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Exponentialfunktionen – Lernlandkarte</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #f7f6f2;
+    --surface: #ffffff;
+    --border:  #d9d6cc;
+    --text:    #1a1a18;
+    --muted:   #6b6960;
+    --accent:  #2d5a3d;
+    --blue:    #3b6fb6;
+    --blue-bg: #e8f0fa;
+    --hi:      #e07b1a;
+    --done:    #2d8a4e;
+  }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    padding: 12px 16px 4px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  header h1 { font-size: 18px; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 14px; }
+
+  .btn {
+    min-height: 44px; min-width: 44px;
+    padding: 0 18px;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--hi); border-color: var(--hi); color: #fff; }
+  .btn:active { transform: translateY(1px); }
+
+  .bar { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* ---------- Karte ---------- */
+  #map {
+    position: relative;
+    margin: 8px 16px 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 28px 44px;
+    padding: 18px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+  }
+  #arrows { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #arrows path { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+  #arrows path.todo { stroke: #c9cfd8; stroke-dasharray: 2 9; stroke-width: 4; }
+  #arrows polygon { fill: var(--blue); }
+  #arrows polygon.todo { fill: #c9cfd8; }
+
+  .group {
+    position: relative; z-index: 1;
+    border-radius: 12px;
+    background: #fbfaf6;
+    border: 1px dashed var(--border);
+    padding: 10px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .group h2 {
+    font-size: 14px; font-weight: 700;
+    color: var(--muted);
+  }
+
+  .station {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 4px 10px;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--blue-bg);
+    border: 2px solid var(--blue);
+    border-radius: 12px;
+    box-shadow: 2px 3px 0 rgba(0,0,0,.12);
+    transition: opacity .5s, filter .5s;
+  }
+  .station .icon { grid-row: span 2; width: 64px; height: 48px; }
+  .station .icon svg { width: 100%; height: 100%; }
+  .station h3 { font-size: 15px; font-weight: 650; line-height: 1.2; }
+  .station .num {
+    position: absolute; top: -12px; left: -12px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 700;
+    border: 2px solid #fff;
+  }
+  .station .merk { font-size: 17px; min-height: 1.4em; }
+  .station .merk math { font-size: 1.1em; }
+  .station .merk .klein { font-size: 13px; color: var(--muted); }
+
+  /* Zustände */
+  .station.todo { opacity: .38; filter: grayscale(1); box-shadow: none; border-style: dashed; }
+  .station.todo .merk { visibility: hidden; }
+  .station.done .num { background: var(--done); }
+  .station.done .num::after { content: "✓"; position: absolute; right: -14px; bottom: -6px;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--done); color: #fff;
+    font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; }
+  .station.now { border-color: var(--hi); background: #fff4e8; box-shadow: 0 0 0 4px rgba(224,123,26,.25), 2px 3px 0 rgba(0,0,0,.12); }
+  .station.now .num { background: var(--hi); }
+  .station.now::before {
+    content: "heute"; position: absolute; top: -11px; left: 44px;
+    background: var(--hi); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .station.pop { animation: pop .7s ease-out both; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.85); } 70% { transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+
+  /* Lehrermodus */
+  #teacher { display: none; }
+  body.lehrer #teacher { display: flex; }
+  #teacher .note { font-size: 13px; color: var(--muted); }
+
+  /* Hochformat: Gruppen untereinander */
+  @media (max-aspect-ratio: 1/1) {
+    #map { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .group { grid-column: 1 !important; grid-row: var(--ord) !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .station.pop { animation: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exponentialfunktionen</h1>
+  <span class="sub">Lernlandkarte · Mathematik GK Q2</span>
+  <div class="bar">
+    <div id="teacher" class="bar">
+      <button class="btn" id="back" aria-label="Station zurück">◀</button>
+      <span class="note" id="standNote"></span>
+      <button class="btn" id="fwd" aria-label="Station weiter">▶</button>
+    </div>
+    <button class="btn primary" id="today">Heute</button>
+  </div>
+</header>
+
+<main id="map">
+  <svg id="arrows" aria-hidden="true"></svg>
+
+  <!-- Reihenfolge der Gruppen quer: Zeile 1 links → rechts, Zeile 2 rechts → links -->
+  <section class="group" style="grid-column:1;grid-row:1;--ord:1">
+    <h2>Exponentielles Wachstum</h2>
+    <div class="station" data-n="1">
+      <span class="num">1</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 44H60M6 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M6 40 C 26 39, 40 34, 58 6" stroke="#c0392b" stroke-width="3" fill="none"/></svg></div>
+      <h3>Wachstum mit festem Faktor</h3>
+      <div class="merk"><math><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>c</mi><mo>·</mo><msup><mi>a</mi><mi>x</mi></msup></math></div>
+    </div>
+    <div class="station" data-n="2">
+      <span class="num">2</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 44H60M32 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M4 30 C 24 29, 40 22, 56 4" stroke="#c0392b" stroke-width="3" fill="none"/><path d="M4 18 C 24 19, 40 26, 56 44" stroke="#3b6fb6" stroke-width="3" fill="none"/><path d="M4 36H60" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3"/></svg></div>
+      <h3>Graph und Parameter</h3>
+      <div class="merk"><math><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>c</mi><mo>·</mo><msup><mi>a</mi><mi>x</mi></msup><mo>+</mo><mi>d</mi></math></div>
+    </div>
+  </section>
+
+  <section class="group" style="grid-column:2;grid-row:1;--ord:2">
+    <h2>Die natürliche Exponentialfunktion</h2>
+    <div class="station" data-n="3">
+      <span class="num">3</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 44H60M20 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M4 41 C 22 38, 34 30, 46 4" stroke="#c0392b" stroke-width="3" fill="none"/><path d="M8 26H56" stroke="#555" stroke-width="2"/><circle cx="30" cy="26" r="5" fill="#fff" stroke="#3b6fb6" stroke-width="3"/></svg></div>
+      <h3>Die Zahl e</h3>
+      <div class="merk"><math><mrow><mo>(</mo><msup><mi>e</mi><mi>x</mi></msup><mo>)</mo></mrow><mo>′</mo><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup></math></div>
+    </div>
+    <div class="station" data-n="4">
+      <span class="num">4</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><rect x="4" y="16" width="22" height="16" rx="3" fill="#fff" stroke="#3b6fb6" stroke-width="2.5"/><rect x="38" y="16" width="22" height="16" rx="3" fill="#fff" stroke="#c0392b" stroke-width="2.5"/><path d="M27 24H36" stroke="#555" stroke-width="2.5"/><path d="M33 20L37 24L33 28" stroke="#555" stroke-width="2.5" fill="none"/></svg></div>
+      <h3>Ableitung von e<sup>mx+n</sup></h3>
+      <div class="merk"><math><mrow><mo>(</mo><msup><mi>e</mi><mrow><mi>m</mi><mi>x</mi><mo>+</mo><mi>n</mi></mrow></msup><mo>)</mo></mrow><mo>′</mo><mo>=</mo><mi>m</mi><mo>·</mo><msup><mi>e</mi><mrow><mi>m</mi><mi>x</mi><mo>+</mo><mi>n</mi></mrow></msup></math></div>
+    </div>
+  </section>
+
+  <section class="group" style="grid-column:3;grid-row:1;--ord:3">
+    <h2>Wachstum und Zerfall</h2>
+    <div class="station" data-n="5">
+      <span class="num">5</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 44H60M6 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M6 8 C 18 28, 34 38, 58 41" stroke="#3b6fb6" stroke-width="3" fill="none"/><path d="M6 41 C 30 39, 44 32, 58 8" stroke="#c0392b" stroke-width="3" fill="none"/></svg></div>
+      <h3>Wachstum und Zerfall</h3>
+      <div class="merk"><math><mi>f</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>a</mi><mo>·</mo><msup><mi>e</mi><mrow><mi>k</mi><mi>t</mi></mrow></msup></math></div>
+    </div>
+    <div class="station" data-n="6">
+      <span class="num">6</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 44H60M6 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M6 12H60" stroke="#888" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M6 42 C 14 22, 28 15, 58 13" stroke="#c0392b" stroke-width="3" fill="none"/><text x="50" y="9" font-size="9" fill="#555">S</text></svg></div>
+      <h3>Begrenztes Wachstum</h3>
+      <div class="merk"><math><mi>f</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>S</mi><mo>−</mo><mi>c</mi><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi><mi>t</mi></mrow></msup></math></div>
+    </div>
+  </section>
+
+  <section class="group" style="grid-column:3;grid-row:2;--ord:4">
+    <h2>Zusammengesetzte e-Funktionen</h2>
+    <div class="station" data-n="7">
+      <span class="num">7</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><circle cx="18" cy="24" r="12" fill="#fff" stroke="#3b6fb6" stroke-width="2.5"/><circle cx="46" cy="24" r="12" fill="#fff" stroke="#c0392b" stroke-width="2.5"/><text x="14" y="29" font-size="14" font-style="italic" fill="#3b6fb6">u</text><text x="42" y="29" font-size="14" font-style="italic" fill="#c0392b">v</text><text x="29" y="29" font-size="14" fill="#555">·</text></svg></div>
+      <h3>Produktregel</h3>
+      <div class="merk"><math><mrow><mo>(</mo><mi>u</mi><mo>·</mo><mi>v</mi><mo>)</mo></mrow><mo>′</mo><mo>=</mo><mi>u</mi><mo>′</mo><mo>·</mo><mi>v</mi><mo>+</mo><mi>u</mi><mo>·</mo><mi>v</mi><mo>′</mo></math></div>
+    </div>
+    <div class="station" data-n="8">
+      <span class="num">8</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 40H60M10 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M4 44 C 10 40, 14 12, 22 12 C 32 12, 40 34, 60 38" stroke="#c0392b" stroke-width="3" fill="none"/><circle cx="22" cy="12" r="3" fill="#3b6fb6"/></svg></div>
+      <h3>Funktionen untersuchen</h3>
+      <div class="merk"><math><mi>f</mi><mo>′</mo><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>0</mn></math> <span class="klein">und</span> <math><msup><mi>e</mi><mi>x</mi></msup><mo>&gt;</mo><mn>0</mn></math></div>
+    </div>
+    <div class="station" data-n="9">
+      <span class="num">9</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 44H60M6 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M6 36 C 20 6, 36 6, 58 30" stroke="#c0392b" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="12" cy="24" r="3.5" fill="#3b6fb6"/><circle cx="30" cy="13" r="3.5" fill="#3b6fb6"/><circle cx="52" cy="24" r="3.5" fill="#3b6fb6"/></svg></div>
+      <h3>Parameter bestimmen</h3>
+      <div class="merk"><span class="klein">Bedingungen → Gleichungen →</span> <b>solve</b></div>
+    </div>
+  </section>
+
+  <section class="group" style="grid-column:2;grid-row:2;--ord:5">
+    <h2>Integrale</h2>
+    <div class="station" data-n="10">
+      <span class="num">10</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M10 40 C 18 10, 30 10, 44 26 L44 40 Z" fill="#9fc0e6"/><path d="M4 40H60M6 46V4" stroke="#555" stroke-width="2" fill="none"/><path d="M6 42 C 16 8, 32 6, 58 34" stroke="#c0392b" stroke-width="3" fill="none"/></svg></div>
+      <h3>Integrale im Kontext</h3>
+      <div class="merk"><math><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.17em"/><mi>d</mi><mi>x</mi></mrow><mo>=</mo><mi>F</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>−</mo><mi>F</mi><mo>(</mo><mi>a</mi><mo>)</mo></math></div>
+    </div>
+  </section>
+
+  <section class="group" style="grid-column:1;grid-row:2;--ord:6">
+    <h2>Weitere Funktionen</h2>
+    <div class="station" data-n="11">
+      <span class="num">11</span>
+      <div class="icon"><svg viewBox="0 0 64 48"><path d="M4 24H60M6 46V2" stroke="#555" stroke-width="2" fill="none"/><path d="M6 24 C 12 6, 18 6, 22 24 S 32 42, 38 24 S 50 6, 56 24" stroke="#c0392b" stroke-width="3" fill="none"/><path d="M6 24 C 10 14, 30 10, 60 8" stroke="#3b6fb6" stroke-width="2.5" fill="none"/></svg></div>
+      <h3>sin, cos, √x und 1/x</h3>
+      <div class="merk"><math><mrow><mo>(</mo><mi>sin</mi><mspace width="0.17em"/><mi>x</mi><mo>)</mo></mrow><mo>′</mo><mo>=</mo><mi>cos</mi><mspace width="0.17em"/><mi>x</mi></math> &nbsp; <math><mrow><mo>(</mo><mi>cos</mi><mspace width="0.17em"/><mi>x</mi><mo>)</mo></mrow><mo>′</mo><mo>=</mo><mo>−</mo><mi>sin</mi><mspace width="0.17em"/><mi>x</mi></math><br><math><mrow><mo>(</mo><msqrt><mi>x</mi></msqrt><mo>)</mo></mrow><mo>′</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msqrt><mi>x</mi></msqrt></mrow></mfrac></math> &nbsp; <math><mrow><mo>(</mo><mfrac><mn>1</mn><mi>x</mi></mfrac><mo>)</mo></mrow><mo>′</mo><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><msup><mi>x</mi><mn>2</mn></msup></mfrac></math></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== Stand der Reihe =====
+   STAND = Nummer der Station, an der der Kurs gerade arbeitet ("heute").
+   Alle Stationen davor gelten als erledigt. 0 = Reihe noch nicht begonnen.
+   Wird nach jeder Stunde angepasst. */
+const STAND = 0;
+
+const N = 11;
+const KEY = 'mgk-exp-karte-stand';
+const params = new URLSearchParams(location.search);
+const lehrer = params.has('lehrer');
+if (lehrer) document.body.classList.add('lehrer');
+
+function loadStand() {
+  if (params.has('stand')) return clamp(parseInt(params.get('stand'), 10));
+  let local = NaN;
+  try { local = parseInt(localStorage.getItem(KEY), 10); } catch (e) {}
+  if (!isNaN(local)) {
+    if (local <= STAND) { try { localStorage.removeItem(KEY); } catch (e) {} }
+    else return clamp(local);
+  }
+  return STAND;
+}
+function clamp(n) { return isNaN(n) ? 0 : Math.max(0, Math.min(N, n)); }
+let stand = loadStand();
+
+const stations = [...document.querySelectorAll('.station')];
+const byN = n => stations.find(s => +s.dataset.n === n);
+
+function applyState() {
+  stations.forEach(s => {
+    const n = +s.dataset.n;
+    s.classList.toggle('done', n < stand);
+    s.classList.toggle('now', n === stand);
+    s.classList.toggle('todo', n > stand);
+  });
+  document.getElementById('standNote').textContent =
+    stand === 0 ? 'noch nicht begonnen' : 'Station ' + stand;
+  document.getElementById('today').disabled = stand === 0;
+  drawArrows();
+}
+
+/* Pfeile zwischen aufeinanderfolgenden Stationen */
+const svg = document.getElementById('arrows');
+const map = document.getElementById('map');
+function drawArrows(animateTo) {
+  const m = map.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${m.width} ${m.height}`);
+  svg.innerHTML = '';
+  for (let n = 1; n < N; n++) {
+    const a = byN(n).getBoundingClientRect(), b = byN(n + 1).getBoundingClientRect();
+    const pa = edge(a, b, m), pb = edge(b, a, m);
+    const done = n + 1 <= stand;
+    const dx = pb.x - pa.x, dy = pb.y - pa.y;
+    const c1 = { x: pa.x + pa.nx * 30, y: pa.y + pa.ny * 30 };
+    const c2 = { x: pb.x + pb.nx * 30, y: pb.y + pb.ny * 30 };
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${pa.x},${pa.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${pb.x},${pb.y}`);
+    if (!done) path.setAttribute('class', 'todo');
+    svg.appendChild(path);
+    const head = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    const ux = -pb.nx, uy = -pb.ny, px = -uy, py = ux;
+    const tip = { x: pb.x, y: pb.y }, s = 11;
+    head.setAttribute('points', `${tip.x},${tip.y} ${tip.x - ux*s + px*s*.7},${tip.y - uy*s + py*s*.7} ${tip.x - ux*s - px*s*.7},${tip.y - uy*s - py*s*.7}`);
+    if (!done) head.setAttribute('class', 'todo');
+    svg.appendChild(head);
+    if (animateTo === n + 1) {
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+      head.style.opacity = 0;
+      path.getBoundingClientRect();
+      path.style.transition = 'stroke-dashoffset .9s ease-in-out';
+      path.style.strokeDashoffset = 0;
+      setTimeout(() => { head.style.transition = 'opacity .2s'; head.style.opacity = 1; }, 850);
+    }
+  }
+}
+/* Ankerpunkt am Rand von Rechteck r in Richtung von Rechteck o, mit Normalenrichtung */
+function edge(r, o, m) {
+  const cx = (r.left + r.right) / 2 - m.left, cy = (r.top + r.bottom) / 2 - m.top;
+  const ox = (o.left + o.right) / 2 - m.left, oy = (o.top + o.bottom) / 2 - m.top;
+  const dx = ox - cx, dy = oy - cy;
+  if (Math.abs(dy) > Math.abs(dx) * 0.6 && !(o.top < r.bottom && o.bottom > r.top)) {
+    const s = dy > 0 ? 1 : -1;
+    return { x: r.left - m.left + r.width * 0.82, y: cy + s * r.height / 2, nx: 0, ny: s };
+  }
+  const s = dx > 0 ? 1 : -1;
+  return { x: cx + s * r.width / 2, y: cy, nx: s, ny: 0 };
+}
+
+function showToday() {
+  if (stand === 0) return;
+  const st = byN(stand);
+  st.classList.remove('pop');
+  st.style.opacity = 0;
+  drawArrows(stand);
+  setTimeout(() => {
+    st.style.opacity = '';
+    void st.offsetWidth;
+    st.classList.add('pop');
+    st.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, stand > 1 ? 850 : 0);
+}
+
+function setStand(n) {
+  stand = clamp(n);
+  try { localStorage.setItem(KEY, String(stand)); } catch (e) {}
+  applyState();
+  showToday();
+}
+
+document.getElementById('today').addEventListener('click', showToday);
+document.getElementById('fwd').addEventListener('click', () => setStand(stand + 1));
+document.getElementById('back').addEventListener('click', () => setStand(stand - 1));
+
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => drawArrows(), 80); });
+applyState();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawArrows());
+</script>
+</body>
+</html>
