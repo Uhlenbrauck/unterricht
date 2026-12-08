@@ -14,6 +14,11 @@ Absprachen zur Reihe und zur Animation `aggregatzustaende.html`.
 
 Zwischen Schritt 4 und 5 wird die Tabelle im Plenum gesichert.
 
+Optionaler Zusatz (zuerst als Vertretung in der 7d, 08.12.2026): **AB 07 plus** „Bleibt die Temperatur immer stehen?“,
+Haltepunkte bei destilliertem Wasser im Vergleich zu Salzwasser und Kerzenwachs, Regel „ein Stoff ↔ Haltepunkt“ als
+Brücke zu Reinstoffe und Stoffgemische (ohne die Begriffe), dazu Übergänge im Alltag. Hilfekarten `c7-halte-…`.
+Das AB selbst liegt nicht im Repo.
+
 ## Links
 
 - Teil 1: https://uhlenbrauck.github.io/unterricht/chemie/7/aggregatzustaende.html#zustaende
