@@ -31,10 +31,10 @@ Säuren und Basen an (`saeuren-basen-reihe.md`).
 | 1 Teilchen wiegen (u, Molekül/Formeleinheit, Teilchenwaage) | `#schritt1` | gebaut |
 | 2 Mol (N = n · N_A, Diagramm, Umstell-Trainer) | `#schritt2` | gebaut |
 | 3 Molare Masse (m = n · M, Herleitung M = N_A · m(Teilchen), Rechenschema) | `#schritt3` | gebaut |
-| 4 Konzentrationen, Verdünnungsreihe | `#schritt4` | folgt |
-| 5 Neutralisation und Salzbildung | `#schritt5` | folgt |
-| 6 Titration | `#schritt6` | folgt |
-| 7 Produkt | `#schritt7` | folgt |
+| 4 Konzentrationen (n = c · V, m = c · V · M, c₁V₁ = c₂V₂, V1 Verdünnungsreihe, pH ohne Logarithmus) | `#schritt4` | gebaut 14.12. |
+| 5 Neutralisation und Salzbildung (Teilchenmodell, Gleichungen mit z, V1 Vorversuch, Formel 6, pro Gramm, Bewertung) | `#schritt5` | gebaut 14.12. |
+| 6 Titration (Vorhersage, V1 Titration 100 mg mit HCl 0,5 mol/l, Abweichung, Rückrechnung) | `#schritt6` | gebaut 14.12. |
+| 7 Produkt (Pflichtkern, Teilchensatz als PNG, Checkliste, Wahlprodukt, Vorstellung) | `#schritt7` | gebaut 14.12. |
 | Formelkarte | `#formeln` | gebaut |
 
 - Fortschritt (Wirkstoff, Checkpoint-Ergebnisse, Formelkarte) in `localStorage` des iPads, Schlüssel `molco-v1`.
@@ -99,3 +99,19 @@ Laugenbrezel-Titration (archiv.lncu.de/inhalt/342.html), nur als Anregung, Texte
   Erster V-Kasten: Schritt 2, V1 „Büroklammern zählen, ohne zu zählen“.
 - Gestaltung eigenständig (eigene Farben, Figuren, Icons), nur der Aufbau ist an lncu.de angelehnt; Vermerk in „Die Idee dahinter“.
 - Spritzen bei Kai: 10, 20, 30, 60, 100 ml, Verbinder, Rückschlagventile, Dreiwegehähne; 1-ml-Spritzen bestellt.
+
+## Schritte 4–7 (14.12.): Annahmen, noch nicht erprobt
+
+- **Waage auf 0,01 g** vorhanden (für 100 mg Probe in Schritt 6).
+- **Salzsäure 0,1 mol/l** für Verdünnungsreihe (Schritt 4) und Vorversuch (Schritt 5), **0,5 mol/l** als Maßlösung (Schritt 6).
+  GHS05 (H290) angenommen, mit dem Sicherheitsdatenblatt der Sammlung abgleichen.
+- **Indikator Methylorange** (Umschlag pH 3,1–4,4; CO₂ verfälscht nicht). Phenolphthalein und Bromthymolblau ungeeignet.
+  Für die Verdünnungsreihe Universalindikator-Papier.
+- **Erwartete Verbräuche** für 100 mg Reinstoff mit HCl 0,5 mol/l: Mg(OH)₂ 6,9 ml, CaCO₃ 4,0 ml, NaHCO₃ 2,4 ml.
+  Mg(OH)₂ löst sich langsam (Wartezeit 20 s pro Portion). Mengen **nicht erprobt**.
+- Pro Tablette mit Modell-Magensaft 0,1 mol/l: CaCO₃ 680 mg → 136 ml, Mg(OH)₂ 400 mg → 137 ml, NaHCO₃ 1000 mg → 119 ml
+  (alle > 100 ml, „Zurück zur Tablette“ in Schritt 5 erwartet „reicht“).
+- 1-ml-Spritzen (bestellt) für Verdünnung und Ende der Titration.
+- Formelkarte: Formel 3 n = c · V, 4 m = c · V · M, 5 c₁V₁ = c₂V₂, 6 V(Säure) = z · m : (M · c).
+- Teilchen im Modell: Ionen als Kreise mit Ladung, Wasser blaues Dreieck, CO₂ graues Sechseck; Lösungsmittel-Wasser nicht gezeichnet.
+- Excel-Vorlage für den Rechner (Wahlprodukt) noch offen.
