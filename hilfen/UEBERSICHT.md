@@ -16,6 +16,21 @@ Erzeugt von `tools/hilfen.py`. Nicht von Hand bearbeiten.
 | c7-halte-4a-1 | AB 07 plus | 4a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-4a-1/ | [PNG](../qr/c7-halte-4a-1.png) |
 | c7-halte-4b-1 | AB 07 plus | 4b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-4b-1/ | [PNG](../qr/c7-halte-4b-1.png) |
 | c7-halte-4c-1 | AB 07 plus | 4c | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/c7-halte-4c-1/ | [PNG](../qr/c7-halte-4c-1.png) |
+| m10-anw-1a-1 | Anwendungen (Buch S. 61–63) | 1a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-1a-1/ | [PNG](../qr/m10-anw-1a-1.png) |
+| m10-anw-1a-2 | Anwendungen (Buch S. 61–63) | 1a | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-1a-2/ | [PNG](../qr/m10-anw-1a-2.png) |
+| m10-anw-2-1 | Anwendungen (Buch S. 61–63) | 2 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-2-1/ | [PNG](../qr/m10-anw-2-1.png) |
+| m10-anw-2-2 | Anwendungen (Buch S. 61–63) | 2 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-2-2/ | [PNG](../qr/m10-anw-2-2.png) |
+| m10-anw-5-1 | Anwendungen (Buch S. 61–63) | 5 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-5-1/ | [PNG](../qr/m10-anw-5-1.png) |
+| m10-anw-5-2 | Anwendungen (Buch S. 61–63) | 5 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-5-2/ | [PNG](../qr/m10-anw-5-2.png) |
+| m10-anw-7a-1 | Anwendungen (Buch S. 61–63) | 7a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-7a-1/ | [PNG](../qr/m10-anw-7a-1.png) |
+| m10-anw-7b-1 | Anwendungen (Buch S. 61–63) | 7b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-7b-1/ | [PNG](../qr/m10-anw-7b-1.png) |
+| m10-anw-7b-2 | Anwendungen (Buch S. 61–63) | 7b | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-7b-2/ | [PNG](../qr/m10-anw-7b-2.png) |
+| m10-anw-9-1 | Anwendungen (Buch S. 61–63) | 9 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-9-1/ | [PNG](../qr/m10-anw-9-1.png) |
+| m10-anw-9-2 | Anwendungen (Buch S. 61–63) | 9 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-9-2/ | [PNG](../qr/m10-anw-9-2.png) |
+| m10-anw-13-1 | Anwendungen (Buch S. 61–63) | 13 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-13-1/ | [PNG](../qr/m10-anw-13-1.png) |
+| m10-anw-13-2 | Anwendungen (Buch S. 61–63) | 13 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-13-2/ | [PNG](../qr/m10-anw-13-2.png) |
+| m10-anw-17-1 | Anwendungen (Buch S. 61–63) | 17 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-17-1/ | [PNG](../qr/m10-anw-17-1.png) |
+| m10-anw-17-2 | Anwendungen (Buch S. 61–63) | 17 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-17-2/ | [PNG](../qr/m10-anw-17-2.png) |
 | m10-ausm-ha-1 | AB 15 Wiederholung | HA | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-ausm-ha-1/ | [PNG](../qr/m10-ausm-ha-1.png) |
 | m10-ausm-ha-2 | AB 15 Wiederholung | HA | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-ausm-ha-2/ | [PNG](../qr/m10-ausm-ha-2.png) |
 | m10-ausm-ha-3 | AB 15 Wiederholung | HA | Hilfekarte 3 | https://uhlenbrauck.github.io/unterricht/h/m10-ausm-ha-3/ | [PNG](../qr/m10-ausm-ha-3.png) |
