@@ -14,7 +14,12 @@ Etwa 15 Stunden e-Funktionen plus 3 Stunden sin, cos, √x und 1/x.
 - Lehrermodus `?lehrer`: Knöpfe ◀ ▶ stellen den Stand auf diesem Gerät um (localStorage),
   bis der Stand im Repo nachzieht. `?stand=n` zeigt einen beliebigen Stand zur Vorschau.
 - „Heute“ baut Pfeil und Kasten der aktuellen Station animiert auf.
-- Kommende Stationen sind blass sichtbar, ihre Merkformeln erscheinen erst, wenn die Station erreicht ist.
+- Kommende Stationen sind blass sichtbar (nur Titel und Graph), Formelkarte, Zettel und Erinnerungsbild erscheinen erst, wenn die Station erreicht ist.
+- Optik angelehnt an Kais LK-Organizer (AB 23Z): Formelkarten, gelbe Merkzettel mit Pinnnadel, Collegeblock-Zettel, Blockpfeile.
+  Graphen werden im Skript selbst gezeichnet (`PLOTS`), keine fremden Abbildungen.
+- Schreibweise für Ableitungen: `f(x) = … ⇒ f′(x) = …`, nicht `(eˣ)′` (Kais Wunsch, 14.12.2026).
+- Erinnerungsbilder aus den neuen ABs werden nach und nach ergänzt (Element `.bild` in der Station, Bild als data-URL).
+  Station 1: Titanic-Titelseite aus AB 47 (Richmond Times-Dispatch, 16.04.1912, gemeinfrei).
 
 ## Stationen
 
