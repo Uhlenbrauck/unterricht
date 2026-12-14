@@ -127,6 +127,18 @@
     font-weight: 700; border: 2px solid #444; background: #eee; cursor: pointer; font-size: 16px;
   }
   .anzeige { font-size: 18px; margin: 6px 0; }
+  img.ghs { height: 34px; width: 34px; vertical-align: middle; margin-left: 6px; }
+  select.wahlfeld { font-size: 18px; min-height: 44px; min-width: 56px; border: 2px solid var(--border); border-radius: 8px; background: #fff; margin: 0 4px; }
+  svg.lupe { display: block; width: min(320px, 80vw); margin: 8px auto; }
+  #nmodell .legende { justify-content: center; }
+  .teilchensatz { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
+  .teilchensatz figure { margin: 0; text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+  .teilchensatz img { width: 64px; height: 64px; }
+  .teilchensatz figcaption { font-size: 14px; min-height: 36px; }
+  .teilchensatz .btn { display: inline-flex; align-items: center; text-decoration: none; font-size: 15px; }
+  .checkliste { list-style: none; margin: 6px 0; }
+  .checkliste label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; min-height: 44px; }
+  .checkliste input { width: 26px; height: 26px; flex: none; }
 
   /* Diagramme */
   .diagramm { width: 100%; max-width: 560px; height: auto; display: block; margin: 8px 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
@@ -331,10 +343,13 @@ const SCHRITTE = [
     weiter: 'In Schritt 3 kommst du direkt von der Masse zur Stoffmenge, ohne Riesenzahlen.' },
   { id: 'schritt3', kurz: '3', titel: 'Schritt 3: Die molare Masse', bauen: bauSchritt3, check: 'molmasse', unter: 'Von der Masse zur Stoffmenge', art: ['a', 'f'],
     weiter: 'In Schritt 4 geht es um die andere Seite: Wie viel Säure steckt im Magensaft?' },
-  { id: 'schritt4', kurz: '4', titel: 'Schritt 4: Konzentrationen', folgt: true, unter: 'Wie viel Säure steckt im Magensaft?', art: ['a', 'v', 'f'] },
-  { id: 'schritt5', kurz: '5', titel: 'Schritt 5: Neutralisation', folgt: true, unter: 'Wie viele Säureteilchen schafft ein Wirkstoffteilchen?', art: ['a', 'v', 'f'] },
-  { id: 'schritt6', kurz: '6', titel: 'Schritt 6: Titration', folgt: true, unter: 'Erst rechnen, dann messen', art: ['a', 'v'] },
-  { id: 'schritt7', kurz: '7', titel: 'Schritt 7: Produkt', folgt: true, unter: 'Dein Produkt zur Leitfrage', art: ['a'] },
+  { id: 'schritt4', kurz: '4', titel: 'Schritt 4: Konzentrationen', bauen: bauSchritt4, check: 'konz', unter: 'Wie viel Säure steckt im Magensaft?', art: ['a', 'v', 'f'],
+    weiter: 'In Schritt 5 bringst du beides zusammen: Wie viel Säure schafft dein Wirkstoff?' },
+  { id: 'schritt5', kurz: '5', titel: 'Schritt 5: Neutralisation', bauen: bauSchritt5, check: 'neutral', unter: 'Wie viele Säureteilchen schafft ein Wirkstoffteilchen?', art: ['a', 'v', 'f'],
+    weiter: 'In Schritt 6 prüfst du deine Rechnung im Experiment: erst rechnen, dann messen.' },
+  { id: 'schritt6', kurz: '6', titel: 'Schritt 6: Titration', bauen: bauSchritt6, check: 'titration', unter: 'Erst rechnen, dann messen', art: ['a', 'v'],
+    weiter: 'In Schritt 7 beantwortest du die Leitfrage mit deinem Produkt.' },
+  { id: 'schritt7', kurz: '7', titel: 'Schritt 7: Produkt', bauen: bauSchritt7, unter: 'Dein Produkt zur Leitfrage', art: ['a'] },
 ];
 function frei(i) {
   if (LEHRER || i === 0) return true;
@@ -390,7 +405,7 @@ function weiterNav(i) {
     w.textContent = 'weiter zu ' + n.titel.split(':')[0] + ' →';
     w.disabled = !frei(i + 1);
     w.onclick = () => { location.hash = n.id; };
-  } else { w.textContent = 'Schritt 4 folgt bald'; w.disabled = true; }
+  } else { w.textContent = 'Zur Übersicht'; w.onclick = () => { location.hash = 'uebersicht'; }; }
   d.append(z, w); $('main').appendChild(d);
 }
 
@@ -797,6 +812,10 @@ const KENNEN = [
   'Gegen Sodbrennen helfen Wirkstoffe, die mit der Säure reagieren. Mit Zehnerpotenzen kannst du jetzt rechnen. Das brauchst du gleich, denn Teilchen sind winzig.',
   'In Schritt 1 hast du die Masse eines Teilchens berechnet: Atommassen addieren und mit 1,66 · 10<sup>−24</sup> g/u in Gramm umrechnen. Wer weiß, wie schwer ein Teilchen ist, kann durch Wiegen zählen.',
   'Aus Schritt 2 kennst du die Stoffmenge <i>n</i> in mol und Formel 1: <span class="f"><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub></span>. Was noch fehlt, ist die Brücke von der Waage zur Stoffmenge.',
+  'Aus Schritt 3 kennst du Formel 2: <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span>. Damit weißt du, welche Stoffmenge Wirkstoff in deiner Tablette steckt. Und aus der Reihe: Salzsäure enthält Oxonium-Ionen und Chlorid-Ionen.',
+  'Du weißt jetzt, wie viel Oxonium-Ionen in 100 ml Modell-Magensaft stecken (Formel 3: <span class="f"><i>n</i> = <i>c</i> · <i>V</i></span>), und wie viel Wirkstoff in der Tablette ist. Aus der Reihe kennst du: Oxonium-Ionen und Hydroxid-Ionen schwächen sich gegenseitig ab.',
+  'Aus Schritt 5 hast du Formel 6: <span class="f"><i>V</i>(Säure) = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>)</span>. Und du weißt, dass Methylorange in saurer Lösung rot ist.',
+  'Du hast gerechnet, gemessen und die Reaktion auf der Teilchenebene verstanden. Alles steht in deinem Portfolio.',
 ];
 
 /* Die Idee dahinter: nur im Lehrermodus, mit Reitern */
@@ -886,6 +905,18 @@ const IDEE = [
   { 'Ziele': `<ul class="text"><li><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen) herleiten (Formeln kombinieren).</li><li>Molare Masse aus den Atommassen ablesen.</li><li><i>m</i> = <i>n</i> · <i>M</i> anwenden, umstellen und mit Rechenschema dokumentieren; Stoffmenge des Wirkstoffs in mmol.</li></ul>`,
     'Ablauf': `<p>Herleitung in drei geprüften Schritten, Dreisatz-Tabelle, Formel 2, Umstell-Trainer, Rechenschema. Zurück zur Tablette: Stoffmenge des Wirkstoffs, Vergleich mit dem Ergebnis aus Schritt 2.</p>`,
     'Stolperstellen': `<ul class="text"><li><i>M</i> und <i>m</i>(Teilchen) verwechselt (g/mol gegen u).</li><li>mg nicht in g umgerechnet, mol und mmol verwechselt.</li><li>Steigung als Einführung der molaren Masse wäre zirkulär, deshalb nur als Mathe-Blick.</li></ul>` },
+  { 'Ziele': `<ul class="text"><li>Stoffmengenkonzentration als Stoffmenge pro Volumen erklären, <i>n</i> = <i>c</i> · <i>V</i> anwenden und umstellen (KLP IF 9).</li><li><i>m</i> = <i>c</i> · <i>V</i> · <i>M</i> und <i>c</i><sub>1</sub><i>V</i><sub>1</sub> = <i>c</i><sub>2</sub><i>V</i><sub>2</sub> herleiten.</li><li>pH-Skala über Verdünnungen erschließen (KLP IF 9).</li></ul>`,
+    'Ablauf': `<p>Sirup-Bild, Tabelle → Formel 3, Umstell-Trainer, zwei Herleitungen, V1 Verdünnungsreihe mit 1-ml-Spritze und Indikatorpapier (Salzsäure 0,1 mol/l), pH-Merksatz. Zurück zur Tablette: 10 mmol H<sub>3</sub>O<sup>+</sup> in 100 ml Modell-Magensaft.</p>`,
+    'Stolperstellen': `<ul class="text"><li>ml nicht in l umgerechnet (Faktor 1000).</li><li>Beim Verdünnen <i>V</i><sub>2</sub> = zugegebenes Wasser statt Gesamtvolumen.</li><li>„Konzentration“ und „Stoffmenge“ synonym gebraucht.</li><li>Didaktische Reduktion: pH = <i>x</i> nur für <i>c</i> = 10<sup>−<i>x</i></sup> mol/l, kein Logarithmus. Magensaft als Salzsäure 0,1 mol/l modelliert.</li></ul>` },
+  { 'Ziele': `<ul class="text"><li>Neutralisation auf der Teilchenebene beschreiben, Salzbildung erläutern (KLP IF 9).</li><li>Reaktionsgleichungen der Wirkstoffe ergänzen, Stoffmengenverhältnis <i>z</i> ablesen.</li><li>Formel 6 herleiten und für die eigene Tablette anwenden; Hypothese „pro Gramm“ rechnerisch prüfen (E3).</li><li>Antazida nach Menge und Nebenwirkungen bewerten (B1/B3).</li></ul>`,
+    'Ablauf': `<p>Teilchenmodell Natronlauge + Salzsäure (portionsweise), Gleichungen mit <i>z</i>, V1 Vorversuch (Sprudeln, Farbe), <i>z</i> als Verhältnis, Herleitung Formel 6, Tabelle pro Gramm, Bewertungstext.</p>`,
+    'Stolperstellen': `<ul class="text"><li>„NaCl-Moleküle entstehen“: Ionen bleiben gelöst.</li><li><i>z</i> vergessen oder als Divisor verwendet.</li><li>„Säure ist danach weg“ statt „Oxonium-Ionen reagieren“.</li><li>Didaktische Reduktion: CaCO<sub>3</sub> und Mg(OH)<sub>2</sub> reagieren als Feststoff; Kohlensäure als Zwischenstufe weggelassen; Lösungsmittel-Wasser im Modell nicht gezeichnet.</li></ul>` },
+  { 'Ziele': `<ul class="text"><li>Prinzip der Titration erklären (Maßlösung, Indikator, Äquivalenzpunkt).</li><li>Hypothese aus der Rechnung experimentell prüfen (E3/E4), Abweichung berechnen, Fehler erläutern.</li></ul>`,
+    'Ablauf': `<p>Prinzip, Vorhersage (wird gespeichert), V1 Titration von 100 mg Reinstoff mit Salzsäure 0,5 mol/l und Methylorange, Spritzen 10 ml und 1 ml. Rückrechnung auf die Masse. Ergebnisse der Gruppen sammeln. Weitergedacht: echte Tablette (Viertel) und Laugenbrezel.</p><p class="klein">Annahmen: Waage mit 0,01 g vorhanden; Mengen nicht erprobt (Erwartung: Mg(OH)<sub>2</sub> 6,9 ml, CaCO<sub>3</sub> 4,0 ml, NaHCO<sub>3</sub> 2,4 ml).</p>`,
+    'Stolperstellen': `<ul class="text"><li>Mg(OH)<sub>2</sub> löst sich langsam: zu früh rot, dann wieder gelb. Warten.</li><li>Carbonat schäumt, CO<sub>2</sub> täuscht pH-Indikatoren mit Umschlag um pH 7.</li><li>Abweichung ohne Vorzeichen oder auf den Messwert bezogen.</li><li>Titration mit Bürette und pH-Kurve erst in der Oberstufe.</li></ul>` },
+  { 'Ziele': `<ul class="text"><li>Leitfrage mit Rechnung, Messung und Teilchenmodell beantworten.</li><li>Neutralisation auf Teilchenebene als digitale Präsentation darstellen (E6/K3).</li><li>Mittel begründet bewerten (B1/B3).</li></ul>`,
+    'Ablauf': `<p>Pflichtkern (Rechnung, Messung, Animation mit Checkliste), Teilchensatz als PNG, ein Wahlprodukt (Erklärvideo, Excel-Rechner mit Vorlage, Faktencheck), Vorstellung in gemischten Wirkstoff-Gruppen.</p>`,
+    'Stolperstellen': `<ul class="text"><li>KI-Animationen: Anzahlverhältnisse und Teilchenformen oft falsch, deshalb Prompt und Prüfung ins Portfolio.</li><li>Excel auf dem iPad: Auswahllisten lassen sich nicht anlegen, deshalb Vorlage.</li></ul>` },
 ];
 
 /* ════════════════ Hilfen (aufklappbar) ════════════════ */
@@ -1182,11 +1213,496 @@ function erzeugeMolmasse() {
   return a;
 }
 
+/* ════════════════ Schritt 4–7: Hilfen für Versuche und Teilchen ════════════════ */
+// GHS-Piktogramme (aus assets/ghs, verkleinert und eingebettet)
+const GHS = { '05': 'data:image/png;base64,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' };
+function chem(name, ghs) { return `${name}${ghs ? ` <img class="ghs" src="${GHS[ghs]}" alt="GHS${ghs}">` : ''}`; }
+const MAGEN_C = 0.1, TITR_C = 0.5, PROBE_MG = 100;
+// z = Oxonium-Ionen pro Formeleinheit Wirkstoff
+const Z = { CaCO3: 2, MgOH2: 2, NaHCO3: 1 };
+const GLEICHUNG = {
+  MgOH2: 'Mg(OH)<sub>2</sub> + <b>2</b> H<sub>3</sub>O<sup>+</sup> → Mg<sup>2+</sup> + 4 H<sub>2</sub>O',
+  CaCO3: 'CaCO<sub>3</sub> + <b>2</b> H<sub>3</sub>O<sup>+</sup> → Ca<sup>2+</sup> + CO<sub>2</sub> + 3 H<sub>2</sub>O',
+  NaHCO3: 'NaHCO<sub>3</sub> + <b>1</b> H<sub>3</sub>O<sup>+</sup> → Na<sup>+</sup> + CO<sub>2</sub> + 2 H<sub>2</sub>O',
+};
+function vSaeure(k, mg, c) { return Z[k] * (mg / 1000) / masse(k) / c * 1000; } // ml
+
+/* Teilchen: Ionen als Kreise mit Ladung, Wasser als blaues Dreieck, CO2 als graues Sechseck (wie auf den ABs) */
+const TEILCHEN = {
+  H3O: { name: 'Oxonium-Ion', text: 'H₃O⁺', farbe: '#f0a030', form: 'kreis' },
+  OH: { name: 'Hydroxid-Ion', text: 'OH⁻', farbe: '#d9534f', form: 'kreis' },
+  Na: { name: 'Natrium-Ion', text: 'Na⁺', farbe: '#9b6ad6', form: 'kreis' },
+  Cl: { name: 'Chlorid-Ion', text: 'Cl⁻', farbe: '#4caf50', form: 'kreis' },
+  Mg: { name: 'Magnesium-Ion', text: 'Mg²⁺', farbe: '#2a9d8f', form: 'kreis' },
+  Ca: { name: 'Calcium-Ion', text: 'Ca²⁺', farbe: '#b08850', form: 'kreis' },
+  CO3: { name: 'Carbonat-Ion', text: 'CO₃²⁻', farbe: '#607d8b', form: 'kreis' },
+  HCO3: { name: 'Hydrogencarbonat-Ion', text: 'HCO₃⁻', farbe: '#90a4ae', form: 'kreis' },
+  H2O: { name: 'Wasser-Molekül', text: '', farbe: '#5b5ef4', form: 'dreieck' },
+  CO2: { name: 'Kohlenstoffdioxid-Molekül', text: '', farbe: '#8a8a8a', form: 'sechseck' },
+};
+function teilchenSVG(t, r = 17) {
+  const T = TEILCHEN[t];
+  if (T.form === 'dreieck') return `<path d="M0 ${-r} L${r * 0.95} ${r * 0.7} L${-r * 0.95} ${r * 0.7} Z" fill="${T.farbe}"/>`;
+  if (T.form === 'sechseck') { let p = ''; for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; p += `${k ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; } return `<path d="${p}Z" fill="${T.farbe}"/>`; }
+  return `<circle r="${r}" fill="${T.farbe}"/><text y="${r * 0.3}" text-anchor="middle" font-size="${T.text.length > 4 ? 10 : 12}" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${T.text}</text>`;
+}
+
+/* Teilchenmodell der Neutralisation: Natronlauge, portionsweise Salzsäure */
+function neutralisationsModell(root) {
+  root.innerHTML = `<svg class="lupe" viewBox="0 0 320 320" role="img" aria-label="Teilchenmodell"><circle cx="160" cy="160" r="152" fill="#fff" stroke="#34495e" stroke-width="4"/><g id="nm_t"></g></svg>
+    <div class="anzeige" id="nm_z"></div>
+    <div class="nav keindruck"><button class="btn haupt" id="nm_plus">Eine Portion Salzsäure zugeben</button><button class="btn" id="nm_neu">von vorn</button></div>
+    <div class="legende">${['Na', 'OH', 'H3O', 'Cl', 'H2O'].map(t => `<span><svg width="30" height="30" viewBox="-17 -17 34 34">${teilchenSVG(t, 15)}</svg>${TEILCHEN[t].name}</span>`).join('')}</div>
+    <p class="klein">Didaktische Reduktion: Die vielen Wasser-Moleküle der Lösung sind nicht gezeichnet, nur die neu entstehenden.</p>`;
+  const PL = [[100, 110], [220, 110], [100, 210], [220, 210], [160, 80], [160, 240], [70, 160], [250, 160], [130, 160], [190, 160], [120, 260], [200, 260]];
+  let teil, id, portionen, frei;
+  function neu() {
+    teil = []; id = 0; portionen = 0; frei = PL.slice();
+    for (let k = 0; k < 4; k++) { teil.push({ id: id++, t: 'Na', x: frei[k][0] - 25, y: frei[k][1] - 22 }); teil.push({ id: id++, t: 'OH', x: frei[k][0] + 18, y: frei[k][1] + 14 }); }
+    frei = frei.slice(4); zeichnen();
+  }
+  function zeichnen() {
+    root.querySelector('#nm_t').innerHTML = teil.map(p => `<g data-id="${p.id}" style="transform: translate(${p.x}px, ${p.y}px); transition: transform .7s">${teilchenSVG(p.t)}</g>`).join('');
+    const n = t => teil.filter(p => p.t === t).length;
+    root.querySelector('#nm_z').innerHTML = `Portionen Salzsäure: <b>${portionen}</b> · Hydroxid-Ionen: <b>${n('OH')}</b> · Oxonium-Ionen: <b>${n('H3O')}</b> · entstandene Wasser-Moleküle: <b>${n('H2O')}</b>`;
+    root.querySelector('#nm_plus').disabled = portionen >= 6;
+  }
+  root.querySelector('#nm_plus').onclick = () => {
+    portionen++;
+    const pos = frei.shift() || [160, 40];
+    const h = { id: id++, t: 'H3O', x: 160, y: 30 }, cl = { id: id++, t: 'Cl', x: pos[0], y: pos[1] };
+    teil.push(h, cl); zeichnen();
+    const oh = teil.find(p => p.t === 'OH');
+    const g = () => root.querySelector(`[data-id="${h.id}"]`);
+    if (!oh) { setTimeout(() => { h.x = pos[0] + 30; h.y = pos[1] - 26; const e = g(); if (e) e.style.transform = `translate(${h.x}px, ${h.y}px)`; }, 30); setTimeout(zeichnen, 750); return; }
+    setTimeout(() => { h.x = oh.x + 4; h.y = oh.y - 4; const e = g(); if (e) e.style.transform = `translate(${h.x}px, ${h.y}px)`; }, 30);
+    setTimeout(() => {
+      teil = teil.filter(p => p !== h && p !== oh);
+      teil.push({ id: id++, t: 'H2O', x: oh.x - 16, y: oh.y + 4 }, { id: id++, t: 'H2O', x: oh.x + 20, y: oh.y - 6 });
+      zeichnen();
+    }, 800);
+  };
+  root.querySelector('#nm_neu').onclick = neu;
+  neu();
+}
+
+/* Teilchensatz als PNG zum Herunterladen (für die Animation im Produkt) */
+function teilchenPNG(t) {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 240;
+  const x = c.getContext('2d'), T = TEILCHEN[t], r = 100; x.translate(120, 120);
+  x.fillStyle = T.farbe; x.beginPath();
+  if (T.form === 'kreis') x.arc(0, 0, r, 0, 2 * Math.PI);
+  else if (T.form === 'dreieck') { x.moveTo(0, -r); x.lineTo(r * 0.95, r * 0.7); x.lineTo(-r * 0.95, r * 0.7); x.closePath(); }
+  else for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; x[k ? 'lineTo' : 'moveTo'](r * Math.cos(a), r * Math.sin(a)); }
+  x.fill();
+  if (T.text) { x.fillStyle = '#fff'; x.font = `700 ${T.text.length > 4 ? 52 : 64}px system-ui, -apple-system, Helvetica, Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(T.text, 0, 6); }
+  return c.toDataURL('image/png');
+}
+
+/* ════════════════ Schritt 4: Konzentration ════════════════ */
+function bauSchritt4() {
+  kopf(4, 'Wie viel Säure steckt im Magensaft?',
+    'Im Beipackzettel steht, die Tablette „bindet überschüssige Magensäure“. Aber wie viel Säure ist überhaupt in meinem Magen?',
+    '<p>Magensaft ist eine Lösung: Die Oxonium-Ionen sind in viel Wasser verteilt. Wie viel Säure in einer Portion Magensaft steckt, hängt davon ab, wie viele Teilchen in welchem Volumen verteilt sind.</p>');
+
+  const a1 = karte(`${mt(1, 'Was Konzentration bedeutet')}
+    <p>Gibst du einen Schuss Sirup in ein Glas Wasser, schmeckt es süß. Denselben Schuss in eine ganze Kanne: Es schmeckt dünn. Entscheidend ist, <b>wie viel Stoff auf wie viel Lösung</b> kommt.</p>
+    <p>Chemiker geben das als <b>Stoffmengenkonzentration</b> <span class="f"><i>c</i></span> an: Stoffmenge pro Volumen der Lösung, Einheit mol/l. „Salzsäure, <span class="f"><i>c</i> = 0,1 mol/l</span>“ heißt: In jedem Liter Lösung sind 0,1 mol Oxonium-Ionen gelöst.</p>
+    <p>Magensaft enthält etwa 0,01 bis 0,1 mol/l Oxonium-Ionen. Wir rechnen im Lernpfad mit einem <b>Modell-Magensaft</b>: Salzsäure mit <span class="f"><i>c</i> = 0,1 mol/l</span>.</p>
+    <p><b>Ergänze</b> die Tabelle für den Modell-Magensaft.</p>
+    <table class="tab"><tr><th>Volumen <span class="f"><i>V</i></span></th><th>Stoffmenge <span class="f"><i>n</i></span>(H<sub>3</sub>O<sup>+</sup>)</th></tr>
+      <tr><td>1 l</td><td>0,1 mol</td></tr>
+      ${[2, 0.5, 0.25].map((v, k) => `<tr><td>${komma(v)} l</td><td><input type="text" inputmode="decimal" id="ck${k}"> mol</td></tr>`).join('')}</table>
+    <div class="nav"><button class="btn haupt" id="ck_pr">Prüfen</button></div>
+    <div class="anzeige" id="ck_rm"></div>
+    <div id="ck_weiter" hidden>
+      <p>Doppeltes Volumen, doppelte Stoffmenge: Du hast jedes Mal das Volumen mit der Konzentration multipliziert.</p>
+      <div class="merke"><div class="titel">Formel 3</div><p class="fz f"><i>n</i> = <i>c</i> · <i>V</i> &nbsp;&nbsp; bzw. &nbsp;&nbsp; <i>c</i> = <span class="bruch"><span><i>n</i></span><span><i>V</i></span></span></p>Stoffmenge = Konzentration · Volumen. Die Einheit l kürzt sich: mol/l · l = mol. Das Volumen immer in Litern einsetzen.</div>
+      <details class="mathe"><summary>Mathe-Blick: Proportionalität</summary><div class="hilfetext"><p>Dasselbe Muster wie bei Formel 1 und 2: <span class="f"><i>n</i></span> ist proportional zu <span class="f"><i>V</i></span>, der Umrechnungsfaktor ist die Konzentration <span class="f"><i>c</i></span>.</p><svg class="diagramm" id="nv_dia"></svg></div></details>
+    </div>
+    ${hilfen('Die Konzentration sagt, wie viel Mol in <b>einem</b> Liter stecken. Bei 2 Litern ist es doppelt so viel, bei einem halben Liter halb so viel.',
+      '<b>Aufgabe:</b> Wie viel Stoffmenge Oxonium-Ionen sind in 200 ml Salzsäure mit <span class="f"><i>c</i> = 0,5 mol/l</span>?<br><b>Umrechnen:</b> 200 ml = 0,2 l<br><b>Formel:</b> <span class="f"><i>n</i> = <i>c</i> · <i>V</i></span><br><b>Einsetzen:</b> <span class="f"><i>n</i> = 0,5 mol/l · 0,2 l = 0,1 mol</span><br><b>Antwort:</b> Es sind 0,1 mol = 100 mmol Oxonium-Ionen.')}`);
+  $('ck_pr').onclick = () => {
+    let r = 0; [2, 0.5, 0.25].forEach((v, k) => { if (nahe(zahl($('ck' + k).value), v * 0.1, 0.01)) r++; });
+    $('ck_rm').innerHTML = r === 3 ? '<span class="zeichen ok">✓ Alle Werte stimmen.</span>' : `<span class="zeichen nein">✗ ${3 - r} Wert(e) stimmen noch nicht.</span>`;
+    if (r === 3) {
+      $('ck_weiter').hidden = false; formelFrei('c');
+      diagramm($('nv_dia'), { xmax: 2.4, ymax: 0.25, xlab: 'Volumen V in l', ylab: 'Stoffmenge n in mol', xticks: [0, 0.5, 1, 1.5, 2], yticks: [0, 0.05, 0.1, 0.15, 0.2, 0.25], punkte: [[0.25, 0.025], [0.5, 0.05], [1, 0.1], [2, 0.2]], linie: 0.1 });
+    }
+  };
+  const v4 = wahlZufall([250, 150, 50]);
+  zwischenfrage(a1, `<p><b>Berechne</b> die Stoffmenge an Oxonium-Ionen in ${v4} ml Modell-Magensaft (<span class="f"><i>c</i> = 0,1 mol/l</span>).</p><div class="zeile"><span class="f"><i>n</i> =</span> <input type="text" inputmode="decimal" id="zf41"> mmol</div>`,
+    () => nahe(zahl($('zf41').value), v4 * 0.1, 0.01), 'Rechne ml in l um. Das Ergebnis in mol mal 1000 ergibt mmol. Oder direkt: mmol/ml ist dasselbe wie mol/l.');
+
+  const a2 = karte(`${mt(2, 'Formel 3 umstellen')}
+    <p>Bei der Titration in Schritt 6 brauchst du das <b>Volumen</b>: Wie viel Salzsäure enthält eine bestimmte Stoffmenge? Stelle <span class="f"><i>n</i> = <i>c</i> · <i>V</i></span> nach <span class="f"><i>V</i></span> um.</p>
+    <div id="um4"></div>`);
+  umstellTrainer($('um4'), [['n'], ['c', 'V']], 'V', ['n', 'c', 'V'], () => formelFrei('c'));
+  zwischenfrage(a2, `<p>Wie viel Milliliter Salzsäure mit <span class="f"><i>c</i> = 0,5 mol/l</span> enthalten 2 mmol Oxonium-Ionen? <b>Berechne</b>.</p><div class="zeile"><span class="f"><i>V</i> =</span> <input type="text" inputmode="decimal" id="zf42"> ml</div>`,
+    () => nahe(zahl($('zf42').value), 4, 0.01), '2 mmol = 0,002 mol. <i>V</i> = <i>n</i> : <i>c</i> ergibt Liter, dann mal 1000.');
+
+  const a3 = karte(`${mt(3, 'Eine Lösung ansetzen')}
+    <p>Für den Versuch brauchst du Lösungen mit genau bekannter Konzentration. Wie viel Gramm Kochsalz (NaCl, <span class="f"><i>M</i> = 58,5 g/mol</span>) brauchst du für 250 ml Lösung mit <span class="f"><i>c</i> = 0,1 mol/l</span>? Dafür kombinierst du zwei Formeln. <b>Leite</b> die Formel <b>her</b>.</p>
+    <div id="her4"></div>`);
+  herleitung($('her4'), [
+    { frage: 'Mit welcher Formel berechnest du zuerst die Stoffmenge NaCl in der Lösung?',
+      optionen: ['<span class="f"><i>n</i> = <i>c</i> · <i>V</i></span>', '<span class="f"><i>n</i> = <i>m</i> · <i>M</i></span>', '<span class="f"><i>n</i> = <i>c</i> : <i>V</i></span>'], richtig: 0,
+      tipp: 'Gegeben sind Konzentration und Volumen. Welche Formel verbindet sie mit der Stoffmenge?' },
+    { frage: 'Setze <span class="f"><i>n</i> = <i>c</i> · <i>V</i></span> in Formel 2 <span class="f"><i>m</i> = <i>n</i> · <i>M</i></span> ein.',
+      optionen: ['<span class="f"><i>m</i> = <i>c</i> · <i>M</i></span>', '<span class="f"><i>m</i> = <i>c</i> · <i>V</i> · <i>M</i></span>', '<span class="f"><i>m</i> = <i>c</i> · <i>V</i> : <i>M</i></span>'], richtig: 1,
+      tipp: 'Ersetze <i>n</i> durch <i>c</i> · <i>V</i>. Sonst ändert sich nichts.' },
+    { frage: 'Berechne jetzt die Masse Kochsalz für 250 ml mit <span class="f"><i>c</i> = 0,1 mol/l</span>.',
+      eingabe: '<div class="zeile"><span class="f"><i>m</i> =</span> <input type="text" inputmode="decimal" id="her4_w"> g</div><p class="klein">Runde auf zwei Nachkommastellen.</p>',
+      pruefen: () => nahe(zahl($('her4_w').value), 1.4625, 0, 0.015),
+      tipp: '250 ml = 0,25 l. Rechne 0,1 · 0,25 · 58,5.',
+      danach: 'Formel 4: <span class="f"><i>m</i> = <i>c</i> · <i>V</i> · <i>M</i></span>. Sie steht jetzt in deiner Formelkarte, mit ihrer Herkunft.' },
+  ], () => formelFrei('mcVM'));
+  a3.insertAdjacentHTML('beforeend', hilfen('Erst ausrechnen, wie viel Mol in die Lösung sollen (<i>n</i> = <i>c</i> · <i>V</i>). Dann ausrechnen, wie schwer diese Stoffmenge ist (<i>m</i> = <i>n</i> · <i>M</i>). Die Formel 4 macht beides in einem Schritt.', ''));
+
+  const a4 = karte(`${mt(4, 'Verdünnen')}
+    <p>Gibst du zu Salzsäure Wasser, wird sie verdünnt. Wie ändert sich dabei die Konzentration? <b>Leite</b> eine Formel <b>her</b>.</p>
+    <div id="her5"></div>`);
+  herleitung($('her5'), [
+    { frage: 'Was bleibt beim Verdünnen gleich?',
+      optionen: ['die Konzentration der Oxonium-Ionen', 'die Stoffmenge der Oxonium-Ionen', 'das Volumen der Lösung'], richtig: 1,
+      tipp: 'Es kommt nur Wasser dazu. Kommen dabei Oxonium-Ionen dazu oder verschwinden welche?' },
+    { frage: 'Vorher gilt <span class="f"><i>n</i><sub>1</sub> = <i>c</i><sub>1</sub> · <i>V</i><sub>1</sub></span>, nachher <span class="f"><i>n</i><sub>2</sub> = <i>c</i><sub>2</sub> · <i>V</i><sub>2</sub></span>. Was folgt aus <span class="f"><i>n</i><sub>1</sub> = <i>n</i><sub>2</sub></span>?',
+      optionen: ['<span class="f"><i>c</i><sub>1</sub> · <i>V</i><sub>1</sub> = <i>c</i><sub>2</sub> · <i>V</i><sub>2</sub></span>', '<span class="f"><i>c</i><sub>1</sub> · <i>V</i><sub>2</sub> = <i>c</i><sub>2</sub> · <i>V</i><sub>1</sub></span>', '<span class="f"><i>c</i><sub>1</sub> = <i>c</i><sub>2</sub></span>'], richtig: 0,
+      tipp: 'Setze für <i>n</i><sub>1</sub> und <i>n</i><sub>2</sub> die Ausdrücke ein.' },
+    { frage: '1 ml Salzsäure (<span class="f"><i>c</i><sub>1</sub> = 0,1 mol/l</span>) wird mit 9 ml Wasser verdünnt. Wie groß ist <span class="f"><i>c</i><sub>2</sub></span>?',
+      eingabe: '<div class="zeile"><span class="f"><i>c</i><sub>2</sub> =</span> <input type="text" inputmode="decimal" id="her5_w"> mol/l</div>',
+      pruefen: () => nahe(zahl($('her5_w').value), 0.01, 0.01),
+      tipp: 'Achtung: <i>V</i><sub>2</sub> ist das Volumen <b>nachher</b>, also 1 ml + 9 ml.',
+      danach: 'Formel 5: <span class="f"><i>c</i><sub>1</sub> · <i>V</i><sub>1</sub> = <i>c</i><sub>2</sub> · <i>V</i><sub>2</sub></span>. Verdünnst du 1 : 10, wird die Konzentration zehnmal kleiner.' },
+  ], () => formelFrei('verd'));
+
+  const sk = [0, 1, 2, 3].map(k => {
+    const x = 40 + k * 70, farbe = ['#e53935', '#f4511e', '#fb8c00', '#fbc02d'][k];
+    return `<path d="M${x - 14} 40v80a14 14 0 0 0 28 0v-80" fill="none" stroke="#34495e" stroke-width="2.5"/><path d="M${x - 12} 85v35a12 12 0 0 0 24 0v-35z" fill="#d8ecfa"/>
+      <text x="${x}" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#34495e">${'ABCD'[k]}</text><rect x="${x - 10}" y="146" width="20" height="14" fill="${farbe}" stroke="#34495e"/>
+      ${k < 3 ? `<path d="M${x + 16} 60 q19 -22 38 0" fill="none" stroke="#6a3fa0" stroke-width="2" marker-end="url(#pf)"/><text x="${x + 35}" y="45" text-anchor="middle" font-size="11" fill="#6a3fa0">1 ml</text>` : ''}`;
+  }).join('');
+  versuch(1, {
+    titel: 'Eine Verdünnungsreihe und ihr pH-Wert',
+    material: ['Schutzbrille', '4 Reagenzgläser im Ständer, beschriftet A bis D', '1-ml-Spritze (Luer-Lock)', '10-ml-Spritze (Luer-Lock) für Wasser', 'Universalindikator-Papier mit Farbskala', 'Glasstab'],
+    chemikalien: [chem('Salzsäure, <span class="f"><i>c</i> = 0,1 mol/l</span>', '05'), 'Wasser (destilliert)'],
+    sicherheit: 'Schutzbrille tragen. Salzsäure reizt Augen und Haut. Spritzen nie auf Personen richten.',
+    schritte: ['Fülle in Glas A etwa 2 ml Salzsäure (<span class="f"><i>c</i> = 0,1 mol/l</span>).', 'Gib mit der 10-ml-Spritze in die Gläser B, C und D jeweils <b>9 ml Wasser</b>.', 'Ziehe mit der 1-ml-Spritze <b>1 ml</b> aus A auf und gib ihn in B. Ziehe in B zwei- bis dreimal auf und spritze wieder aus, damit sich alles mischt.', 'Mache genauso weiter: 1 ml aus B in C, dann 1 ml aus C in D. Spüle die 1-ml-Spritze dazwischen mit Wasser.', 'Tupfe mit dem Glasstab je einen Tropfen aus A, B, C und D auf ein Stück Indikatorpapier. <i>Notiere</i> den pH-Wert.'],
+    skizze: `<defs><marker id="pf" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6a3fa0"/></marker></defs>${sk}<text x="150" y="168" text-anchor="middle" font-size="11" fill="#6b6960">jeweils 1 ml + 9 ml Wasser · darunter Indikatorpapier</text>`,
+    entsorgung: ['Die verdünnten Lösungen mit viel Wasser in den Ausguss geben', 'Spritzen und Reagenzgläser mit Wasser spülen', 'Indikatorpapier in den Hausmüll'],
+    auswertung: `<p><b>Berechne</b> mit Formel 5 die Konzentration in jedem Glas und <b>notiere</b> deinen gemessenen pH-Wert.</p>
+      <table class="tab"><tr><th>Glas</th><th><span class="f"><i>c</i></span>(H<sub>3</sub>O<sup>+</sup>) in mol/l</th><th>pH gemessen</th></tr>
+      ${'ABCD'.split('').map((g, k) => `<tr><td>${g}</td><td>${k ? `<input type="text" inputmode="decimal" id="vr_c${k}">` : '0,1'}</td><td><input type="text" inputmode="numeric" id="vr_p${k}"></td></tr>`).join('')}</table>
+      <div class="nav keindruck"><button class="btn haupt" id="vr_pr">Konzentrationen prüfen</button></div><div class="anzeige" id="vr_rm"></div>
+      <p><b>Beschreibe</b>, wie sich der pH-Wert von Glas zu Glas ändert.</p>
+      ${merksatz('pH-Wert und Konzentration', 'Wird Salzsäure 1 : 10 verdünnt, steigt der pH-Wert um 1.<br>Für <span class="f"><i>c</i>(H<sub>3</sub>O<sup>+</sup>) = 10<sup>−<i>x</i></sup> mol/l</span> gilt: <b>pH = <i>x</i></b>. Beispiel: 0,001 mol/l = 10<sup>−3</sup> mol/l, also pH 3.<p class="klein">Didaktische Reduktion: Der pH-Wert ist allgemein über den Logarithmus definiert. Hier betrachten wir nur Konzentrationen, die Zehnerpotenzen sind.</p>', 'die Tabelle ausgefüllt hast')}`,
+  });
+  $('vr_pr').onclick = () => {
+    let r = 0; [1, 2, 3].forEach(k => { if (nahe(zahl($('vr_c' + k).value), 0.1 / 10 ** k, 0.01)) r++; });
+    $('vr_rm').innerHTML = r === 3 ? '<span class="zeichen ok">✓ Alle Konzentrationen stimmen.</span>' : `<span class="zeichen nein">✗ ${3 - r} Konzentration(en) stimmen noch nicht.</span><div class="tipp">Jedes Glas ist zehnmal verdünnter als das vorige.</div>`;
+  };
+  const a5 = karte(`${mt(5, 'pH-Werte zuordnen')}`);
+  const px = wahlZufall([2, 3, 4]);
+  zwischenfrage(a5, `<p>Welchen pH-Wert hat Salzsäure mit <span class="f"><i>c</i>(H<sub>3</sub>O<sup>+</sup>) = ${komma(10 ** -px, 4)} mol/l</span>?</p><div class="zeile">pH = <input type="text" inputmode="numeric" id="zf45"></div>`,
+    () => zahl($('zf45').value) === px, 'Schreibe die Konzentration als Zehnerpotenz 10<sup>−x</sup>.');
+  zwischenfrage(a5, `<p>Du hast Salzsäure mit pH 1. Wie oft musst du 1 : 10 verdünnen, bis der pH-Wert 4 ist?</p><div class="zeile"><input type="text" inputmode="numeric" id="zf46"> -mal</div>`,
+    () => zahl($('zf46').value) === 3, 'Jede Verdünnung 1 : 10 erhöht den pH-Wert um 1.');
+
+  zurueck(`<p>Nach einem Essen sind etwa 100 ml Magensaft im Magen. <b>Berechne</b> für den Modell-Magensaft (<span class="f"><i>c</i> = 0,1 mol/l</span>) die Stoffmenge an Oxonium-Ionen.</p>
+    <div class="zeile"><span class="f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) =</span> <input type="text" inputmode="decimal" id="zt4"> mmol</div>
+    <p><b>Vergleiche</b> mit der Stoffmenge deines Wirkstoffs aus Schritt 3. Was vermutest du: Reicht eine Tablette?</p>
+    <div class="portfolio"><b>Für dein Portfolio:</b> Rechnung und Vermutung notieren. Formel 3, 4 und 5 in die Formelkarte übertragen, Herleitungen von Formel 4 und 5 mit aufschreiben. Glossar: <i>Stoffmengenkonzentration</i>, <i>Verdünnung</i>, <i>pH-Wert</i>.</div>`,
+    () => nahe(zahl($('zt4').value), 10, 0.01), '100 ml = 0,1 l. <i>n</i> = <i>c</i> · <i>V</i>, dann in mmol umrechnen.');
+  danachKannIch(['Ich kann erklären, was die Stoffmengenkonzentration angibt.', 'Ich kann mit <span class="f"><i>n</i> = <i>c</i> · <i>V</i></span> rechnen und die Formel umstellen (ml in l!).',
+    'Ich kann <span class="f"><i>m</i> = <i>c</i> · <i>V</i> · <i>M</i></span> und <span class="f"><i>c</i><sub>1</sub> · <i>V</i><sub>1</sub> = <i>c</i><sub>2</sub> · <i>V</i><sub>2</sub></span> herleiten und anwenden.', 'Ich kann beschreiben, wie sich der pH-Wert beim Verdünnen ändert.']);
+  checkpoint('konz', 'Konzentration', erzeugeKonz,
+    'Lies M1 bis M4 noch einmal und öffne die Hilfen. Volumen immer in Litern einsetzen (1000 ml = 1 l). Beim Verdünnen bleibt die Stoffmenge gleich, <i>V</i><sub>2</sub> ist das Volumen nachher.', 4);
+  weitergedacht(`<p>Auf dem Etikett eines Mineralwassers steht: Calcium 80 mg/l, Magnesium 24 mg/l. <b>Rechne</b> beide Angaben in mmol/l um. <b>Vergleiche</b> mit einem anderen Mineralwasser aus dem Supermarkt.</p>`);
+  weiterNav(4);
+}
+function erzeugeKonz() {
+  const a = [];
+  const c1 = wahlZufall([0.1, 0.2, 0.5]), v1 = wahlZufall([20, 50, 250]);
+  a.push({ html: `<b>Berechne</b> die Stoffmenge an Oxonium-Ionen in ${v1} ml Salzsäure mit <span class="f"><i>c</i> = ${komma(c1)} mol/l</span>.<div class="zeile"><span class="f"><i>n</i> =</span> <input type="text" inputmode="decimal" id="k_a"> mmol</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('k_a').value), c1 * v1, 0.01) ? 1 : 0, tipp: 'ml in l umrechnen, <i>n</i> = <i>c</i> · <i>V</i>, dann in mmol.' }) });
+  const n2 = wahlZufall([1, 2, 5]), c2 = wahlZufall([0.1, 0.5]);
+  a.push({ html: `Wie viel Milliliter Salzsäure mit <span class="f"><i>c</i> = ${komma(c2)} mol/l</span> enthalten ${n2} mmol Oxonium-Ionen?<div class="zeile"><span class="f"><i>V</i> =</span> <input type="text" inputmode="decimal" id="k_b"> ml</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('k_b').value), n2 / c2, 0.01) ? 1 : 0, tipp: '<i>V</i> = <i>n</i> : <i>c</i>. Rechne mmol in mol um, das Ergebnis in Litern dann in ml.' }) });
+  const k3 = wahlZufall(['NaCl', 'NaOH']), v3 = wahlZufall([100, 250, 500]), c3 = wahlZufall([0.1, 0.2]);
+  a.push({ html: `Welche Masse ${STOFFE[k3].name} (<span class="f"><i>M</i> = ${komma(masse(k3), 1)} g/mol</span>) brauchst du für ${v3} ml Lösung mit <span class="f"><i>c</i> = ${komma(c3)} mol/l</span>?<div class="zeile"><span class="f"><i>m</i> =</span> <input type="text" inputmode="decimal" id="k_c"> g</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('k_c').value), c3 * v3 / 1000 * masse(k3), 0.015) ? 1 : 0, tipp: 'Formel 4: <i>m</i> = <i>c</i> · <i>V</i> · <i>M</i>, Volumen in Litern.' }) });
+  const c4 = wahlZufall([0.5, 1]), v4 = wahlZufall([2, 5]), v4b = wahlZufall([50, 100]);
+  a.push({ html: `${v4} ml Salzsäure (<span class="f"><i>c</i> = ${komma(c4)} mol/l</span>) werden mit Wasser auf ${v4b} ml aufgefüllt. <b>Berechne</b> die neue Konzentration.<div class="zeile"><span class="f"><i>c</i><sub>2</sub> =</span> <input type="text" inputmode="decimal" id="k_d"> mol/l</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('k_d').value), c4 * v4 / v4b, 0.01) ? 1 : 0, tipp: 'Formel 5: <i>c</i><sub>2</sub> = <i>c</i><sub>1</sub> · <i>V</i><sub>1</sub> : <i>V</i><sub>2</sub>.' }) });
+  const p5 = wahlZufall([1, 2, 3, 4]);
+  a.push({ html: `Salzsäure mit pH ${p5} wird 1 : 100 verdünnt. Welchen pH-Wert hat sie danach?<div class="zeile">pH = <input type="text" inputmode="numeric" id="k_e"></div>`,
+    pruefen: () => ({ wert: zahl($('k_e').value) === p5 + 2 ? 1 : 0, tipp: '1 : 100 ist zweimal 1 : 10.' }) });
+  return a;
+}
+
+/* ════════════════ Schritt 5: Neutralisation ════════════════ */
+function bauSchritt5() {
+  const kw = wirk();
+  kopf(5, 'Wie viele Säureteilchen schafft ein Wirkstoffteilchen?',
+    'Ich weiß jetzt, wie viel Wirkstoff in meiner Tablette steckt und wie viel Säure im Magen ist. Aber reagiert ein Wirkstoffteilchen mit genau einem Säureteilchen?');
+
+  const b1 = karte(`${mt(1, 'Neutralisation auf der Teilchenebene')}
+    <p>Im Modell liegt Natronlauge vor: Natrium-Ionen und Hydroxid-Ionen. Gib portionsweise Salzsäure dazu und <b>beobachte</b>, was mit den Teilchen passiert.</p>
+    <div id="nmodell"></div>`);
+  neutralisationsModell($('nmodell'));
+  zwischenfrage(b1, `<p>Wie viele Portionen Salzsäure brauchst du, bis alle Hydroxid-Ionen reagiert haben?</p><div class="zeile"><input type="text" inputmode="numeric" id="zf51"> Portionen</div>`,
+    () => zahl($('zf51').value) === 4, 'Zähle die Hydroxid-Ionen am Anfang. Jede Portion bringt ein Oxonium-Ion.');
+  zwischenfrage(b1, `<p>Welche Ionen reagieren <b>nicht</b>?</p>${auswahlHTML('zf52', ['Oxonium-Ionen und Hydroxid-Ionen', 'Natrium-Ionen und Chlorid-Ionen', 'Hydroxid-Ionen und Chlorid-Ionen'])}`,
+    d => gewaehlt(d, 'zf52') === 1, 'Welche Teilchen liegen am Ende noch genauso da wie am Anfang?');
+  b1.insertAdjacentHTML('beforeend', merksatz('Neutralisation', '<p class="fz f">H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O</p>Oxonium-Ionen und Hydroxid-Ionen reagieren zu Wasser-Molekülen. Die übrigen Ionen (hier Na<sup>+</sup> und Cl<sup>−</sup>) bleiben gelöst. Dampft man die Lösung ein, bleibt ein <b>Salz</b> zurück, hier Natriumchlorid: <b>Salzbildung</b>.', 'beide Aufgaben gelöst hast'));
+
+  const b2 = karte(`${mt(2, 'Die Wirkstoffe reagieren mit der Magensäure')}
+    <p>Die Wirkstoffe der Antazida reagieren ebenfalls mit Oxonium-Ionen. <b>Ergänze</b> die fehlende Zahl vor H<sub>3</sub>O<sup>+</sup>, sodass auf beiden Seiten gleich viele Atome und Ladungen stehen.</p>
+    ${['MgOH2', 'CaCO3', 'NaHCO3'].map(k => `<div class="zeile f" style="font-size:19px">${GLEICHUNG[k].replace(/<b>\d<\/b>/, `<select id="gl_${k}" class="wahlfeld" aria-label="Zahl vor H3O+"><option value="">?</option><option>1</option><option>2</option><option>3</option></select>`)}</div>`).join('')}
+    <div class="nav"><button class="btn haupt" id="gl_pr">Prüfen</button></div><div class="anzeige" id="gl_rm"></div>
+    <p class="klein">Didaktische Reduktion: Calciumcarbonat und Magnesiumhydroxid sind schwer löslich und reagieren als Feststoff. Die Gleichungen zeigen nur, welche Teilchen insgesamt reagieren. Bei Carbonat und Hydrogencarbonat entsteht über die Kohlensäure Kohlenstoffdioxid, diesen Zwischenschritt lassen wir weg.</p>
+    ${hilfen('Zähle die Sauerstoff- und Wasserstoff-Atome links und rechts. Und die Ladungen: Mg<sup>2+</sup> hat zwei positive Ladungen, also müssen links auch zwei positive Ladungen stehen.', '')}`);
+  $('gl_pr').onclick = () => {
+    let r = 0; ['MgOH2', 'CaCO3', 'NaHCO3'].forEach(k => { if (+$('gl_' + k).value === Z[k]) r++; });
+    $('gl_rm').innerHTML = r === 3 ? '<span class="zeichen ok">✓ Alle Gleichungen stimmen.</span>' : `<span class="zeichen nein">✗ ${3 - r} Gleichung(en) stimmen noch nicht.</span>`;
+  };
+
+  versuch(1, {
+    titel: 'Antazida in Salzsäure',
+    material: ['Schutzbrille', '3 Reagenzgläser im Ständer', '10-ml-Spritze', 'Spatel'],
+    chemikalien: [chem('Salzsäure, <span class="f"><i>c</i> = 0,1 mol/l</span>', '05'), 'Methylorange-Lösung', 'Calciumcarbonat', 'Magnesiumhydroxid', 'Natriumhydrogencarbonat'],
+    sicherheit: 'Schutzbrille tragen. Reagenzglas beim Schütteln mit dem Daumen nicht verschließen, es entsteht Gas.',
+    schritte: ['Fülle in jedes Reagenzglas 5 ml Salzsäure und gib 2 Tropfen Methylorange dazu.', 'Gib in jedes Glas eine kleine Spatelspitze eines anderen Wirkstoffs. Schüttle vorsichtig.', '<i>Beobachte</i> eine Minute lang: Gasbildung? Farbe?', 'Gib noch eine Spatelspitze dazu und <i>beobachte</i> wieder.'],
+    skizze: [0, 1, 2].map(k => { const x = 70 + k * 80; return `<path d="M${x - 15} 30v95a15 15 0 0 0 30 0v-95" fill="none" stroke="#34495e" stroke-width="2.5"/><path d="M${x - 13} 75v50a13 13 0 0 0 26 0v-50z" fill="#ef5350"/>${k < 2 ? [0, 1, 2].map(j => `<circle cx="${x - 5 + j * 5}" cy="${95 - j * 8}" r="2.5" fill="none" stroke="#fff" stroke-width="1.2"/>`).join('') : ''}<text x="${x}" y="160" text-anchor="middle" font-size="11" fill="#34495e">${['CaCO₃', 'NaHCO₃', 'Mg(OH)₂'][k]}</text>`; }).join(''),
+    entsorgung: ['Lösungen mit viel Wasser in den Ausguss', 'Reagenzgläser spülen'],
+    auswertung: `<table class="tab"><tr><th>Wirkstoff</th><th>Beobachtung</th></tr>${['Calciumcarbonat', 'Natriumhydrogencarbonat', 'Magnesiumhydroxid'].map((w, k) => `<tr><td class="l">${w}</td><td><input type="text" id="vb${k}" style="width:min(320px,55vw);text-align:left"></td></tr>`).join('')}</table>
+      <p><b>Erkläre</b> mithilfe der Reaktionsgleichungen aus M2, warum es bei zwei Wirkstoffen sprudelt und bei einem nicht.</p>`,
+  });
+
+  const b3 = karte(`${mt(3, 'Das Stoffmengenverhältnis')}
+    <p>Aus der Reaktionsgleichung liest du ab, wie viele Oxonium-Ionen <b>ein</b> Wirkstoffteilchen schafft. Diese Zahl nennen wir <span class="f"><i>z</i></span>:</p>
+    <p class="fz f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>z</i> · <i>n</i>(Wirkstoff)</p>
+    <p>Beispiel Magnesiumhydroxid: 1 Formeleinheit Mg(OH)<sub>2</sub> reagiert mit 2 Oxonium-Ionen, also <span class="f"><i>z</i> = 2</span>. 1 mol Mg(OH)<sub>2</sub> schafft 2 mol Oxonium-Ionen.</p>
+    <p class="klein">Sprachregel aus Schritt 2: Nenne immer das Teilchen. „2 mol Oxonium-Ionen“, nicht „2 mol Säure“.</p>`);
+  const n53 = wahlZufall([1.5, 2, 3]);
+  zwischenfrage(b3, `<p>Eine Portion enthält ${komma(n53)} mmol Calciumcarbonat. <b>Berechne</b>, wie viel Oxonium-Ionen sie neutralisiert.</p><div class="zeile"><span class="f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) =</span> <input type="text" inputmode="decimal" id="zf53"> mmol</div>`,
+    () => nahe(zahl($('zf53').value), 2 * n53, 0.01), 'Lies <i>z</i> aus der Gleichung für Calciumcarbonat ab.');
+
+  const b4 = karte(`${mt(4, 'Wie viel Magensäure schafft meine Tablette?')}
+    <p>Du willst wissen, welches Volumen Magensaft eine Tablette neutralisiert. Dafür kombinierst du drei Formeln. <b>Leite</b> die Formel <b>her</b>.</p>
+    <div id="her6"></div>`);
+  const t = WIRKSTOFFE[kw], vT = vSaeure(kw, t.tablette, MAGEN_C);
+  herleitung($('her6'), [
+    { frage: 'Stoffmenge Wirkstoff aus seiner Masse: Welche Formel?',
+      optionen: ['<span class="f"><i>n</i>(Wirkstoff) = <i>m</i> · <i>M</i></span>', '<span class="f"><i>n</i>(Wirkstoff) = <i>m</i> : <i>M</i></span>', '<span class="f"><i>n</i>(Wirkstoff) = <i>M</i> : <i>m</i></span>'], richtig: 1,
+      tipp: 'Formel 2 nach <i>n</i> umgestellt.' },
+    { frage: 'Stoffmenge Oxonium-Ionen, die der Wirkstoff schafft:',
+      optionen: ['<span class="f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>z</i> · <i>m</i> : <i>M</i></span>', '<span class="f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>m</i> : (<i>z</i> · <i>M</i>)</span>', '<span class="f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>z</i> · <i>m</i> · <i>M</i></span>'], richtig: 0,
+      tipp: 'Multipliziere die Stoffmenge Wirkstoff mit <i>z</i> (M3).' },
+    { frage: 'Volumen Säure mit dieser Stoffmenge: Setze in <span class="f"><i>V</i> = <i>n</i> : <i>c</i></span> ein.',
+      optionen: ['<span class="f"><i>V</i>(Säure) = <i>z</i> · <i>m</i> · <i>c</i> : <i>M</i></span>', '<span class="f"><i>V</i>(Säure) = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>)</span>', '<span class="f"><i>V</i>(Säure) = <i>m</i> : (<i>z</i> · <i>M</i> · <i>c</i>)</span>'], richtig: 1,
+      tipp: 'Teile den Ausdruck für <i>n</i>(H<sub>3</sub>O<sup>+</sup>) durch <i>c</i>.' },
+    { frage: `Rechne für deine ${t.form} (${t.tablette} mg ${STOFFE[kw].name}, <span class="f"><i>M</i> = ${komma(masse(kw), 1)} g/mol</span>, <i>z</i> = ${Z[kw]}) und Modell-Magensaft mit <span class="f"><i>c</i> = 0,1 mol/l</span>.`,
+      eingabe: '<div class="zeile"><span class="f"><i>V</i>(Säure) ≈</span> <input type="text" inputmode="decimal" id="her6_w"> ml</div>',
+      pruefen: () => nahe(zahl($('her6_w').value), vT, 0.02),
+      tipp: 'mg in g umrechnen. Das Ergebnis kommt in Litern heraus, dann mal 1000.',
+      danach: 'Formel 6: <span class="f"><i>V</i>(Säure) = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>)</span>. Sie steht jetzt in deiner Formelkarte.' },
+  ], () => formelFrei('Vs'));
+
+  const b5 = karte(`${mt(5, 'Deine Vermutung rechnerisch prüfen')}
+    <p>Im Start hast du vermutet, welcher Wirkstoff <b>pro Gramm</b> am meisten Säure schafft. <b>Berechne</b> für 1 g jedes Wirkstoffs die Stoffmenge Oxonium-Ionen, die er neutralisiert.</p>
+    <table class="tab"><tr><th>Wirkstoff (1 g)</th><th><span class="f"><i>M</i></span> in g/mol</th><th><span class="f"><i>z</i></span></th><th><span class="f"><i>n</i></span>(H<sub>3</sub>O<sup>+</sup>) in mmol</th></tr>
+      ${['CaCO3', 'MgOH2', 'NaHCO3'].map(k => `<tr><td class="l">${stoffF(k)}</td><td>${komma(masse(k), 1)}</td><td>${Z[k]}</td><td><input type="text" inputmode="decimal" id="pg_${k}"></td></tr>`).join('')}</table>
+    <div class="nav"><button class="btn haupt" id="pg_pr">Prüfen</button></div><div class="anzeige" id="pg_rm"></div>
+    <div id="pg_weiter" hidden><p><b>Vergleiche</b> mit deiner Vermutung vom Start und <b>notiere</b> im Portfolio, ob sie stimmt. In Schritt 6 prüfst du das Ergebnis im Experiment.</p></div>`);
+  $('pg_pr').onclick = () => {
+    let r = 0; ['CaCO3', 'MgOH2', 'NaHCO3'].forEach(k => { if (nahe(zahl($('pg_' + k).value), Z[k] * 1000 / masse(k), 0.015)) r++; });
+    $('pg_rm').innerHTML = r === 3 ? '<span class="zeichen ok">✓ Alle Werte stimmen.</span>' : `<span class="zeichen nein">✗ ${3 - r} Wert(e) stimmen noch nicht.</span><div class="tipp"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>z</i> · <i>m</i> : <i>M</i> mit <i>m</i> = 1 g. Das Ergebnis in mol mal 1000.</div>`;
+    if (r === 3) $('pg_weiter').hidden = false;
+  };
+  zwischenfrage(b5, `<p>Welche Aussage passt zu deinen Werten?</p>${auswahlHTML('zf55', ['Pro Gramm schafft Magnesiumhydroxid am meisten Säure.', 'Pro Gramm schafft Natriumhydrogencarbonat am meisten Säure.', 'Pro Gramm schaffen alle drei gleich viel Säure.'])}`,
+    d => gewaehlt(d, 'zf55') === 0, 'Vergleiche die letzte Spalte der Tabelle.');
+
+  karte(`${mt(6, 'Nicht nur die Menge zählt')}
+    <p>Welches Mittel das „beste“ ist, hängt nicht nur davon ab, wie viel Säure es schafft:</p>
+    <ul class="text"><li><b>Natron</b> (Natriumhydrogencarbonat) wirkt sehr schnell. Es bildet viel Kohlenstoffdioxid (Aufstoßen) und enthält viel Natrium. Bei Überdosierung kann der Körper zu alkalisch werden.</li>
+      <li><b>Calciumcarbonat</b> bildet ebenfalls Kohlenstoffdioxid.</li>
+      <li><b>Magnesiumhydroxid</b> wirkt langsamer, weil es sich nur langsam löst. In großen Mengen wirkt es abführend.</li></ul>
+    <p class="klein">Medizinische Fragen klärt man mit Ärztin, Arzt oder Apotheke. Antazida sind für gelegentliches Sodbrennen gedacht.</p>`);
+
+  const zk5 = zurueck(`<p>Deine ${t.form} neutralisiert so viel Modell-Magensaft, wie du in M4 ausgerechnet hast. Nach einem Essen sind etwa 100 ml Magensaft im Magen. Reicht eine Tablette?</p>
+    ${auswahlHTML('zt5', ['Ja, eine Tablette reicht für 100 ml Modell-Magensaft.', 'Nein, man braucht mehr als eine Tablette.'])}
+    <div class="portfolio"><b>Für dein Portfolio:</b> Reaktionsgleichung deines Wirkstoffs, Herleitung von Formel 6, deine Rechnung und die Tabelle „pro Gramm“. <b>Bewerte</b> in zwei bis drei Sätzen, welches Mittel du nehmen würdest, und begründe mit Menge und Nebenwirkungen. Glossar: <i>Neutralisation</i>, <i>Salzbildung</i>, <i>Stoffmengenverhältnis</i>.</div>`,
+    d => gewaehlt(d, 'zt5') === (vT >= 100 ? 0 : 1), 'Vergleiche dein Ergebnis aus M4 mit 100 ml.');
+  auswahlAktiv(zk5);
+  danachKannIch(['Ich kann die Neutralisation auf der Teilchenebene beschreiben und erklären, was Salzbildung ist.', 'Ich kann die Reaktionsgleichungen der Wirkstoffe ergänzen und daraus <span class="f"><i>z</i></span> ablesen.',
+    'Ich kann <span class="f"><i>V</i>(Säure) = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>)</span> herleiten und anwenden.', 'Ich kann begründet bewerten, welches Antazidum sinnvoll ist.']);
+  checkpoint('neutral', 'Neutralisation', erzeugeNeutral,
+    'Lies M2 bis M4 noch einmal. <i>z</i> steht in der Reaktionsgleichung vor H<sub>3</sub>O<sup>+</sup>. Rechne mg in g um und achte darauf, ob nach ml oder l gefragt ist.', 5);
+  weitergedacht(`<p>Natronlauge enthält auch Hydroxid-Ionen. <b>Beurteile</b>, ob man Sodbrennen mit verdünnter Natronlauge behandeln könnte. Denke an Dosierung, Wirkung auf die Speiseröhre und daran, was passiert, wenn man zu viel nimmt.</p>`);
+  weiterNav(5);
+}
+function erzeugeNeutral() {
+  const a = [];
+  const k1 = wahlZufall(['MgOH2', 'CaCO3', 'NaHCO3']);
+  a.push({ html: `Wie viele Oxonium-Ionen reagiert eine Formeleinheit ${STOFFE[k1].name} ${stoffF(k1)}? (<span class="f"><i>z</i></span>)${auswahlHTML('n_a', ['1', '2', '3'])}`, nachBau: d => auswahlAktiv(d),
+    pruefen: d => ({ wert: gewaehlt(d, 'n_a') + 1 === Z[k1] ? 1 : 0, tipp: 'Stelle die Reaktionsgleichung auf und zähle die Ladungen.' }) });
+  const k2 = wahlZufall(['MgOH2', 'CaCO3']), n2 = wahlZufall([0.5, 1.5, 4]);
+  a.push({ html: `${komma(n2)} mmol ${STOFFE[k2].name} reagieren vollständig. <b>Berechne</b> die Stoffmenge Oxonium-Ionen.<div class="zeile"><span class="f"><i>n</i>(H<sub>3</sub>O<sup>+</sup>) =</span> <input type="text" inputmode="decimal" id="n_b"> mmol</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('n_b').value), Z[k2] * n2, 0.01) ? 1 : 0, tipp: '<i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>z</i> · <i>n</i>(Wirkstoff).' }) });
+  const k3 = wahlZufall(['MgOH2', 'CaCO3', 'NaHCO3']), m3 = wahlZufall([200, 250, 500]), c3 = wahlZufall([0.1, 0.5]);
+  a.push({ html: `Wie viel Milliliter Salzsäure (<span class="f"><i>c</i> = ${komma(c3)} mol/l</span>) neutralisieren ${m3} mg ${STOFFE[k3].name} (<span class="f"><i>M</i> = ${komma(masse(k3), 1)} g/mol</span>, <i>z</i> = ${Z[k3]})?<div class="zeile"><span class="f"><i>V</i> ≈</span> <input type="text" inputmode="decimal" id="n_c"> ml</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('n_c').value), vSaeure(k3, m3, c3), 0.02) ? 1 : 0, tipp: 'Formel 6: <i>V</i> = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>). mg in g, Ergebnis in l mal 1000.' }) });
+  const aus = mischen([0, 1, 2]), opt = ['Oxonium-Ionen und Hydroxid-Ionen reagieren zu Wasser-Molekülen. Natrium- und Chlorid-Ionen bleiben gelöst.', 'Natrium-Ionen und Chlorid-Ionen reagieren zu Kochsalz-Molekülen.', 'Säure und Lauge heben sich auf, danach sind keine Ionen mehr in der Lösung.'];
+  a.push({ html: `Salzsäure wird mit Natronlauge neutralisiert. Welche Aussage über die Teilchenebene stimmt?${auswahlHTML('n_d', aus.map(k => opt[k]))}`, nachBau: d => auswahlAktiv(d),
+    pruefen: d => ({ wert: aus[gewaehlt(d, 'n_d')] === 0 ? 1 : 0, tipp: 'Denke an das Teilchenmodell in M1: Welche Teilchen verschwinden, welche bleiben?' }) });
+  return a;
+}
+
+/* ════════════════ Schritt 6: Titration ════════════════ */
+function bauSchritt6() {
+  const kw = wirk();
+  kopf(6, 'Stimmt meine Rechnung?',
+    'Ausrechnen kann ich jetzt viel. Aber schafft mein Wirkstoff wirklich so viel Säure? Das will ich sehen!');
+  const c1 = karte(`${mt(1, 'Das Prinzip der Titration')}
+    <p>Bei einer <b>Titration</b> gibst du eine Lösung mit genau bekannter Konzentration, die <b>Maßlösung</b>, in kleinen Portionen zu einer Probe. Ein <b>Indikator</b> zeigt durch einen Farbumschlag an, wann gerade so viel Maßlösung zugegeben ist, wie die Probe schafft. Aus dem verbrauchten Volumen berechnest du, wie viel Stoff in der Probe war.</p>
+    <p>Bei uns ist die Maßlösung Salzsäure (<span class="f"><i>c</i> = 0,5 mol/l</span>), die Probe 100 mg deines Wirkstoffs, der Indikator <b>Methylorange</b>: In der Probe ist er gelb-orange. Sobald Säure übrig ist, die nicht mehr neutralisiert wird, wird er rot.</p>
+    <p class="klein">In der Oberstufe titrierst du mit einer Bürette und misst den pH-Verlauf mit einem Messgerät. Wir arbeiten mit Spritzen, das Prinzip ist dasselbe.</p>
+    ${hilfen('Stell dir vor, du schüttest so lange Säure auf den Wirkstoff, bis er „satt“ ist. Der Farbumschlag sagt dir: Jetzt ist er satt, mehr Säure bleibt übrig.', '')}
+    <details class="mathe"><summary>Warum Methylorange?</summary><div class="hilfetext">Bei Carbonat und Hydrogencarbonat entsteht Kohlenstoffdioxid, das die Lösung leicht sauer macht. Ein Indikator, der schon bei pH 6 bis 8 umschlägt (z. B. Bromthymolblau oder Phenolphthalein), würde deshalb zu früh umschlagen. Methylorange schlägt erst bei pH 3 bis 4 um, also erst, wenn wirklich Salzsäure übrig ist.</div></details>`);
+  zwischenfrage(c1, `<p>Woran erkennst du, dass die Titration fertig ist?</p>${auswahlHTML('zf61', ['Es sprudelt nicht mehr.', 'Die Farbe schlägt nach Rot um und bleibt auch nach Schwenken rot.', 'Der Feststoff ist vollständig verschwunden.'])}`,
+    d => gewaehlt(d, 'zf61') === 1, 'Der Indikator zeigt das Ende an.');
+
+  const c2 = karte(`${mt(2, 'Erst rechnen: deine Vorhersage')}
+    <p><b>Berechne</b> mit Formel 6, wie viel Salzsäure (<span class="f"><i>c</i> = 0,5 mol/l</span>) 100 mg ${STOFFE[kw].name} neutralisieren.${S.wirkstoff ? '' : ' <span class="klein">(Kein Wirkstoff gewählt, deshalb Calciumcarbonat.)</span>'}</p>
+    <div class="zeile"><span class="f"><i>V</i>(vorhergesagt) ≈</span> <input type="text" inputmode="decimal" id="vh" value="${S.vorhersage ? komma(S.vorhersage, 2) : ''}"> ml</div>
+    <div class="nav"><button class="btn haupt" id="vh_pr">Prüfen und merken</button></div><div class="anzeige" id="vh_rm"></div>`);
+  $('vh_pr').onclick = () => {
+    const w = zahl($('vh').value), ok = nahe(w, vSaeure(kw, PROBE_MG, TITR_C), 0.02);
+    if (ok) { S.vorhersage = w; sichern(); }
+    $('vh_rm').innerHTML = ok ? '<span class="zeichen ok">✓ Richtig. Deine Vorhersage ist gespeichert.</span>' : '<span class="zeichen nein">✗ Noch nicht.</span><div class="tipp"><i>V</i> = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>) mit <i>m</i> = 0,1 g und <i>c</i> = 0,5 mol/l. Ergebnis in l mal 1000.</div>';
+  };
+
+  versuch(1, {
+    titel: 'Titration eines Antazidum-Wirkstoffs',
+    material: ['Schutzbrille', 'Waage (auf 0,01 g genau), Wägeschälchen, Spatel', 'Becherglas 50 ml (oder Erlenmeyerkolben)', '10-ml-Spritze (Luer-Lock) für die Salzsäure', '1-ml-Spritze für das Ende', '10-ml-Spritze oder Messzylinder für Wasser'],
+    chemikalien: [chem('Salzsäure, <span class="f"><i>c</i> = 0,5 mol/l</span>', '05'), 'Methylorange-Lösung', `${STOFFE[kw].name} (euer Wirkstoff)`, 'Wasser (destilliert)'],
+    sicherheit: 'Schutzbrille tragen. Salzsäure reizt Augen und Haut. Bei Carbonat und Hydrogencarbonat schäumt es: Säure langsam zugeben. Spritzen nie auf Personen richten.',
+    schritte: ['<b>Wiege</b> 0,10 g (100 mg) Wirkstoff ab und <i>notiere</i> die genaue Masse.', 'Gib den Wirkstoff mit 10 ml Wasser und 2 Tropfen Methylorange ins Becherglas. Schwenke um. Die Mischung ist gelb-orange.', 'Ziehe genau 10,0 ml Salzsäure in die 10-ml-Spritze.', 'Gib die Säure in Portionen von etwa 0,5 ml zu und schwenke nach jeder Portion. Bei Magnesiumhydroxid nach jeder Portion 20 Sekunden warten, es löst sich langsam.', 'Wird die Farbe kurz rot, gib nur noch tropfenweise mit der 1-ml-Spritze zu.', 'Fertig ist es, wenn die Farbe auch nach 30 Sekunden Schwenken rot bleibt. <i>Lies ab</i>, wie viel Säure du verbraucht hast.', 'Wenn die Zeit reicht: Wiederhole die Messung.'],
+    skizze: `<rect x="138" y="8" width="24" height="70" rx="3" fill="#fff" stroke="#34495e" stroke-width="2.5"/><rect x="140" y="30" width="20" height="46" fill="#eceff1"/><rect x="144" y="0" width="12" height="12" fill="#34495e"/><path d="M147 78v12h6v-12" fill="#34495e"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map(k => `<line x1="138" y1="${18 + k * 9}" x2="146" y2="${18 + k * 9}" stroke="#34495e" stroke-width="1"/>`).join('')}
+      <circle cx="150" cy="98" r="2.5" fill="#90a4ae"/>
+      <path d="M105 105v45a8 8 0 0 0 8 8h74a8 8 0 0 0 8-8v-45" fill="none" stroke="#34495e" stroke-width="2.5"/><path d="M107 125v25a6 6 0 0 0 6 6h74a6 6 0 0 0 6-6v-25z" fill="#ffb74d"/>
+      ${[0, 1, 2, 3, 4].map(k => `<circle cx="${120 + k * 15}" cy="${150 - (k % 2) * 3}" r="2" fill="#fff"/>`).join('')}
+      <text x="215" y="45" font-size="11" fill="#6b6960">Salzsäure</text><text x="215" y="58" font-size="11" fill="#6b6960">0,5 mol/l</text>
+      <text x="205" y="140" font-size="11" fill="#6b6960">Wirkstoff +</text><text x="205" y="153" font-size="11" fill="#6b6960">Methylorange</text>`,
+    entsorgung: ['Lösungen mit viel Wasser in den Ausguss', 'Spritzen gründlich mit Wasser spülen, Kolben herausziehen und trocknen lassen', 'Becherglas spülen, Waage reinigen'],
+    auswertung: `<table class="tab">
+      <tr><td class="l">Masse Wirkstoff</td><td><input type="text" inputmode="decimal" id="ti_m" value="100"> mg</td></tr>
+      <tr><td class="l">Vorhersage für diese Masse</td><td><input type="text" inputmode="decimal" id="ti_v"> ml</td></tr>
+      <tr><td class="l">verbraucht (Messung 1)</td><td><input type="text" inputmode="decimal" id="ti_g1"> ml</td></tr>
+      <tr><td class="l">verbraucht (Messung 2)</td><td><input type="text" inputmode="decimal" id="ti_g2"> ml</td></tr>
+      <tr><td class="l">Abweichung vom Mittelwert zur Vorhersage</td><td><input type="text" inputmode="decimal" id="ti_ab"> %</td></tr></table>
+      <div class="nav keindruck"><button class="btn haupt" id="ti_pr">Rechnung prüfen</button></div><div class="anzeige" id="ti_rm"></div>
+      <p class="klein">Abweichung in % = (gemessen − vorhergesagt) : vorhergesagt · 100. Hast du nur einmal gemessen, nimm diesen Wert.</p>`,
+  });
+  $('ti_pr').onclick = () => {
+    const m = zahl($('ti_m').value), v = zahl($('ti_v').value), g = [zahl($('ti_g1').value), zahl($('ti_g2').value)].filter(x => x > 0), ab = zahl($('ti_ab').value);
+    let t;
+    if (!(m > 0) || !(v > 0) || !g.length) t = '<span class="zeichen nein">Trage Masse, Vorhersage und mindestens eine Messung ein.</span>';
+    else if (!nahe(v, vSaeure(kw, m, TITR_C), 0.02)) t = '<span class="zeichen nein">✗ Die Vorhersage passt noch nicht zu deiner Masse.</span><div class="tipp">Formel 6 mit deiner gewogenen Masse rechnen.</div>';
+    else { const mw = g.reduce((s, x) => s + x, 0) / g.length, soll = (mw - v) / v * 100;
+      t = isFinite(ab) && Math.abs(ab - soll) <= 0.6 ? `<span class="zeichen ok">✓ Deine Rechnung stimmt.</span> Abweichung ${komma(soll, 1)} %.` : '<span class="zeichen nein">✗ Die Abweichung stimmt noch nicht.</span><div class="tipp">Mittelwert der Messungen bilden, Vorhersage abziehen, durch die Vorhersage teilen, mal 100. Vorzeichen beachten.</div>'; }
+    $('ti_rm').innerHTML = t;
+  };
+
+  const c3 = karte(`${mt(3, 'Auswerten und Fehler suchen')}
+    <p>Selten stimmt eine Messung genau mit der Rechnung überein. <b>Erläutere</b> im Portfolio mögliche Ursachen. Denke an die Waage, die Tropfengröße, das Ablesen an der Spritze, das Kohlenstoffdioxid und daran, wie schnell sich der Wirkstoff löst.</p>
+    <p>Andersherum kannst du aus dem gemessenen Volumen berechnen, wie viel Wirkstoff in der Probe war. Stelle Formel 6 nach <span class="f"><i>m</i></span> um:</p>
+    <p class="fz f"><i>m</i> = <i>V</i> · <i>c</i> · <i>M</i> : <i>z</i></p>`);
+  const vg = wahlZufall([3.8, 4.2, 4.4]);
+  zwischenfrage(c3, `<p>Eine Gruppe hat für eine Probe Calciumcarbonat ${komma(vg)} ml Salzsäure (<span class="f"><i>c</i> = 0,5 mol/l</span>) verbraucht. <b>Berechne</b>, wie viel Calciumcarbonat in der Probe war.</p><div class="zeile"><span class="f"><i>m</i> ≈</span> <input type="text" inputmode="decimal" id="zf63"> mg</div>`,
+    () => nahe(zahl($('zf63').value), vg / 1000 * 0.5 * masse('CaCO3') / 2 * 1000, 0.02), 'Volumen in l, mal <i>c</i>, mal <i>M</i>, durch <i>z</i> = 2. Ergebnis in g, dann mal 1000.');
+
+  zurueck(`<p><b>Sammelt</b> die Ergebnisse aller Gruppen (Tafel oder OneNote): Wirkstoff, Masse, verbrauchte Säure. <b>Vergleiche</b>: Welcher Wirkstoff schafft im Experiment pro Gramm am meisten Säure? Passt das zur Rechnung aus Schritt 5 und zu deiner Vermutung vom Start?</p>
+    <div class="portfolio"><b>Für dein Portfolio (Pflichtkern „Messung“):</b> Vorhersage mit Rechnung, Messwerte, Abweichung, Fehlerbetrachtung, Vergleich mit den anderen Wirkstoffen und deiner Vermutung. Glossar: <i>Titration</i>, <i>Maßlösung</i>, <i>Indikator</i>, <i>Äquivalenzpunkt</i>.</div>`);
+  danachKannIch(['Ich kann das Prinzip der Titration erklären (Maßlösung, Indikator, Farbumschlag).', 'Ich kann das Volumen Maßlösung vorher berechnen.', 'Ich kann eine Titration mit Spritzen durchführen und auswerten.', 'Ich kann Abweichungen zwischen Messung und Rechnung berechnen und Ursachen erläutern.']);
+  checkpoint('titration', 'Titration', erzeugeTitration,
+    'Lies M1 und M3 noch einmal. Formel 6: <i>V</i> = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>), umgestellt <i>m</i> = <i>V</i> · <i>c</i> · <i>M</i> : <i>z</i>. Einheiten: mg in g, ml in l.', 6);
+  weitergedacht(`<p><b>Packungsangabe prüfen:</b> Wiege ein Viertel einer echten Kautablette ab und titriere es. Hilfsstoffe wie Zucker reagieren nicht mit der Säure. <b>Berechne</b> aus dem Verbrauch, wie viel Wirkstoff in der ganzen Tablette steckt, und <b>vergleiche</b> mit der Packung.</p>
+    <p><b>Laugenbrezeln:</b> Bäckereien tauchen Brezeln vor dem Backen in Natronlauge, deren Massenanteil höchstens 4 % betragen darf. <b>Plane</b>, wie man das mit einer Titration überprüfen könnte.</p>`);
+  weiterNav(6);
+}
+function erzeugeTitration() {
+  const a = [];
+  const k1 = wahlZufall(['MgOH2', 'CaCO3', 'NaHCO3']), m1 = wahlZufall([100, 150, 200]);
+  a.push({ html: `<b>Berechne</b> vorher: Wie viel Salzsäure (<span class="f"><i>c</i> = 0,5 mol/l</span>) wird für ${m1} mg ${STOFFE[k1].name} (<span class="f"><i>M</i> = ${komma(masse(k1), 1)} g/mol</span>, <i>z</i> = ${Z[k1]}) verbraucht?<div class="zeile"><span class="f"><i>V</i> ≈</span> <input type="text" inputmode="decimal" id="t2_a"> ml</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('t2_a').value), vSaeure(k1, m1, 0.5), 0.02) ? 1 : 0, tipp: '<i>V</i> = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>).' }) });
+  const k2 = wahlZufall(['MgOH2', 'NaHCO3']), v2 = wahlZufall([2.2, 3.4, 6.6]);
+  a.push({ html: `Bei einer Titration von ${STOFFE[k2].name} wurden ${komma(v2)} ml Salzsäure (<span class="f"><i>c</i> = 0,5 mol/l</span>) verbraucht. Wie viel Wirkstoff war in der Probe? (<span class="f"><i>M</i> = ${komma(masse(k2), 1)} g/mol</span>, <i>z</i> = ${Z[k2]})<div class="zeile"><span class="f"><i>m</i> ≈</span> <input type="text" inputmode="decimal" id="t2_b"> mg</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('t2_b').value), v2 * 0.5 * masse(k2) / Z[k2], 0.02) ? 1 : 0, tipp: '<i>m</i> = <i>V</i> · <i>c</i> · <i>M</i> : <i>z</i>. Mit <i>V</i> in ml kommt das Ergebnis direkt in mg heraus.' }) });
+  const vv = wahlZufall([4.0, 5.0]), vgm = wahlZufall([3.8, 4.6, 5.3]);
+  a.push({ html: `Vorhergesagt: ${komma(vv)} ml, gemessen: ${komma(vgm)} ml. <b>Berechne</b> die Abweichung in Prozent (mit Vorzeichen).<div class="zeile"><input type="text" inputmode="decimal" id="t2_c"> %</div>`,
+    pruefen: () => ({ wert: nahe(zahl($('t2_c').value), (vgm - vv) / vv * 100, 0, 0.6) ? 1 : 0, tipp: '(gemessen − vorhergesagt) : vorhergesagt · 100.' }) });
+  const aus = mischen([0, 1, 2]), opt = ['Methylorange, weil es erst umschlägt, wenn wirklich Salzsäure übrig ist.', 'Phenolphthalein, weil es bei pH 8 bis 10 umschlägt.', 'Gar keinen, man sieht am Sprudeln, wann es fertig ist.'];
+  a.push({ html: `Welcher Indikator eignet sich für die Titration von Calciumcarbonat mit Salzsäure?${auswahlHTML('t2_d', aus.map(k => opt[k]))}`, nachBau: d => auswahlAktiv(d),
+    pruefen: d => ({ wert: aus[gewaehlt(d, 't2_d')] === 0 ? 1 : 0, tipp: 'Kohlenstoffdioxid macht die Lösung leicht sauer. Welcher Indikator lässt sich davon nicht täuschen?' }) });
+  return a;
+}
+
+/* ════════════════ Schritt 7: Produkt ════════════════ */
+function bauSchritt7() {
+  kopf(7, 'Welches Mittel gegen Sodbrennen ist das beste, und wie viel brauche ich?',
+    'Jetzt kann ich meine Frage beantworten! Aber wie zeige ich das den anderen so, dass sie es verstehen?');
+  karte(`${mt(1, 'Pflichtkern: drei Teile für alle')}
+    <p>Dein Produkt beantwortet die Leitfrage für deinen Wirkstoff. Drei Teile müssen alle enthalten:</p>
+    <ol class="text" style="margin-left:22px">
+      <li><b>Rechnung mit Herleitung:</b> Von der Masse auf der Packung bis zum Volumen Magensaft, das eine Tablette schafft. Mit Rechenschema und der Herleitung von Formel 6.</li>
+      <li><b>Eigene Messung:</b> Vorhersage, Messwerte, Abweichung und Fehlerbetrachtung aus Schritt 6.</li>
+      <li><b>Animation der Neutralisation auf der Teilchenebene:</b> Zeige, wie dein Wirkstoff mit den Oxonium-Ionen reagiert. Die Form wählst du frei:
+        <ul class="text"><li>PowerPoint mit dem Übergang <b>Morphen</b></li><li><b>Stop-Motion</b> (z. B. mit ausgeschnittenen Teilchen)</li><li><b>KI-erstellt</b>: Dann gehören dein Prompt und deine Prüfung mit der Checkliste unten ins Portfolio.</li></ul></li></ol>`);
+  const ts = karte(`${mt(2, 'Teilchensatz und Checkliste für die Animation')}
+    <p>Diese Teilchen kannst du als Bild herunterladen und in PowerPoint verwenden. Antippen und halten, dann „In Fotos sichern“, oder „Bild speichern“.</p>
+    <div class="teilchensatz">${Object.keys(TEILCHEN).map(t => `<figure><img alt="${TEILCHEN[t].name}" data-t="${t}"><figcaption>${TEILCHEN[t].name}</figcaption><a class="btn" data-t="${t}" download="Teilchen_${t}.png">Speichern</a></figure>`).join('')}</div>
+    <h4 style="margin-top:12px">Checkliste: Stimmt deine Animation?</h4>
+    <ul class="checkliste">${['Jeder Stoff hat immer dieselbe Form und Farbe, verschiedene Stoffe unterscheiden sich.', 'Das Anzahlverhältnis stimmt mit der Reaktionsgleichung überein (z. B. 1 Mg(OH)<sub>2</sub> zu 2 H<sub>3</sub>O<sup>+</sup>).', 'Oxonium-Ionen und Hydroxid-Ionen (bzw. Carbonat-Ionen) verschwinden, Wasser-Moleküle entstehen.', 'Bei Carbonat und Hydrogencarbonat entsteht Kohlenstoffdioxid.', 'Die übrigen Ionen (Chlorid-Ionen, Metall-Ionen) bleiben erhalten und werden nicht zu Molekülen.', 'Zwischen den Teilchen ist nichts (weißer Hintergrund).', 'Beschriftung und Legende sind vorhanden.'].map((c, k) => `<li><label><input type="checkbox" data-k="${k}"><span>${c}</span></label></li>`).join('')}</ul>`);
+  ts.querySelectorAll('.teilchensatz img').forEach(img => { const u = teilchenPNG(img.dataset.t); img.src = u; ts.querySelector(`a[data-t="${img.dataset.t}"]`).href = u; });
+  S.check7 = S.check7 || [];
+  ts.querySelectorAll('.checkliste input').forEach(cb => { cb.checked = !!S.check7[+cb.dataset.k]; cb.onchange = () => { S.check7[+cb.dataset.k] = cb.checked; sichern(); }; });
+
+  const PRODUKTE = [
+    { t: 'Erklärvideo', d: 'Ein Video von 2 bis 4 Minuten, das einer Mitschülerin oder einem Mitschüler aus einer anderen Klasse die Leitfrage beantwortet.', k: ['Leitfrage am Anfang, Antwort am Ende', 'Rechnung Schritt für Schritt erklärt, Fachbegriffe richtig', 'Messung und Animation eingebaut', 'verständlich für jemanden, der das Thema nicht kennt'] },
+    { t: 'Rechner in Excel', d: 'Eine Excel-Tabelle, die für jeden Wirkstoff und jede Masse ausrechnet, wie viel Magensaft neutralisiert wird. Die Vorlage mit der Auswahlliste bekommst du von deiner Lehrkraft.', k: ['Eingabefelder für Wirkstoff und Masse', 'Formeln mit Zellbezügen statt fester Zahlen', 'Ergebnis mit Einheit', 'mit einem Beispiel aus deiner Rechnung geprüft', 'kurze Anleitung im Blatt'] },
+    { t: 'Faktencheck Werbung', d: 'Prüfe eine Werbe- oder Packungsaussage eines Antazidums (z. B. „bindet überschüssige Magensäure schnell und lang anhaltend“) mit deiner Rechnung und Messung.', k: ['Aussage wörtlich zitiert, Quelle angegeben', 'Rechnung und Messung als Beleg', 'begründetes Urteil: stimmt, stimmt teilweise, stimmt nicht', 'Grenzen deiner Prüfung genannt'] },
+  ];
+  const pw = karte(`${mt(3, 'Wahlprodukt: eins von dreien')}
+    <p>Zusätzlich erstellst du <b>ein</b> Produkt. <b>Wähle</b> aus:</p>
+    <div class="wahl" id="pw_wahl">${PRODUKTE.map((p, k) => `<button class="opt" data-k="${k}" aria-pressed="${S.produkt === k}">${p.t}</button>`).join('')}</div>
+    <div id="pw_text"></div>`);
+  function pwText() {
+    const p = PRODUKTE[S.produkt];
+    $('pw_text').innerHTML = p ? `<p>${p.d}</p><p><b>Darauf kommt es an:</b></p><ul class="danachliste">${p.k.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  }
+  pw.querySelectorAll('#pw_wahl .opt').forEach(b => b.onclick = () => { pw.querySelectorAll('#pw_wahl .opt').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); S.produkt = +b.dataset.k; sichern(); pwText(); });
+  pwText();
+
+  karte(`${mt(4, 'Vorstellen')}
+    <p>Ihr stellt eure Produkte in Gruppen mit verschiedenen Wirkstoffen vor (etwa 5 Minuten pro Person). Am Ende beantwortet jede Gruppe gemeinsam die Leitfrage: <b>Welches Mittel ist das beste, und wie viel braucht man?</b></p>
+    <p><b>Bewertet</b> wird:</p>
+    <ul class="danachliste"><li>fachlich richtige Rechnung mit nachvollziehbarer Herleitung</li><li>sorgfältige Messung mit ehrlicher Fehlerbetrachtung</li><li>Teilchenebene richtig dargestellt (Checkliste)</li><li>begründete Bewertung des Mittels (Menge, Wirkung, Nebenwirkungen)</li><li>verständliche Darstellung im Wahlprodukt</li></ul>`);
+  danachKannIch(['Ich kann die Leitfrage für meinen Wirkstoff mit Rechnung, Messung und Teilchenmodell beantworten.', 'Ich kann meine Ergebnisse verständlich darstellen und begründet bewerten.']);
+  weiterNav(7);
+}
+
 /* ════════════════ Formelkarte ════════════════ */
 const FORMELN = [
   { id: 'N', f: '<i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>', text: 'Teilchenzahl = Stoffmenge · Avogadro-Konstante (<i>N</i><sub>A</sub> = 6,02 · 10<sup>23</sup> mol<sup>−1</sup>)', woher: 'Schritt 2: Umrechnungsfaktor zwischen Stoffmenge und Teilchenzahl' },
   { id: 'M', f: '<i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen)', text: 'Molare Masse = Masse von einem Mol. In g/mol hat sie denselben Zahlenwert wie die Teilchenmasse in u.', woher: 'hergeleitet aus <i>m</i> = <i>N</i> · <i>m</i>(Teilchen) und <i>N</i> = <i>n</i> · <i>N</i><sub>A</sub>' },
   { id: 'm', f: '<i>m</i> = <i>n</i> · <i>M</i>', text: 'Masse = Stoffmenge · molare Masse', woher: 'Schritt 3: Stoffmenge mal Masse eines Mols' },
+  { id: 'c', f: '<i>n</i> = <i>c</i> · <i>V</i>', text: 'Stoffmenge = Konzentration · Volumen (Volumen in l)', woher: 'Schritt 4: Konzentration als Stoffmenge pro Liter' },
+  { id: 'mcVM', f: '<i>m</i> = <i>c</i> · <i>V</i> · <i>M</i>', text: 'Masse, die man für eine Lösung abwiegen muss', woher: 'hergeleitet aus <i>n</i> = <i>c</i> · <i>V</i> und <i>m</i> = <i>n</i> · <i>M</i>' },
+  { id: 'verd', f: '<i>c</i><sub>1</sub> · <i>V</i><sub>1</sub> = <i>c</i><sub>2</sub> · <i>V</i><sub>2</sub>', text: 'Verdünnen: Die Stoffmenge bleibt gleich', woher: 'hergeleitet aus <i>n</i><sub>1</sub> = <i>n</i><sub>2</sub> und <i>n</i> = <i>c</i> · <i>V</i>' },
+  { id: 'Vs', f: '<i>V</i>(Säure) = <i>z</i> · <i>m</i> : (<i>M</i> · <i>c</i>)', text: 'Volumen Säure, das eine Masse Wirkstoff neutralisiert (<i>z</i> aus der Reaktionsgleichung)', woher: 'hergeleitet aus <i>n</i> = <i>m</i> : <i>M</i>, <i>n</i>(H<sub>3</sub>O<sup>+</sup>) = <i>z</i> · <i>n</i> und <i>V</i> = <i>n</i> : <i>c</i>' },
 ];
 function bauFormelkarte() {
   $('main').innerHTML = '';
@@ -1194,7 +1710,7 @@ function bauFormelkarte() {
   karte(`<h2>Meine Formelkarte</h2>
     <p class="klein">Formeln erscheinen hier, sobald du sie im Lernpfad erarbeitet hast. Hergeleitete Formeln stehen mit ihrer Herkunft da.</p>
     ${da.length ? `<ul class="formelliste">${da.map(f => `<li><span class="f">${f.f}</span><span>${f.text}<br><span class="woher">${f.woher}</span></span></li>`).join('')}</ul>` : '<p>Noch keine Formeln. Starte mit Schritt 2.</p>'}
-    <div class="merke"><div class="titel">Das Muster</div>Jede Formel verbindet zwei proportionale Größen über einen Umrechnungsfaktor (<i>N</i><sub>A</sub>, <i>M</i>, später <i>c</i>).</div>
+    <div class="merke"><div class="titel">Das Muster</div>Jede Formel verbindet zwei proportionale Größen über einen Umrechnungsfaktor (<i>N</i><sub>A</sub>, <i>M</i>, <i>c</i>). Kombinierte Formeln entstehen durch Einsetzen.</div>
     <div class="nav keindruck"><button class="btn" onclick="history.back()">← zurück</button><button class="btn haupt" onclick="window.print()">Drucken / als PDF</button></div>`);
 }
 
