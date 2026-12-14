@@ -55,6 +55,7 @@ Erzeugt von `tools/hilfen.py`. Nicht von Hand bearbeiten.
 | m10-vieta-3b-1 | AB 16 | 3b | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-3b-1/ | [PNG](../qr/m10-vieta-3b-1.png) |
 | m10-vieta-3d-1 | AB 16 | 3d | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-3d-1/ | [PNG](../qr/m10-vieta-3d-1.png) |
 | m10-vieta-3d-2 | AB 16 | 3d | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-vieta-3d-2/ | [PNG](../qr/m10-vieta-3d-2.png) |
+| mgk-exp-2b-1 | AB 47 | 2b | Info | https://uhlenbrauck.github.io/unterricht/h/mgk-exp-2b-1/ | [PNG](../qr/mgk-exp-2b-1.png) |
 | mgk-mind-a-1 | AB 44A | a) | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/mgk-mind-a-1/ | [PNG](../qr/mgk-mind-a-1.png) |
 | mgk-mind-a-2 | AB 44A | b) | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/mgk-mind-a-2/ | [PNG](../qr/mgk-mind-a-2.png) |
 | mgk-mind-a-3 | AB 44A | c) | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/mgk-mind-a-3/ | [PNG](../qr/mgk-mind-a-3.png) |
