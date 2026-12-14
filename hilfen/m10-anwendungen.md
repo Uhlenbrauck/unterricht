@@ -70,7 +70,7 @@ Die ersten vier Kärtchen sind **G, D, B, H**:
 
 Aus dem halben Umfang ($14\text{ cm}$) folgt in der Skizze: Ist eine Seite $x$ lang, ist die andere $14 - x$ lang. Daraus ergibt sich der Term für den Flächeninhalt, und mit $40\text{ cm}^2$ entsteht die Gleichung.
 
-Sortiere die restlichen Kärtchen selbst. Im Buch steht bei E und F das Zeichen $\pm$. Bei uns heißt das: zwei Gleichungen, verbunden mit „oder“ ($\lor$).
+Sortiere die restlichen Kärtchen selbst. Bei E und F steht die Kurzform der pq-Formel mit $\pm$.
 
 # m10-anw-7a-1
 aufgabe: 7a
