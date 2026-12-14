@@ -20,6 +20,8 @@ Erzeugt von `tools/hilfen.py`. Nicht von Hand bearbeiten.
 | m10-anw-1a-2 | Anwendungen (Buch S. 61–63) | 1a | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-1a-2/ | [PNG](../qr/m10-anw-1a-2.png) |
 | m10-anw-2-1 | Anwendungen (Buch S. 61–63) | 2 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-2-1/ | [PNG](../qr/m10-anw-2-1.png) |
 | m10-anw-2-2 | Anwendungen (Buch S. 61–63) | 2 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-2-2/ | [PNG](../qr/m10-anw-2-2.png) |
+| m10-anw-3-1 | Anwendungen (Buch S. 61–63) | 3 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-3-1/ | [PNG](../qr/m10-anw-3-1.png) |
+| m10-anw-3-2 | Anwendungen (Buch S. 61–63) | 3 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-3-2/ | [PNG](../qr/m10-anw-3-2.png) |
 | m10-anw-5-1 | Anwendungen (Buch S. 61–63) | 5 | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-5-1/ | [PNG](../qr/m10-anw-5-1.png) |
 | m10-anw-5-2 | Anwendungen (Buch S. 61–63) | 5 | Hilfekarte 2 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-5-2/ | [PNG](../qr/m10-anw-5-2.png) |
 | m10-anw-7a-1 | Anwendungen (Buch S. 61–63) | 7a | Hilfekarte 1 | https://uhlenbrauck.github.io/unterricht/h/m10-anw-7a-1/ | [PNG](../qr/m10-anw-7a-1.png) |

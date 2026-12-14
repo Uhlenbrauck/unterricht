@@ -51,6 +51,28 @@ Löse mit der pq-Formel.
 
 **Rückschau:** Eine der beiden Lösungen ist als Alter nicht sinnvoll. Prüfe die andere mit der Probe.
 
+# m10-anw-3-1
+aufgabe: 3
+art: Hilfekarte 1
+
+Gehe vor wie im Beispiel mit dem Altersrätsel.
+
+**Verstehen:** Gesucht ist die Anzahl der Jahre, nach denen das Produkt der beiden Alter $1386$ ist.
+
+**Zerlegen:** Nenne die Anzahl der Jahre $n$. Schreibe Pauls Alter und Kiras Alter **in $n$ Jahren** als Terme mit $n$.
+
+# m10-anw-3-2
+aufgabe: 3
+art: Hilfekarte 2
+
+In $n$ Jahren ist Paul $14 + n$ und Kira $23 + n$ Jahre alt. Die Gleichung lautet:
+
+$$(14 + n) \cdot (23 + n) = 1386$$
+
+**Rechnen:** Multipliziere aus, mache $1386$ weg und löse die Gleichung in Normalform mit der pq-Formel.
+
+**Rückschau:** Welche Lösung ist sinnvoll? Berechne damit beide Alter und mache die Probe.
+
 # m10-anw-5-1
 aufgabe: 5
 art: Hilfekarte 1
