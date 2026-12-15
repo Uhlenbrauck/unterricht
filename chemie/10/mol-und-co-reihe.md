@@ -44,7 +44,7 @@ Säuren und Basen an (`saeuren-basen-reihe.md`).
 ## Didaktische Entscheidungen (Recherche 6.12., mit Kai abgestimmt)
 
 - **Schritt 2 langsam in fünf Abschnitten** mit je einer Zwischenfrage („Kurz geprüft“):
-  2.1 Zählen durch Wiegen (Alltagsdinge, Mini-Versuch mit Büroklammern/Schrauben), 2.2 Atome zählen durch Wiegen
+  2.1 Zählen durch Wiegen (Alltagsdinge, Mini-Versuch mit gleichartigen Kleinteilen vom Pult), 2.2 Atome zählen durch Wiegen
   (N = m(Portion) : m(Teilchen)), 2.3 Bündeln: das Mol (und warum 6,02 · 10²³: 12 g C enthalten 1 mol Atome),
   2.4 Stoffmenge mit Sprachregeln, 2.5 N_A als Umrechnungsfaktor (N = n · N_A).
   Vorbilder: ETH-Leitprogramm Stöchiometrie (Abzählen durch Wiegen), LEIFIchemie „Wiegen statt Zählen“.
@@ -96,7 +96,7 @@ Laugenbrezel-Titration (archiv.lncu.de/inhalt/342.html), nur als Anregung, Texte
   Aufgaben in orange umrandetem Kasten mit fortlaufender Nummer pro Schritt (statt „Kurz geprüft“).
 - **Versuche als V-Kasten im Lernpfad** (Kai 7.12.): Material, Chemikalien (GHS), Sicherheitshinweis, Entsorgen,
   Durchführung mit eigener Skizze, Auswertungstabelle mit Rechenkontrolle. Keine separate AB-Seite.
-  Erster V-Kasten: Schritt 2, V1 „Büroklammern zählen, ohne zu zählen“.
+  Erster V-Kasten: Schritt 2, V1 „Kleinteile zählen, ohne zu zählen“ (15.12. umgestellt von Büroklammern auf Material vom Pult).
 - Gestaltung eigenständig (eigene Farben, Figuren, Icons), nur der Aufbau ist an lncu.de angelehnt; Vermerk in „Die Idee dahinter“.
 - Spritzen bei Kai: 10, 20, 30, 60, 100 ml, Verbinder, Rückschlagventile, Dreiwegehähne; 1-ml-Spritzen bestellt.
 

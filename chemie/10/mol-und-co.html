@@ -988,7 +988,7 @@ const IDEE = [
     'Ablauf': `<p>Informationstext, Teilchenwaage zum Ausprobieren, Merksatz erst danach öffnen. Zurück zur Tablette: Teilchenmasse des Wirkstoffs.</p>`,
     'Stolperstellen': `<ul class="text"><li>Index gilt nur für das Atom bzw. die Klammer davor (Mg(OH)<sub>2</sub>).</li><li>„CaCO<sub>3</sub>-Molekül“: Salze als Moleküle bezeichnet.</li><li>Atommassen werden als ganze Zahlen erwartet; Mittelwert über Isotope ist didaktisch reduziert erwähnt.</li></ul>` },
   { 'Ziele': `<ul class="text"><li>Zählen durch Wiegen erklären und auf Teilchen übertragen.</li><li>Stoffmenge <i>n</i> und Teilchenzahl <i>N</i> unterscheiden, Sprachregeln anwenden.</li><li><i>N</i> = <i>n</i> · <i>N</i><sub>A</sub> anwenden und durch Äquivalenzumformung umstellen.</li></ul>`,
-    'Ablauf': `<p>Fünf kurze Abschnitte mit je einer Zwischenfrage. Mini-Versuch Büroklammern/Schrauben wiegen (Waage nötig). Merksatz zu M3 erst nach der Rechnung. Zurück zur Tablette: Teilchenzahl in der Tablette.</p>`,
+    'Ablauf': `<p>Fünf kurze Abschnitte mit je einer Zwischenfrage. Mini-Versuch: gleichartige Kleinteile vom Pult wiegen (Waage nötig). Merksatz zu M3 erst nach der Rechnung. Zurück zur Tablette: Teilchenzahl in der Tablette.</p>`,
     'Stolperstellen': `<ul class="text"><li>Mol als Masse oder als Teilchen verstanden („1 mol ist 12 g“).</li><li>„Anzahl der Mole“, <i>n</i> und <i>N</i> verwechselt.</li><li><i>N</i><sub>A</sub> als Definition statt als Umrechnungsfaktor.</li></ul><p class="klein">Pekdağ &amp; Azizoğlu (2013), Chem. Educ. Res. Pract. 14, 117–129.</p>` },
   { 'Ziele': `<ul class="text"><li><i>M</i> = <i>N</i><sub>A</sub> · <i>m</i>(Teilchen) herleiten (Formeln kombinieren).</li><li>Molare Masse aus den Atommassen ablesen.</li><li><i>m</i> = <i>n</i> · <i>M</i> anwenden, umstellen und mit Rechenschema dokumentieren; Stoffmenge des Wirkstoffs in mmol.</li></ul>`,
     'Ablauf': `<p>Herleitung in drei geprüften Schritten, Dreisatz-Tabelle, Formel 2, Umstell-Trainer, Rechenschema. Zurück zur Tablette: Stoffmenge des Wirkstoffs, Vergleich mit dem Ergebnis aus Schritt 2.</p>`,
@@ -1033,29 +1033,29 @@ function bauSchritt2() {
 
   /* 2.1 Zählen durch Wiegen */
   const a1 = karte(`${mt(1, 'Zählen durch Wiegen')}
-    <p>Wie viele Büroklammern sind in einer vollen Packung? Statt zu zählen, kannst du wiegen: Alle Büroklammern sind gleich schwer. Wiegst du eine Büroklammer und die ganze Packung, erhältst du die Anzahl <span class="f"><i>N</i></span> durch Teilen:</p>
-    <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Packung)</span><span><i>m</i>(eine Klammer)</span></span></p>
+    <p>Wie viele Schrauben sind in einer vollen Packung? Statt zu zählen, kannst du wiegen: Alle Schrauben sind gleich schwer. Wiegst du eine Schraube und die ganze Packung, erhältst du die Anzahl <span class="f"><i>N</i></span> durch Teilen:</p>
+    <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Packung)</span><span><i>m</i>(ein Stück)</span></span></p>
     <p>Probiert es selbst aus: Versuch V1 unten.</p>
-    ${hilfen('Stell dir vor, eine Klammer wiegt 0,5 g und die Packung 50 g. Wie oft passen 0,5 g in 50 g? 100-mal. Also sind 100 Klammern in der Packung. Teilen beantwortet die Frage „Wie oft passt das eine ins andere?“.',
+    ${hilfen('Stell dir vor, eine Schraube wiegt 0,5 g und die Packung 50 g. Wie oft passen 0,5 g in 50 g? 100-mal. Also sind 100 Schrauben in der Packung. Teilen beantwortet die Frage „Wie oft passt das eine ins andere?“.',
       '<b>Aufgabe:</b> Ein Zuckerwürfel wiegt 2,5 g, die Packung Zucker 500 g.<br><b>Rechnung:</b> <span class="f"><i>N</i> = 500 g : 2,5 g = 200</span>. Die Einheit g kürzt sich, die Anzahl hat keine Einheit.<br><b>Antwort:</b> In der Packung sind 200 Zuckerwürfel.')}`);
   const reis = wahlZufall([[0.025, 50], [0.02, 40], [0.025, 75]]);
   zwischenfrage(a1, `<p>Ein Reiskorn wiegt ${komma(reis[0], 3)} g. <b>Berechne</b>, wie viele Körner in ${reis[1]} g Reis sind.</p><div class="zeile"><span class="f"><i>N</i> =</span> <input type="text" inputmode="decimal" id="zf21"></div>`,
     () => nahe(zahl($('zf21').value), reis[1] / reis[0], 0.005), 'Teile die Masse aller Körner durch die Masse eines Korns.');
 
-  /* V1: Zählen durch Wiegen mit Büroklammern */
+  /* V1: Zählen durch Wiegen mit gleichartigen Kleinteilen vom Pult */
   const v1 = versuch(1, {
-    titel: 'Büroklammern zählen, ohne zu zählen',
-    material: ['Waage (auf 0,01 g genau)', 'Wägeschälchen', 'eine Handvoll gleicher Büroklammern<br><span class="klein">alternativ Schrauben oder Unterlegscheiben</span>'],
-    entsorgung: ['Büroklammern zurück in die Schachtel', 'Waage auf null stellen und zurückstellen'],
-    schritte: ['Stelle das leere Wägeschälchen auf die Waage und tariere (auf null stellen).', 'Lege <b>10 Büroklammern</b> hinein. Notiere die Masse.', 'Nimm die 10 Klammern heraus. Lege eine <b>Handvoll</b> Büroklammern hinein (nicht zählen!). Notiere die Masse.', '<i>Berechne</i> die Masse einer Klammer und daraus die Anzahl in der Handvoll.', '<i>Zähle</i> zur Kontrolle nach und <i>vergleiche</i>.'],
+    titel: 'Kleinteile zählen, ohne zu zählen',
+    material: ['Waage (auf 0,01 g genau)', 'Wägeschälchen', 'eine Handvoll gleicher Kleinteile vom Pult<br><span class="klein">z. B. Schrauben, Muttern oder Unterlegscheiben; alle von einer Sorte</span>'],
+    entsorgung: ['Kleinteile zurück in ihren Behälter am Pult', 'Waage auf null stellen und zurückstellen'],
+    schritte: ['Stelle das leere Wägeschälchen auf die Waage und tariere (auf null stellen).', 'Lege <b>10 Stück</b> hinein. Notiere die Masse.', 'Nimm die 10 Stück heraus. Lege eine <b>Handvoll</b> derselben Sorte hinein (nicht zählen!). Notiere die Masse.', '<i>Berechne</i> die Masse eines Stücks und daraus die Anzahl in der Handvoll.', '<i>Zähle</i> zur Kontrolle nach und <i>vergleiche</i>.'],
     skizze: `<rect x="70" y="110" width="160" height="40" rx="6" fill="#e9ecef" stroke="#34495e" stroke-width="2"/>
       <rect x="160" y="120" width="56" height="20" rx="3" fill="#cfe8d6" stroke="#34495e"/><text x="188" y="135" text-anchor="middle" font-size="13" font-family="monospace" fill="#1a1a18">12,40 g</text>
       <rect x="140" y="98" width="20" height="12" fill="#34495e"/>
       <path d="M90 98h120l-12-16H102z" fill="#fff" stroke="#34495e" stroke-width="2"/>
-      ${[0, 1, 2, 3, 4].map(k => `<path d="M${108 + k * 17} 92v-10a4 4 0 0 1 8 0v12a3 3 0 0 1-6 0v-9" fill="none" stroke="#7a8794" stroke-width="2"/>`).join('')}
+      ${[0, 1, 2, 3, 4].map(k => `<ellipse cx="${113 + k * 18}" cy="90" rx="7" ry="3.5" fill="#c9d1d8" stroke="#7a8794" stroke-width="1.5"/><ellipse cx="${113 + k * 18}" cy="90" rx="2.5" ry="1.2" fill="#fff" stroke="#7a8794"/>`).join('')}
       <text x="150" y="165" text-anchor="middle" font-size="12" fill="#6b6960">Waage mit Wägeschälchen</text>`,
-    auswertung: `<table class="tab"><tr><td class="l">Masse von 10 Klammern</td><td><input type="text" inputmode="decimal" id="v1_10"> g</td></tr>
-      <tr><td class="l">Masse einer Klammer (berechnet)</td><td><input type="text" inputmode="decimal" id="v1_1"> g</td></tr>
+    auswertung: `<table class="tab"><tr><td class="l">Masse von 10 Stück</td><td><input type="text" inputmode="decimal" id="v1_10"> g</td></tr>
+      <tr><td class="l">Masse eines Stücks (berechnet)</td><td><input type="text" inputmode="decimal" id="v1_1"> g</td></tr>
       <tr><td class="l">Masse der Handvoll</td><td><input type="text" inputmode="decimal" id="v1_p"> g</td></tr>
       <tr><td class="l">Anzahl (berechnet)</td><td><input type="text" inputmode="decimal" id="v1_n"></td></tr>
       <tr><td class="l">Anzahl (gezählt)</td><td><input type="text" inputmode="decimal" id="v1_z"></td></tr></table>
@@ -1066,8 +1066,8 @@ function bauSchritt2() {
     const m10 = zahl($('v1_10').value), m1 = zahl($('v1_1').value), mp = zahl($('v1_p').value), n = zahl($('v1_n').value);
     let t;
     if (!(m10 > 0 && m1 > 0 && mp > 0 && n > 0)) t = '<span class="zeichen nein">Trage zuerst alle Messwerte und Rechnungen ein.</span>';
-    else if (!nahe(m1, m10 / 10, 0.02, 0.005)) t = '<span class="zeichen nein">✗ Die Masse einer Klammer stimmt noch nicht.</span><div class="tipp">Teile die Masse von 10 Klammern durch 10.</div>';
-    else if (Math.abs(n - mp / m1) > Math.max(1, 0.02 * mp / m1)) t = '<span class="zeichen nein">✗ Die berechnete Anzahl stimmt noch nicht.</span><div class="tipp">Teile die Masse der Handvoll durch die Masse einer Klammer und runde auf eine ganze Zahl.</div>';
+    else if (!nahe(m1, m10 / 10, 0.02, 0.005)) t = '<span class="zeichen nein">✗ Die Masse eines Stücks stimmt noch nicht.</span><div class="tipp">Teile die Masse von 10 Stück durch 10.</div>';
+    else if (Math.abs(n - mp / m1) > Math.max(1, 0.02 * mp / m1)) t = '<span class="zeichen nein">✗ Die berechnete Anzahl stimmt noch nicht.</span><div class="tipp">Teile die Masse der Handvoll durch die Masse eines Stücks und runde auf eine ganze Zahl.</div>';
     else t = '<span class="zeichen ok">✓ Deine Rechnung stimmt.</span> Vergleiche jetzt mit der gezählten Anzahl.';
     $('v1_rm').innerHTML = t;
   };
@@ -1076,7 +1076,7 @@ function bauSchritt2() {
   const a2 = karte(`${mt(2, 'Atome zählen durch Wiegen')}
     <p>Mit Atomen geht es genauso. Die Masse eines Atoms kennst du aus Schritt 1: Atommasse in u mal 1,66 · 10<sup>−24</sup> g/u.</p>
     <p class="fz f"><i>N</i> = <span class="bruch"><span><i>m</i>(Portion)</span><span><i>m</i>(Teilchen)</span></span></p>
-    ${hilfen('Es ist dieselbe Rechnung wie bei den Büroklammern. Nur ist ein Atom so leicht, dass schon in einem Gramm unvorstellbar viele davon stecken.',
+    ${hilfen('Es ist dieselbe Rechnung wie bei den Kleinteilen aus V1. Nur ist ein Atom so leicht, dass schon in einem Gramm unvorstellbar viele davon stecken.',
       '<b>Aufgabe:</b> Wie viele Atome sind in 1 g Kohlenstoff?<br><b>Masse eines Atoms:</b> <span class="f"><i>m</i>(C-Atom) = 12,0 u · 1,66 · 10<sup>−24</sup> g/u ≈ 1,99 · 10<sup>−23</sup> g</span><br><b>Anzahl:</b> <span class="f"><i>N</i> = 1 g : (1,99 · 10<sup>−23</sup> g) ≈ 5,02 · 10<sup>22</sup></span><br><b>Antwort:</b> In 1 g Kohlenstoff sind etwa 5 · 10<sup>22</sup> Atome, also fünfzig Trilliarden.')}`);
   const e22 = wahlZufall(['S', 'Na', 'Mg', 'Ca']), m22 = wahlZufall([1, 2, 5]);
   zwischenfrage(a2, `<p>Wie viele Atome sind in ${m22} g ${ELEMENTNAME[e22]} (Atommasse ${komma(AM[e22], 1)} u)?</p><div class="zeile"><span class="f"><i>N</i> ≈</span> ${zpFeld('zf22')}</div>`,
