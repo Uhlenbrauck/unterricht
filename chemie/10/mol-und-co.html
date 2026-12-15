@@ -190,6 +190,7 @@
   details.weiterarbeiten { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin: 12px 0; }
   details.weiterarbeiten summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   #code_ein { text-transform: uppercase; font-family: ui-monospace, Menlo, monospace; letter-spacing: 2px; }
+  .karte.gesperrt { border: 2px solid var(--gelb); background: #fff8e1; }
   .ausblick { font-size: 16px; color: var(--muted); margin: 6px 0 0; }
   .ausblick b { color: var(--text); }
   details.merksatz { margin: 12px 0; }
@@ -442,11 +443,18 @@ function zeigen() {
   if (h === 'formeln') { aktiv = h; leiste(); bauFormelkarte(); window.scrollTo(0, 0); return; }
   let i = SCHRITTE.findIndex(s => s.id === h);
   if (i < 0) i = 0;
+  const gewollt = i;
   while (i > 0 && (SCHRITTE[i].folgt || !frei(i))) i--;
   aktiv = SCHRITTE[i].id;
   if (location.hash.slice(1) !== aktiv && location.hash) history.replaceState(null, '', '#' + aktiv);
   leiste();
   $('main').innerHTML = '';
+  if (gewollt !== i) {
+    const h = karte(`<p><b>${SCHRITTE[gewollt].titel.split(':')[0]} ist noch gesperrt.</b> Schaffe zuerst den Checkpoint ${i === 0 ? 'im Start' : 'in ' + SCHRITTE[i].titel.split(':')[0]} mit Gelb oder Grün.
+      Hast du auf einem anderen Gerät schon weitergearbeitet? Dann gib deinen Fortschrittscode in der Übersicht ein.</p>
+      <div class="nav"><button class="btn haupt">Zur Übersicht</button></div>`, 'gesperrt');
+    h.querySelector('button').onclick = () => { location.hash = 'uebersicht'; };
+  }
   SCHRITTE[i].bauen();
   window.scrollTo(0, 0);
 }
