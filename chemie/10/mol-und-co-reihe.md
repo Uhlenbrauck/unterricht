@@ -115,3 +115,11 @@ Laugenbrezel-Titration (archiv.lncu.de/inhalt/342.html), nur als Anregung, Texte
 - Formelkarte: Formel 3 n = c · V, 4 m = c · V · M, 5 c₁V₁ = c₂V₂, 6 V(Säure) = z · m : (M · c).
 - Teilchen im Modell: Ionen als Kreise mit Ladung, Wasser blaues Dreieck, CO₂ graues Sechseck; Lösungsmittel-Wasser nicht gezeichnet.
 - Excel-Vorlage für den Rechner (Wahlprodukt) noch offen.
+
+## Fortschrittscode (15.12.)
+
+Fortschritt liegt nur im Browser des Geräts. Deshalb gibt es nach jedem geschafften Checkpoint (Gelb/Grün) einen
+Fortschrittscode wie `3G-WNX4`: Schritt des letzten Checkpoints, bis zu dem alle geschafft sind, `G` grün / `Y` gelb,
+vier Prüfzeichen (enthalten auch den Wirkstoff). Der Code steht im Checkpoint-Ergebnis und auf der Checkpoint-Karte.
+In der Übersicht unter „Weiterarbeiten mit Fortschrittscode“ eingeben: Schritte bis dahin frei, Wirkstoff und Formelkarte
+werden übernommen, frühere Checkpoints erscheinen gelb. Schützt nur gegen Raten, nicht gegen Abschreiben fremder Codes.

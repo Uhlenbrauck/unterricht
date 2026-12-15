@@ -184,6 +184,12 @@
   .danachliste li::before { content: "✓"; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
   .karte.weitergedacht { border: 2px dashed #c77700; background: #fffaf2; }
   .karte.weitergedacht .marke { background: #c77700; color: #fff; }
+  .codekasten { border: 2px dashed var(--accent); border-radius: 10px; padding: 10px 14px; margin: 10px 0; text-align: center; }
+  .codekasten .code, .code-klein { font-family: ui-monospace, Menlo, monospace; letter-spacing: 2px; }
+  .codekasten .code { font-size: 34px; font-weight: 700; margin: 4px 0 8px; }
+  details.weiterarbeiten { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin: 12px 0; }
+  details.weiterarbeiten summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  #code_ein { text-transform: uppercase; font-family: ui-monospace, Menlo, monospace; letter-spacing: 2px; }
   .ausblick { font-size: 16px; color: var(--muted); margin: 6px 0 0; }
   .ausblick b { color: var(--text); }
   details.merksatz { margin: 12px 0; }
@@ -307,6 +313,60 @@ let S = { name: '', wirkstoff: '', erg: {}, formeln: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SPEICHER) || '{}')); } catch (e) {}
 function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch (e) {} }
 function formelFrei(id) { if (!S.formeln.includes(id)) { S.formeln.push(id); sichern(); } }
+
+/* ════════════════ Fortschrittscode ════════════════
+   Form „3G-K7XB“: Schritt des letzten geschafften Checkpoints (alle davor auch geschafft), G = grün / Y = gelb,
+   vier Prüfzeichen gegen Erfinden. In den Prüfzeichen steckt auch der gewählte Wirkstoff.
+   Schutz nur gegen Raten, nicht gegen Abschreiben eines fremden Codes. */
+const CODE_ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_STOFFE = ['', 'CaCO3', 'MgOH2', 'NaHCO3'];
+const FORMEL_SCHRITT = { N: 2, M: 3, m: 3, c: 4, mcVM: 4, verd: 4, Vs: 5 };
+function codePruef(i, a, w) {
+  let h = 2166136261;
+  for (const ch of `molco|${i}|${a}|${w}|Sodbrennen`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let t = ''; for (let k = 0; k < 4; k++) { t += CODE_ZEICHEN[h % 32]; h = Math.floor(h / 32); }
+  return t;
+}
+function fortschrittsCode() {
+  let i = -1;
+  while (i + 1 < SCHRITTE.length && SCHRITTE[i + 1].check) {
+    const e = S.erg[SCHRITTE[i + 1].check]; if (!e || e.ampel === 'rot') break; i++;
+  }
+  if (i < 0) return '';
+  const a = S.erg[SCHRITTE[i].check].ampel === 'gruen' ? 'G' : 'Y';
+  const w = CODE_STOFFE.includes(S.wirkstoff) ? S.wirkstoff : '';
+  return `${i}${a}-${codePruef(i, a, w)}`;
+}
+function codeEinloesen(text) {
+  const m = text.toUpperCase().replace(/[^0-9A-Z]/g, '').match(/^(\d)([GY])([A-Z0-9]{4})$/);
+  if (!m) return null;
+  const i = +m[1], a = m[2];
+  if (!SCHRITTE[i] || !SCHRITTE[i].check) return null;
+  const w = CODE_STOFFE.find(x => codePruef(i, a, x) === m[3]);
+  if (w === undefined) return null;
+  for (let j = 0; j <= i; j++) {
+    const k = SCHRITTE[j].check, alt = S.erg[k];
+    const neu = j === i && a === 'G' ? { wert: 0.8, ampel: 'gruen' } : { wert: 0.5, ampel: 'gelb' };
+    if (!alt || alt.ampel === 'rot' || alt.wert < neu.wert) S.erg[k] = { ...neu, datum: Date.now(), ausCode: true };
+  }
+  if (w) S.wirkstoff = w;
+  Object.keys(FORMEL_SCHRITT).forEach(id => { if (FORMEL_SCHRITT[id] <= i && !S.formeln.includes(id)) S.formeln.push(id); });
+  sichern();
+  return i;
+}
+function codeKasten() {
+  const c = fortschrittsCode(); if (!c) return '';
+  return `<div class="codekasten"><div>Dein Fortschrittscode</div><div class="code">${c}</div>
+    <button class="btn" data-code="${c}">Code kopieren</button>
+    <p class="klein">Trag ihn auf deiner Checkpoint-Karte in OneNote ein. Auf einem anderen Gerät gibst du ihn in der Übersicht unter „Weiterarbeiten“ ein.</p></div>`;
+}
+function codeKnopf(root) {
+  root.querySelectorAll('[data-code]').forEach(b => b.onclick = () => {
+    const ok = () => { b.textContent = 'Kopiert ✓'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.code).then(ok, () => { b.textContent = 'Bitte abschreiben'; });
+    else b.textContent = 'Bitte abschreiben';
+  });
+}
 
 /* ════════════════ Hilfsfunktionen ════════════════ */
 function zahl(t) {
@@ -448,6 +508,7 @@ function checkpoint(schluessel, titel, erzeugen, hilfe, i) {
     const e = box.querySelector('#cp_erg');
     e.innerHTML = `<div class="ergebnis"><span class="ampel ${ampel}"></span>${Math.round(wert * 100)} % · ${text}</div>
       ${ampel !== 'gruen' ? `<div class="hinweis"><b>Hilfe:</b> ${hilfe}</div>` : ''}
+      ${ampel !== 'rot' ? codeKasten() : ''}
       <div class="nav keindruck">
         <button class="btn" id="cp_neu">Neue Aufgaben</button>
         <button class="btn" id="cp_karte">Checkpoint-Karte fürs Portfolio</button>
@@ -460,13 +521,14 @@ function checkpoint(schluessel, titel, erzeugen, hilfe, i) {
           <a class="btn haupt" id="cp_lade" style="display:inline-flex;align-items:center;text-decoration:none" download="Checkpoint.png">Bild speichern</a></p>
       </div>`;
     box.querySelector('#cp_pruefen').disabled = true;
+    codeKnopf(e);
     aufgaben.forEach(t => t.el.querySelectorAll('input,button.opt').forEach(x => x.disabled = true));
     box.querySelector('#cp_neu').onclick = () => { neu(); box.scrollIntoView({ behavior: 'smooth' }); };
     box.querySelector('#cp_karte').onclick = () => { box.querySelector('#cp_kbox').hidden = false; };
     box.querySelector('#cp_kmachen').onclick = () => {
       const n = box.querySelector('#cp_name').value.trim(); if (!n) { box.querySelector('#cp_name').focus(); return; }
       S.name = n; sichern();
-      const url = karteBild(SCHRITTE[i].titel, n, wert, ampel, aufgaben.map(t => t.wert));
+      const url = karteBild(SCHRITTE[i].titel, n, wert, ampel, aufgaben.map(t => t.wert), fortschrittsCode());
       const img = box.querySelector('#cp_bild'); img.src = url; img.hidden = false;
       const l = box.querySelector('#cp_lade'); l.href = url; l.download = `Checkpoint_${SCHRITTE[i].id}_${n.replace(/[^\wÄÖÜäöüß]+/g, '_')}.png`;
       box.querySelector('#cp_ktipp').hidden = false;
@@ -479,8 +541,8 @@ function checkpoint(schluessel, titel, erzeugen, hilfe, i) {
   neu();
 }
 
-function karteBild(titel, name, wert, ampel, teile) {
-  const W = 900, H = 330, c = document.createElement('canvas'); c.width = W; c.height = H;
+function karteBild(titel, name, wert, ampel, teile, code) {
+  const W = 900, H = 370, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = 'system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif';
   const farbe = { gruen: '#2e7d32', gelb: '#e0a800', rot: '#c62828' };
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
@@ -499,6 +561,10 @@ function karteBild(titel, name, wert, ampel, teile) {
     x.fillStyle = w >= 0.999 ? farbe.gruen : w > 0 ? farbe.gelb : farbe.rot;
     x.fillText(String.fromCharCode(97 + k) + ') ' + (w >= 0.999 ? '✓' : w > 0 ? '±' : '✗'), cx, 246);
   });
+  if (code) {
+    x.fillStyle = '#6b6960'; x.font = `400 18px ${F}`; x.fillText('Fortschrittscode', 40, 306);
+    x.fillStyle = '#1a1a18'; x.font = `700 28px ui-monospace, Menlo, monospace`; x.fillText(code, 200, 308);
+  }
   x.fillStyle = '#6b6960'; x.font = `400 15px ${F}`;
   x.fillText('Allein gelöst. Grün ab 80 %, Gelb ab 50 %. Selbstkontrolle, keine Note.', 40, H - 26);
   return c.toDataURL('image/png');
@@ -852,6 +918,12 @@ function versuch(nr, v) {
 function bauUebersicht() {
   karte(`<div style="text-align:center"><h2>Mol &amp; Co</h2><p class="unter" style="font-size:18px;color:var(--muted)">Wenn der Magen saurer wird</p></div>
     <p>In diesem Lernpfad findest du heraus, welches Mittel gegen Sodbrennen am meisten Magensäure schafft. Du arbeitest Schritt für Schritt. Am Ende jedes Schritts steht ein Checkpoint, den du allein löst. Gelb oder Grün schaltet den nächsten Schritt frei.</p>
+    <details class="weiterarbeiten keindruck"${fortschrittsCode() ? '' : ' open'}><summary>Weiterarbeiten mit Fortschrittscode</summary>
+      <p class="klein">Du hast auf einem anderen Gerät schon Checkpoints geschafft? Gib den Code von deiner letzten Checkpoint-Karte ein.</p>
+      <div class="zeile"><input type="text" id="code_ein" class="name" placeholder="z. B. 3G-K7XB" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="btn haupt" id="code_ok">Übernehmen</button></div><div id="code_rm"></div>
+      ${fortschrittsCode() ? `<p class="klein">Dein aktueller Code auf diesem Gerät: <b class="code-klein">${fortschrittsCode()}</b></p>` : ''}
+    </details>
     <ul class="liste">${SCHRITTE.map((s, i) => {
       const e = s.check && S.erg[s.check];
       return `<li><button data-id="${s.id}" ${s.folgt || !frei(i) ? 'disabled' : ''}>
@@ -864,6 +936,14 @@ function bauUebersicht() {
       <span><span class="ic f" style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%">${ICON.f}</span>Formel</span>
       <span><span class="status gruen" style="width:16px;height:16px;border-radius:50%;display:inline-block"></span>Checkpoint geschafft</span></div>`);
   $('main').querySelectorAll('.liste button').forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
+  $('code_ok').onclick = () => {
+    const i = codeEinloesen($('code_ein').value);
+    if (i === null) { $('code_rm').innerHTML = '<span class="zeichen nein">✗ Diesen Code gibt es nicht. Prüfe Ziffer, Buchstaben und Bindestrich.</span>'; return; }
+    leiste(); $('main').innerHTML = ''; bauUebersicht();
+    $('code_rm').innerHTML = `<span class="zeichen ok">✓ Übernommen. Bis ${SCHRITTE[i].titel.split(':')[0]} ist alles frei.</span>`;
+    document.querySelector('.weiterarbeiten').open = true;
+  };
+  $('code_ein').onkeydown = ev => { if (ev.key === 'Enter') $('code_ok').click(); };
 }
 
 /* Merksatz: eingeklappt, erst nach einer Aufgabe öffnen */
